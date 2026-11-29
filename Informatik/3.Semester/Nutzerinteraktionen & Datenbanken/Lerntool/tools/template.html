@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swing-Klausurtrainer · Nutzerinteraktionen</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  Web-Version des Swing-Klausurtrainers von MrTeaMusic (github.com/MrTeaMusic/UI-App).
+  Diese Datei wird erzeugt: tools/template.html bearbeiten und dann
+  node tools/sync-content.mjs <pfad-zum-ui-app-repo>  ausführen.
+-->
+<style>
+  :root{
+    --ink:#191d2b; --ink-soft:#454b5e; --mute:#7a7f8c;
+    --paper:#fbfaf6; --line:#e4e0d6; --card:#fff; --code-bg:#f6f5f0;
+    --amber:#e08a1e; --amber-bg:#fdf3e1; --amber-edge:#f3d9a8;
+    --indigo:#3a4cf0; --indigo-bg:#eef0ff; --indigo-edge:#c5ccff;
+    --green:#179a5c; --green-bg:#e9faf0; --green-edge:#b5e8cd;
+    --red:#d4452f; --red-bg:#fdecea; --red-edge:#f4c3bb;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --tb:53px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font:15px/1.6 'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  a{ color:var(--indigo); }
+  button{ font:inherit; cursor:pointer; }
+  :focus-visible{ outline:3px solid var(--indigo); outline-offset:2px; }
+  code{ font-family:var(--mono); font-size:.86em; background:var(--indigo-bg); color:#2a35b8; padding:1px 5px; border-radius:4px; }
+  pre code{ background:none; color:inherit; padding:0; font-size:inherit; }
+  kbd{ font-family:var(--mono); font-size:11px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 5px; background:#fff; color:var(--ink-soft); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{ position:sticky; top:0; z-index:50; height:var(--tb); display:flex; align-items:center; justify-content:space-between; gap:16px;
+    background:rgba(251,250,246,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:0 22px; }
+  .toolbar .back{ white-space:nowrap; font-family:var(--mono); font-size:12px; color:var(--ink-soft); text-decoration:none; }
+  .toolbar .back:hover{ color:var(--indigo); }
+  .toolbar .brand{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toolbar .menu{ display:none; background:var(--ink); color:#fff; border:0; border-radius:8px; padding:6px 12px; font-family:var(--mono); font-size:12px; }
+
+  /* ---------- Layout ---------- */
+  .app{ display:grid; grid-template-columns:290px 1fr; height:calc(100vh - var(--tb)); }
+  aside{ border-right:1px solid var(--line); overflow:auto; padding:14px 10px 30px; background:#f7f5ef; }
+  main{ overflow:auto; min-width:0; }
+  main.ws-mode{ overflow:hidden; }
+
+  /* ---------- Seitenleiste ---------- */
+  .nav-h{ font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:18px 10px 6px; }
+  .nav a{ display:flex; align-items:baseline; gap:8px; padding:5px 10px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:14px; line-height:1.35; }
+  .nav a:hover{ background:#ece9e0; }
+  .nav a.cur{ background:var(--indigo); color:#fff; }
+  .nav a.cur .cnt, .nav a.cur .st{ color:#dfe3ff; }
+  .nav a .st{ flex:none; width:14px; color:var(--mute); font-size:12px; }
+  .nav a .st.ok{ color:var(--green); }
+  .nav a .lbl{ flex:1; min-width:0; }
+  .nav a .cnt{ flex:none; font-family:var(--mono); font-size:11px; color:var(--mute); }
+  .nav .mod > a{ font-weight:600; }
+  .nav .sub{ margin:2px 0 6px 14px; border-left:1px solid var(--line); padding-left:6px; display:none; }
+  .nav .mod.open .sub{ display:block; }
+  .nav .sub a{ font-size:13.5px; }
+  .side-foot{ margin:26px 10px 0; font-size:12.5px; color:var(--mute); }
+  .side-foot button{ background:none; border:1px solid var(--line); border-radius:8px; padding:4px 10px; font-size:12px; color:var(--ink-soft); }
+  .side-foot button.armed{ border-color:var(--red); color:var(--red); }
+
+  /* ---------- Textseiten ---------- */
+  .page{ max-width:900px; margin:0 auto; padding:38px 34px 90px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--indigo); margin:0 0 12px; }
+  .page h1{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(32px,5.4vw,56px); line-height:1; letter-spacing:-.02em; margin:0 0 10px; }
+  .page h1 .sub{ display:block; color:var(--indigo); }
+  .page h2{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:25px; letter-spacing:-.01em; margin:38px 0 12px; }
+  .page h3{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; margin:26px 0 10px; }
+  .tag{ color:var(--ink-soft); font-size:17px; max-width:60ch; margin:12px 0 0; }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:26px 0 6px; }
+  .stat{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .stat b{ display:block; font-family:'Space Grotesk',sans-serif; font-size:28px; line-height:1.1; }
+  .stat span{ font-size:13px; color:var(--ink-soft); }
+  .bar{ height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:8px; }
+  .bar i{ display:block; height:100%; background:var(--green); }
+
+  .box{ border-radius:14px; padding:16px 18px; margin:14px 0; border:1px solid; }
+  .box.amber{ background:var(--amber-bg); border-color:var(--amber-edge); border-left:5px solid var(--amber); }
+  .box.indigo{ background:var(--indigo-bg); border-color:var(--indigo-edge); border-left:5px solid var(--indigo); }
+  .box.green{ background:var(--green-bg); border-color:var(--green-edge); border-left:5px solid var(--green); }
+  .box p:last-child, .box ol:last-child, .box ul:last-child{ margin-bottom:0; }
+
+  table.list{ width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14.5px; }
+  table.list th{ text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); background:#f3f1ea; padding:9px 14px; }
+  table.list td{ padding:9px 14px; border-top:1px solid var(--line); }
+  table.list td.n{ font-family:var(--mono); color:var(--mute); width:40px; }
+  table.list td.r{ text-align:right; font-family:var(--mono); font-size:13px; white-space:nowrap; }
+  .btn{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:9px; padding:6px 13px; font-size:13.5px; text-decoration:none; }
+  .btn:hover{ border-color:#cfcabd; }
+  .btn.primary{ background:var(--indigo); border-color:var(--indigo); color:#fff; }
+  .btn.dark{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .btn.small{ padding:3px 10px; font-size:12.5px; }
+  .btn:disabled{ opacity:.5; cursor:default; }
+
+  /* ---------- Lektionen (HTML aus dem Desktop-Trainer) ---------- */
+  .lesson h1{ font-size:clamp(30px,4.6vw,46px); }
+  .lesson table{ border-collapse:collapse; margin:4px 0; }
+  .lesson td[bgcolor]{ border-radius:12px; padding:13px 16px !important; border:1px solid; }
+  .lesson td[bgcolor="#eef4ff"]{ background:var(--indigo-bg) !important; border-color:var(--indigo-edge); border-left:5px solid var(--indigo); }
+  .lesson td[bgcolor="#fff8e1"]{ background:var(--amber-bg) !important; border-color:var(--amber-edge); border-left:5px solid var(--amber); }
+  .lesson td[bgcolor="#fff3e0"]{ background:var(--red-bg) !important; border-color:var(--red-edge); border-left:5px solid var(--red); }
+  .lesson td[bgcolor="#eaf7ee"]{ background:var(--green-bg) !important; border-color:var(--green-edge); border-left:5px solid var(--green); }
+  .lesson td[bgcolor="#f3f4f7"]{ background:var(--code-bg) !important; border-color:var(--line); }
+  .lesson pre{ margin:0; font:13px/1.55 var(--mono); overflow-x:auto; white-space:pre; }
+  .lesson p.cap{ font-size:12.5px; color:var(--mute); margin:5px 0 18px; font-family:var(--mono); }
+  .lesson table[border="1"]{ width:100%; border:1px solid var(--line); background:#fff; font-size:14.5px; }
+  .lesson table[border="1"] th{ background:#f3f1ea; text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); border:1px solid var(--line); padding:8px 12px; }
+  .lesson table[border="1"] td{ border:1px solid var(--line); padding:8px 12px; vertical-align:top; }
+  .lesson ol, .lesson ul{ padding-left:22px; }
+  .lesson li{ margin:3px 0; }
+  .inline-sol{ margin:-8px 0 18px; }
+  .tasks-after{ margin-top:46px; padding-top:8px; border-top:1px solid var(--line); }
+  .cardbtn{ margin:10px 0 4px; }
+
+  /* ---------- Arbeitsbereich ---------- */
+  .ws{ display:grid; grid-template-columns:minmax(300px,400px) 1fr; height:100%; }
+  .ws-desc{ overflow:auto; padding:22px 22px 40px; border-right:1px solid var(--line); background:var(--paper); }
+  .ws-desc h2{ font-family:'Space Grotesk',sans-serif; font-size:23px; line-height:1.15; letter-spacing:-.01em; margin:4px 0 12px; }
+  .ws-desc h3{ font-family:'Space Grotesk',sans-serif; font-size:16.5px; margin:22px 0 8px; display:flex; align-items:baseline; gap:8px; }
+  .ws-desc h3 .pts{ white-space:nowrap; font-family:var(--mono); font-size:11.5px; color:var(--mute); font-weight:500; }
+  .ws-desc h3 .okmark{ color:var(--green); }
+  .ws-desc .meta{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--indigo); }
+  .ws-desc .muted{ color:var(--ink-soft); font-size:13.5px; }
+  .ws-desc pre{ font:12.5px/1.5 var(--mono); background:var(--code-bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; overflow-x:auto; }
+  ul.checks{ list-style:none; padding:0; margin:6px 0 4px; }
+  ul.checks li{ display:flex; gap:9px; align-items:flex-start; padding:3px 0; font-size:13.5px; }
+  ul.checks li i{ flex:none; width:16px; font-style:normal; text-align:center; color:#a4a8b3; font-weight:700; }
+  ul.checks li.ok i{ color:var(--green); } ul.checks li.bad i{ color:var(--red); }
+  ul.checks code{ background:none; color:var(--ink); padding:0; font-size:12.5px; }
+  ul.checks li.ok code{ color:var(--green); }
+
+  .ws-main{ display:flex; flex-direction:column; min-width:0; min-height:0; background:#fff; }
+  .ws-bar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px; border-bottom:1px solid var(--line); background:#fcfbf8; }
+  .ws-bar .sp{ flex:1; }
+  .clock{ font-family:var(--mono); font-size:15px; font-weight:700; padding:3px 10px; border-radius:8px; background:var(--ink); color:#fff; min-width:86px; text-align:center; }
+  .clock.paused{ background:#e9e6dc; color:var(--ink); }
+  .clock.over{ background:var(--red); }
+  .tabs{ display:flex; gap:2px; padding:6px 10px 0; border-bottom:1px solid var(--line); background:#fcfbf8; overflow-x:auto; }
+  .tabs button{ border:1px solid transparent; border-bottom:0; background:none; padding:6px 13px; border-radius:8px 8px 0 0; font:12.5px var(--mono); color:var(--ink-soft); white-space:nowrap; }
+  .tabs button.cur{ background:#fff; border-color:var(--line); color:var(--ink); margin-bottom:-1px; }
+  .tabs button .ro{ font-size:10px; color:var(--mute); margin-left:5px; }
+  .ed-host{ flex:1; min-height:0; position:relative; }
+  .status{ padding:9px 14px; border-top:1px solid var(--line); font-size:13.5px; background:#fcfbf8; min-height:40px; }
+  .status.ok{ background:var(--green-bg); color:#0f6b3f; }
+  .status.warn{ background:var(--amber-bg); color:#8a5208; }
+  .status.err{ background:var(--red-bg); color:#a23020; }
+  .status ul{ margin:4px 0 0; padding-left:18px; }
+  .status a{ color:inherit; }
+
+  /* ---------- Editor ---------- */
+  .ed{ position:absolute; inset:0; display:flex; font:13.5px/21px var(--mono); tab-size:4; }
+  .ed .gut{ flex:none; width:52px; overflow:hidden; background:#faf9f5; border-right:1px solid #eeebe3; color:#b2b5bd; text-align:right; position:relative; }
+  .ed .gut div{ position:absolute; left:0; right:0; top:0; padding:12px 10px 12px 0; white-space:pre; }
+  .ed .area{ flex:1; position:relative; overflow:hidden; }
+  .ed pre, .ed textarea{ position:absolute; inset:0; margin:0; padding:12px 16px; border:0; font:inherit; white-space:pre; tab-size:4; letter-spacing:0; word-spacing:0; }
+  .ed pre{ pointer-events:none; overflow:hidden; color:#1f2330; }
+  .ed pre code{ display:block; }
+  .ed textarea{ resize:none; background:transparent; color:transparent; caret-color:var(--ink); overflow:auto; outline:none; }
+  .ed textarea::selection{ background:rgba(58,76,240,.18); color:transparent; }
+  .ed.ro .area{ background:#fcfbf7; }
+  .ed .line-err{ background:rgba(212,69,47,.13); display:inline-block; width:100%; }
+  .tk-k{ color:#0033b3; font-weight:700; } .tk-s{ color:#067d17; } .tk-c{ color:#8c8c8c; font-style:italic; }
+  .tk-n{ color:#1750eb; } .tk-a{ color:#9e880d; } .tk-t{ color:#000; font-weight:500; }
+
+  /* ---------- Dialog ---------- */
+  .modal{ position:fixed; inset:0; z-index:100; background:rgba(25,29,43,.45); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .modal .dlg{ background:#fff; border-radius:16px; width:min(920px,100%); height:min(640px,100%); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .modal .dlg.small{ height:auto; width:min(620px,100%); }
+  .modal .dh{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .modal .dh b{ flex:1; font-family:'Space Grotesk',sans-serif; font-size:17px; }
+  .modal .db{ flex:1; min-height:0; display:flex; flex-direction:column; }
+  .flash{ padding:26px 28px 24px; }
+  .flash .q{ font-family:'Space Grotesk',sans-serif; font-size:21px; line-height:1.3; margin:6px 0 18px; }
+  .flash .a{ background:var(--green-bg); border:1px solid var(--green-edge); border-radius:12px; padding:14px 16px; margin-bottom:18px; }
+  .flash .row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .flash .meta{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+
+  @media (max-width:900px){
+    .toolbar .menu{ display:inline-block; }
+    .app{ grid-template-columns:1fr; }
+    aside{ display:none; position:fixed; z-index:60; top:var(--tb); left:0; bottom:0; width:300px; box-shadow:8px 0 30px rgba(0,0,0,.15); }
+    body.nav-open aside{ display:block; }
+    main.ws-mode{ overflow:auto; }
+    .ws{ grid-template-columns:1fr; height:auto; }
+    .ws-desc{ border-right:0; border-bottom:1px solid var(--line); }
+    .ws-main{ height:80vh; }
+    .stats{ grid-template-columns:1fr; }
+    .page{ padding:26px 18px 70px; }
+  }
+  @media print{
+    .toolbar, aside, .tasks-after, .cardbtn{ display:none !important; }
+    .app{ display:block; height:auto; } main{ overflow:visible; }
+    body{ background:#fff; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Inhalt</button>
+  <a class="back" href="../../../../">&larr; Archiv</a>
+  <span class="brand">Nutzerinteraktionen &middot; Swing-Klausurtrainer</span>
+  <span></span>
+</div>
+<div class="app">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const DATA = /*__CONTENT__*/null;
+const EXAM_DATE = new Date(2026, 11, 14);
+const EXAM_SECONDS = 100 * 60;
+const REPO = 'https://github.com/MrTeaMusic/UI-App';
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? '⌘' : 'Strg';
+
+/* ================= Speicher (localStorage, robust) ================= */
+const KEY = 'timberborn.ui-lerntool.v1';
+const store = (() => {
+  let s = { done: {}, code: {}, results: {}, clock: {} };
+  try { const raw = localStorage.getItem(KEY); if (raw) s = Object.assign(s, JSON.parse(raw)); } catch (e) {}
+  let t = null;
+  const save = () => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }, 250); };
+  return { s, save, reset() { s.done = {}; s.code = {}; s.results = {}; s.clock = {}; save(); } };
+})();
+const isDone = (id) => !!store.s.done[id];
+
+/* ================= Hilfen ================= */
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const h = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+function b64url(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  const bin = atob(s); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+const tasksById = {}, modOfTask = {};
+DATA.modules.forEach((m) => m.tasks.forEach((t) => { tasksById[t.id] = t; modOfTask[t.id] = m; }));
+const modById = Object.fromEntries(DATA.modules.map((m) => [m.id, m]));
+const examById = Object.fromEntries(DATA.exams.map((e) => [e.id, e]));
+
+/* ================= Checker (wie trainer/check/Checker.java) ================= */
+function stripComments(s) {
+  let out = '', i = 0; const n = s.length;
+  while (i < n) {
+    const c = s[i], nx = i + 1 < n ? s[i + 1] : '';
+    if (c === '/' && nx === '/') { while (i < n && s[i] !== '\n') i++; }
+    else if (c === '/' && nx === '*') {
+      i += 2;
+      while (i < n && !(s[i] === '*' && i + 1 < n && s[i + 1] === '/')) { if (s[i] === '\n') out += '\n'; i++; }
+      i += 2; out += ' ';
+    } else if (c === '"' || c === "'") {
+      const q = c; out += c; i++;
+      while (i < n && s[i] !== q && s[i] !== '\n') { if (s[i] === '\\' && i + 1 < n) out += s[i++]; out += s[i++]; }
+      if (i < n && s[i] === q) { out += q; i++; }
+    } else { out += c; i++; }
+  }
+  return out;
+}
+const reCache = {};
+function toRegExp(src) {
+  if (reCache[src]) return reCache[src];
+  let flags = '', body = src; const m = /^\(\?([ism]+)\)/.exec(src);
+  if (m) { flags = m[1]; body = src.slice(m[0].length); }
+  return (reCache[src] = new RegExp(body, flags));
+}
+function runChecks(checks, files) {
+  const text = files.map((f) => (f.name.endsWith('.java') ? stripComments(f.text) : f.text) + '\n').join('');
+  return checks.map((c) => toRegExp(c.regex).test(text));
+}
+
+/* Schnell-Check statt Compiler: Klammern, Strings, Klassenname = Dateiname */
+function lint(files) {
+  const probs = [];
+  for (const f of files) {
+    if (!f.name.endsWith('.java')) continue;
+    const src = stripComments(f.text);
+    const stack = []; let line = 1;
+    const pairs = { ')': '(', ']': '[', '}': '{' };
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (c === '\n') { line++; continue; }
+      if (c === '"' || c === "'") {
+        if (c === '"' && src.startsWith('"""', i)) { const e = src.indexOf('"""', i + 3); if (e < 0) { probs.push({ file: f.name, line, msg: 'Textblock """ wird nicht geschlossen.' }); break; } line += src.slice(i, e).split('\n').length - 1; i = e + 2; continue; }
+        let j = i + 1;
+        while (j < src.length && src[j] !== c && src[j] !== '\n') { if (src[j] === '\\') j++; j++; }
+        if (src[j] !== c) probs.push({ file: f.name, line, msg: (c === '"' ? 'String' : 'Zeichen') + ' wird in dieser Zeile nicht geschlossen (' + c + ' fehlt).' });
+        i = j; if (src[j] === '\n') line++;
+        continue;
+      }
+      if ('([{'.includes(c)) stack.push({ c, line });
+      else if (pairs[c]) {
+        const top = stack.pop();
+        if (!top) { probs.push({ file: f.name, line, msg: '„' + c + '“ zu viel: Hier wird nichts geschlossen.' }); }
+        else if (top.c !== pairs[c]) { probs.push({ file: f.name, line, msg: '„' + c + '“ passt nicht zu „' + top.c + '“ aus Zeile ' + top.line + '.' }); }
+      }
+    }
+    for (const u of stack.slice(-2)) probs.push({ file: f.name, line: u.line, msg: '„' + u.c + '“ wird nie geschlossen.' });
+    const m = /\bpublic\s+(?:(?:abstract|final)\s+)*(?:class|interface|enum|record)\s+(\w+)/.exec(src);
+    const base = f.name.replace(/\.java$/, '');
+    if (m && m[1] !== base) probs.push({ file: f.name, line: src.slice(0, m.index).split('\n').length, msg: 'public class ' + m[1] + ' muss in ' + m[1] + '.java stehen (Datei heißt ' + f.name + ').' });
+  }
+  return probs;
+}
+
+/* ================= Syntax-Hervorhebung ================= */
+const KW = 'abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record yield true false null';
+const TOK = new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$))|("""[\\s\\S]*?(?:"""|$)|"(?:\\\\.|[^"\\\\\\n])*"?|\'(?:\\\\.|[^\'\\\\\\n])*\'?)|(@\\w+)|\\b(\\d[\\d_]*(?:\\.\\d+)?[fFdDlL]?)\\b|\\b(' + KW.split(' ').join('|') + ')\\b', 'g');
+function highlight(src, isJava = true) {
+  if (!isJava) return esc(src);
+  let out = '', last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'a' : m[4] ? 'n' : 'k';
+    out += '<span class="tk-' + cls + '">' + esc(m[0]) + '</span>';
+    last = TOK.lastIndex;
+    if (m[0] === '') TOK.lastIndex++;
+  }
+  return out + esc(src.slice(last));
+}
+
+/* ================= Editor ================= */
+function createEditor(host, { text, readonly, java = true, onChange, onKey }) {
+  const el = h('<div class="ed' + (readonly ? ' ro' : '') + '"><div class="gut"><div></div></div><div class="area"><pre aria-hidden="true"><code></code></pre><textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code-Editor"></textarea></div></div>');
+  host.innerHTML = ''; host.appendChild(el);
+  const ta = $('textarea', el), code = $('pre code', el), pre = $('pre', el), gut = $('.gut div', el);
+  ta.value = text; ta.readOnly = !!readonly;
+  let errLines = new Set();
+  function render() {
+    const v = ta.value;
+    let html = highlight(v, java);
+    if (errLines.size) {
+      html = html.split('\n').map((l, i) => (errLines.has(i + 1) ? '<span class="line-err">' + (l || ' ') + '</span>' : l)).join('\n');
+    }
+    code.innerHTML = html + '\n ';
+    const n = v.split('\n').length;
+    let g = ''; for (let i = 1; i <= n; i++) g += i + '\n';
+    gut.textContent = g;
+    sync();
+  }
+  function sync() {
+    code.style.transform = 'translate(' + -ta.scrollLeft + 'px,' + -ta.scrollTop + 'px)';
+    gut.style.transform = 'translateY(' + -ta.scrollTop + 'px)';
+  }
+  function insert(str, selStart, selEnd) {
+    ta.focus();
+    if (selStart !== undefined) ta.setSelectionRange(selStart, selEnd);
+    if (!document.execCommand || !document.execCommand('insertText', false, str)) {
+      ta.setRangeText(str, ta.selectionStart, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input'));
+    }
+  }
+  function lineBounds() {
+    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    let le = v.indexOf('\n', e > s && v[e - 1] === '\n' ? e - 1 : e); if (le < 0) le = v.length;
+    return { v, s, e, ls, le };
+  }
+  ta.addEventListener('input', () => { render(); onChange && onChange(ta.value); });
+  ta.addEventListener('scroll', sync);
+  ta.addEventListener('keydown', (ev) => {
+    if (onKey && onKey(ev)) { ev.preventDefault(); return; }
+    if (readonly) return;
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (ev.key === 'Tab' && !mod && !ev.altKey) {
+      ev.preventDefault();
+      const { v, s, e, ls, le } = lineBounds();
+      if (s === e && !ev.shiftKey) { insert('    '); return; }
+      const block = v.slice(ls, le);
+      const lines = block.split('\n');
+      const out = lines.map((l) => (ev.shiftKey ? l.replace(/^ {1,4}|^\t/, '') : '    ' + l)).join('\n');
+      insert(out, ls, le);
+      ta.setSelectionRange(ls, ls + out.length);
+    } else if (ev.key === 'Enter' && !mod) {
+      ev.preventDefault();
+      const v = ta.value, s = ta.selectionStart;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const ind = /^[ \t]*/.exec(v.slice(ls, s))[0];
+      const before = v.slice(ls, s).trimEnd(), after = v.slice(s, v.indexOf('\n', s) < 0 ? v.length : v.indexOf('\n', s)).trimStart();
+      if (/[{(]$/.test(before) && /^[})]/.test(after)) {
+        insert('\n' + ind + '    \n' + ind);
+        const p = s + 1 + ind.length + 4; ta.setSelectionRange(p, p);
+      } else {
+        insert('\n' + ind + (/[{(]$/.test(before) ? '    ' : ''));
+      }
+    } else if (ev.key === '}' && !mod) {
+      const v = ta.value, s = ta.selectionStart;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      if (/^ {4,}$/.test(v.slice(ls, s)) && ta.selectionEnd === s) { ev.preventDefault(); insert('}', s - 4, s); }
+    } else if (mod && ev.key === '/') {
+      ev.preventDefault();
+      const { v, ls, le } = lineBounds();
+      const lines = v.slice(ls, le).split('\n');
+      const all = lines.every((l) => /^\s*\/\//.test(l) || !l.trim());
+      const out = lines.map((l) => (all ? l.replace(/^(\s*)\/\/ ?/, '$1') : (l.trim() ? l.replace(/^(\s*)/, '$1// ') : l))).join('\n');
+      insert(out, ls, le);
+      ta.setSelectionRange(ls, ls + out.length);
+    }
+  });
+  render();
+  return {
+    el, ta,
+    get value() { return ta.value; },
+    set value(v) { ta.value = v; errLines = new Set(); render(); },
+    markErrors(lines) { errLines = new Set(lines); render(); },
+    goto(line) { const v = ta.value.split('\n'); let p = 0; for (let i = 0; i < line - 1 && i < v.length; i++) p += v[i].length + 1; ta.focus(); ta.setSelectionRange(p, p); ta.scrollTop = Math.max(0, (line - 5) * 21); sync(); },
+  };
+}
+
+/* ================= Dialoge ================= */
+function closeModal() { const m = $('.modal'); if (m) m.remove(); document.removeEventListener('keydown', escClose); }
+function escClose(e) { if (e.key === 'Escape') closeModal(); }
+function openModal(title, small) {
+  closeModal();
+  const m = h('<div class="modal" role="dialog" aria-modal="true"><div class="dlg' + (small ? ' small' : '') + '"><div class="dh"><b></b><button class="btn small" data-close>Schließen</button></div><div class="db"></div></div></div>');
+  $('b', m).textContent = title;
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.hasAttribute('data-close')) closeModal(); });
+  document.addEventListener('keydown', escClose);
+  document.body.appendChild(m);
+  $('[data-close]', m).focus();
+  return $('.db', m);
+}
+function showCode(title, files) {
+  const body = openModal(title);
+  const tabs = h('<div class="tabs"></div>'), host = h('<div class="ed-host"></div>');
+  body.append(tabs, host);
+  const show = (i) => {
+    [...tabs.children].forEach((b, j) => b.classList.toggle('cur', i === j));
+    createEditor(host, { text: files[i].text, readonly: true, java: files[i].name.endsWith('.java') });
+  };
+  files.forEach((f, i) => { const b = h('<button></button>'); b.textContent = f.name; b.onclick = () => show(i); tabs.appendChild(b); });
+  show(0);
+}
+
+/* Karteikarten für Tabellen mit Frage/Antwort (Kapitel 8) */
+function flashcards(title, cards) {
+  let queue = cards.map((c, i) => i), known = 0, shown = false;
+  const body = openModal(title, true);
+  const box = h('<div class="flash"></div>'); body.appendChild(box);
+  function draw() {
+    if (!queue.length) {
+      box.innerHTML = '<div class="meta">Fertig</div><p class="q">Alle ' + cards.length + ' Karten gewusst. 🎉</p><div class="row"><button class="btn primary" data-a="again">Noch mal von vorn</button></div>';
+      return;
+    }
+    const c = cards[queue[0]];
+    box.innerHTML = '<div class="meta">Karte · noch ' + queue.length + ' von ' + cards.length + ' · gewusst ' + known + '</div><div class="q"></div>' +
+      (shown ? '<div class="a"></div><div class="row"><button class="btn primary" data-a="ok">✓ Gewusst</button><button class="btn" data-a="no">↻ Nochmal</button></div>'
+             : '<div class="row"><button class="btn dark" data-a="show">Antwort aufdecken</button></div>');
+    $('.q', box).innerHTML = c.q;
+    if (shown) $('.a', box).innerHTML = c.a;
+    $('.row .btn', box).focus();
+  }
+  box.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const act = a.dataset.a;
+    if (act === 'show') shown = true;
+    else if (act === 'ok') { queue.shift(); known++; shown = false; }
+    else if (act === 'no') { queue.push(queue.shift()); shown = false; }
+    else if (act === 'again') { queue = cards.map((c, i) => i); known = 0; shown = false; }
+    draw();
+  });
+  draw();
+}
+
+/* ================= Navigation ================= */
+function modCount(m) { return m.tasks.filter((t) => isDone(t.id)).length; }
+function examSteps(e) { return e.steps.map((s, i) => e.id + '-' + (i + 1)); }
+function examPoints(e) { let p = 0, max = 0; e.steps.forEach((s, i) => { max += s.points; if (isDone(e.id + '-' + (i + 1))) p += s.points; }); return { p, max }; }
+
+function renderSide(route) {
+  const side = $('#side');
+  const curMod = route.kind === 'mod' ? route.id : route.kind === 'task' ? (modOfTask[route.id] || {}).id : null;
+  let html = '<nav class="nav" aria-label="Inhalt"><a href="#/" class="' + (route.kind === 'home' ? 'cur' : '') + '"><span class="st">⌂</span><span class="lbl">Start</span></a>';
+  html += '<div class="nav-h">Lernpfad</div>';
+  DATA.modules.forEach((m, i) => {
+    const open = m.id === curMod;
+    html += '<div class="mod' + (open ? ' open' : '') + '"><a href="#/' + m.id + '" class="' + (route.kind === 'mod' && route.id === m.id ? 'cur' : '') + '"><span class="st">' + i + '</span><span class="lbl">' + esc(m.title) + '</span>' +
+      (m.tasks.length ? '<span class="cnt">' + modCount(m) + '/' + m.tasks.length + '</span>' : '') + '</a><div class="sub">';
+    m.tasks.forEach((t) => {
+      const d = isDone(t.id);
+      html += '<a href="#/' + t.id + '" class="' + (route.kind === 'task' && route.id === t.id ? 'cur' : '') + '"><span class="st' + (d ? ' ok' : '') + '">' + (d ? '✓' : '○') + '</span><span class="lbl">' + esc(t.title) + '</span></a>';
+    });
+    html += '</div></div>';
+  });
+  html += '<div class="nav-h">Altklausuren</div>';
+  DATA.exams.forEach((e) => {
+    const d = examSteps(e).filter(isDone).length;
+    html += '<a href="#/' + e.id + '" class="' + (route.kind === 'exam' && route.id === e.id ? 'cur' : '') + '"><span class="st' + (d === e.steps.length ? ' ok' : '') + '">' + (d === e.steps.length ? '✓' : '§') + '</span><span class="lbl">' + esc(e.title) + '</span><span class="cnt">' + d + '/' + e.steps.length + '</span></a>';
+  });
+  html += '</nav><div class="side-foot"><p>Fortschritt und Code bleiben in diesem Browser gespeichert.</p><button id="resetAll">Fortschritt löschen</button></div>';
+  side.innerHTML = html;
+  const rb = $('#resetAll', side);
+  rb.onclick = () => {
+    if (!rb.classList.contains('armed')) { rb.classList.add('armed'); rb.textContent = 'Wirklich alles löschen? Nochmal klicken'; setTimeout(() => { rb.classList.remove('armed'); rb.textContent = 'Fortschritt löschen'; }, 4000); return; }
+    store.reset(); route_();
+  };
+  const cur = $('a.cur', side); if (cur) cur.scrollIntoView({ block: 'nearest' });
+}
+
+function parseRoute() {
+  const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  if (!id) return { kind: 'home' };
+  if (modById[id]) return { kind: 'mod', id };
+  if (tasksById[id]) return { kind: 'task', id };
+  if (examById[id]) return { kind: 'exam', id };
+  return { kind: 'home' };
+}
+let activeWs = null;
+function route_() {
+  if (activeWs) { activeWs.dispose(); activeWs = null; }
+  closeModal();
+  document.body.classList.remove('nav-open');
+  const r = parseRoute();
+  renderSide(r);
+  const main = $('#main');
+  main.className = '';
+  main.scrollTop = 0;
+  if (r.kind === 'home') renderHome(main);
+  else if (r.kind === 'mod') renderLesson(main, modById[r.id]);
+  else if (r.kind === 'task') activeWs = renderWorkspace(main, wsOfTask(tasksById[r.id]));
+  else if (r.kind === 'exam') activeWs = renderWorkspace(main, wsOfExam(examById[r.id]));
+  document.title = (r.kind === 'home' ? 'Swing-Klausurtrainer' : (modById[r.id] || tasksById[r.id] || examById[r.id]).title) + ' · Nutzerinteraktionen';
+}
+window.addEventListener('hashchange', route_);
+$('#menuBtn').onclick = () => { const o = document.body.classList.toggle('nav-open'); $('#menuBtn').setAttribute('aria-expanded', o); };
+
+/* ================= Startseite ================= */
+function renderHome(main) {
+  const days = Math.round((EXAM_DATE - new Date(new Date().toDateString())) / 864e5);
+  let total = 0, done = 0;
+  DATA.modules.forEach((m) => { total += m.tasks.length; done += modCount(m); });
+  let pts = 0, max = 0; DATA.exams.forEach((e) => { const x = examPoints(e); pts += x.p; max += x.max; });
+  const countdown = days > 0 ? days + ' Tage' : days === 0 ? 'Heute!' : 'vorbei';
+  const rows = DATA.modules.map((m, i) => '<tr><td class="n">' + i + '</td><td><a href="#/' + m.id + '">' + esc(m.title) + '</a></td><td class="r">' + (m.tasks.length ? modCount(m) + ' / ' + m.tasks.length : '–') + '</td></tr>').join('');
+  const ex = DATA.exams.map((e) => { const x = examPoints(e); return '<tr><td><a href="#/' + e.id + '">' + esc(e.title) + '</a></td><td class="r">' + x.p + ' / ' + x.max + ' P</td></tr>'; }).join('');
+  main.innerHTML = `<div class="page">
+    <p class="eyebrow">Nutzerinteraktionen &amp; Datenbanken · Teil User Interaction</p>
+    <h1>Swing-Klausurtrainer<span class="sub">im Browser</span></h1>
+    <p class="tag">Erklärungen lesen, echten Swing-Code schreiben und prüfen lassen, ob alle Bausteine drin sind. Mit allen drei Altklausuren samt 100-Minuten-Uhr.</p>
+    <div class="stats">
+      <div class="stat"><b>${countdown}</b><span>bis zur Klausur am 14.12.2026</span></div>
+      <div class="stat"><b>${done} / ${total}</b><span>Code-Aufgaben erledigt</span><div class="bar"><i style="width:${total ? (100 * done / total).toFixed(1) : 0}%"></i></div></div>
+      <div class="stat"><b>${pts} / ${max} P</b><span>in den Altklausuren (geschätzt)</span><div class="bar"><i style="width:${max ? (100 * pts / max).toFixed(1) : 0}%"></i></div></div>
+    </div>
+    <h2>So funktioniert's</h2>
+    <ol>
+      <li><b>Erklärung lesen:</b> Jedes Kapitel beginnt mit einer Erklärung mit Beispielen und Lückentexten.</li>
+      <li><b>Code schreiben:</b> Unter jedem Kapitel liegen Aufgaben. Du schreibst Java-Code im Editor, gegebene Klassen liegen als Tab daneben.</li>
+      <li><b>✓ Prüfen</b> (<kbd>${MOD}</kbd>+<kbd>Enter</kbd>): Hakt die geforderten Bausteine links ab und macht einen Schnell-Check auf Klammern, Strings und Dateinamen. Sind alle Bausteine da, gibt es den Haken.</li>
+      <li><b>Lösung</b> zeigt die Musterlösung, erst selbst versuchen.</li>
+    </ol>
+    <div class="box amber"><p><b>Ohne echten Compiler:</b> Im Browser läuft kein <code>javac</code>, Swing-Fenster öffnen sich hier nicht. Der Haken heißt also „alle Bausteine da“, nicht „kompiliert“. Zum Ausführen kopierst du deinen Code in IntelliJ, oder du nimmst die <a href="${REPO}" target="_blank" rel="noopener">Desktop-Version</a> mit echtem Compiler (siehe unten).</p></div>
+    <h2>Lernpfad</h2>
+    <table class="list"><tr><th>#</th><th>Kapitel</th><th style="text-align:right">Aufgaben</th></tr>${rows}</table>
+    <h2>Altklausuren</h2>
+    <p>Erst wenn die Kapitel sitzen: echte Klausuren mit 100-Minuten-Uhr. Gegebene Klassen sind schon als Tabs da, jede Teilaufgabe wird einzeln bewertet.</p>
+    <table class="list"><tr><th>Klausur</th><th style="text-align:right">Punkte</th></tr>${ex}</table>
+    <h2>Plan bis zur Klausur</h2>
+    <ul>
+      <li><b>Woche 1:</b> Kapitel 0 bis 3 (Java-Grundlagen, Fenster, Layouts, Steuerelemente)</li>
+      <li><b>Woche 2:</b> Kapitel 4 bis 7 (Events, MVC, Zeichnen, Validierung und i18n)</li>
+      <li><b>Woche 3:</b> Kapitel 8 (Theorie) und die erste Altklausur mit Uhr</li>
+      <li><b>Woche 4 bis 5:</b> Die anderen Altklausuren, Lücken wiederholen, zum Schluss alles noch einmal in IntelliJ</li>
+    </ul>
+    <p><a class="btn primary" href="#/m0">Mit Kapitel 0 anfangen →</a></p>
+    <h2>Desktop-Version mit echtem Compiler</h2>
+    <div class="box indigo">
+      <p>Dieselben Inhalte gibt es als Java-App: Sie kompiliert mit dem echten Compiler, erklärt Fehler auf Deutsch, startet deine Swing-Fenster und hat eine Spielwiese und Autovervollständigung.</p>
+      <ol><li><a href="${REPO}" target="_blank" rel="noopener">github.com/MrTeaMusic/UI-App</a> klonen oder als ZIP laden.</li><li>In IntelliJ öffnen, JDK 17 oder neuer einstellen.</li><li>Run-Konfiguration <b>Klausurtrainer</b> starten.</li></ol>
+      <p class="muted">Inhalte und Original-App von MrTeaMusic. Fortschritt im Browser und in der Desktop-App sind getrennt.</p>
+    </div>
+  </div>`;
+}
+
+/* ================= Lektion ================= */
+function renderLesson(main, m) {
+  main.innerHTML = '<div class="page lesson"><p class="eyebrow">Kapitel ' + DATA.modules.indexOf(m) + '</p><div class="lbody"></div></div>';
+  const body = $('.lbody', main);
+  body.innerHTML = m.lesson;
+  body.querySelectorAll('a[href^="code:"]').forEach((a) => {
+    const code = b64url(a.getAttribute('href').slice(5));
+    a.href = '#'; a.setAttribute('role', 'button');
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const p = a.closest('p') || a;
+      let box = p.nextElementSibling;
+      if (box && box.classList.contains('inline-sol')) { box.remove(); a.textContent = 'Lösung anzeigen'; return; }
+      box = h('<table class="inline-sol" width="100%" cellpadding="8" cellspacing="0"><tr><td bgcolor="#eaf7ee"><pre></pre></td></tr></table>');
+      $('pre', box).innerHTML = highlight(code);
+      p.after(box); a.textContent = 'Lösung ausblenden';
+    });
+  });
+  body.querySelectorAll('a[href^="open:"]').forEach((a) => { a.href = '#/' + a.getAttribute('href').slice(5); });
+  body.querySelectorAll('table[border="1"]').forEach((t) => {
+    const ths = [...t.querySelectorAll('th')].map((x) => x.textContent.trim());
+    if (ths[0] !== 'Frage' || ths[1] !== 'Antwort') return;
+    const cards = [...t.querySelectorAll('tr')].filter((r) => r.querySelectorAll('td').length >= 2).map((r) => { const c = r.querySelectorAll('td'); return { q: c[0].innerHTML, a: c[1].innerHTML }; });
+    const head = t.previousElementSibling && /^H[23]$/.test(t.previousElementSibling.tagName) ? t.previousElementSibling.textContent : 'Karteikarten';
+    const btn = h('<p class="cardbtn"><button class="btn dark">▶ Als Karteikarten üben (' + cards.length + ')</button></p>');
+    btn.firstElementChild.onclick = () => flashcards(head, cards);
+    t.before(btn);
+  });
+  if (m.tasks.length) {
+    const list = m.tasks.map((t) => { const d = isDone(t.id); return '<tr><td class="n">' + (d ? '<span style="color:var(--green)">✓</span>' : '○') + '</td><td><a href="#/' + t.id + '">' + esc(t.title) + '</a></td></tr>'; }).join('');
+    body.after(h('<div class="tasks-after"><h2>Code-Aufgaben zu diesem Kapitel</h2><table class="list">' + list + '</table></div>'));
+  }
+  const i = DATA.modules.indexOf(m), next = DATA.modules[i + 1];
+  if (next) main.firstElementChild.appendChild(h('<p style="margin-top:30px"><a class="btn" href="#/' + (m.tasks[0] ? m.tasks[0].id : next.id) + '">' + (m.tasks[0] ? 'Zur ersten Aufgabe →' : 'Weiter: ' + esc(next.title) + ' →') + '</a></p>'));
+}
+
+/* ================= Arbeitsbereich (Aufgabe / Klausur) ================= */
+function wsOfTask(t) {
+  return { id: t.id, title: t.title, intro: t.text, exam: false, starter: t.starter, given: t.given, solution: t.solution, args: t.args,
+    groups: [{ id: t.id, title: 'Anforderungen', points: 0, text: '', scope: null, checks: t.checks, hint: '' }] };
+}
+function wsOfExam(e) {
+  return { id: e.id, title: e.title, intro: e.intro, exam: true, starter: e.starter, given: [], solution: e.solution, args: '',
+    groups: e.steps.map((s, i) => ({ id: e.id + '-' + (i + 1), title: s.title, points: s.points, text: s.text, scope: s.scope, checks: s.checks, hint: s.hint })) };
+}
+
+function renderWorkspace(main, ws) {
+  main.className = 'ws-mode';
+  const saved = store.s.code[ws.id] || {};
+  const files = ws.starter.map((f) => ({ name: f.name, text: saved[f.name] !== undefined ? saved[f.name] : f.text, ro: false }))
+    .concat(ws.given.map((f) => ({ name: f.name, text: f.text, ro: true })));
+  let cur = 0, results = {}, statusInfo = null;
+  ws.groups.forEach((g) => { const r = store.s.results[g.id]; if (r) results[g.id] = r.split('').map((c) => c === '1'); });
+
+  const mod = modOfTask[ws.id];
+  const tasks = mod ? mod.tasks : null, ti = tasks ? tasks.findIndex((t) => t.id === ws.id) : -1;
+  const next = tasks && tasks[ti + 1] ? '#/' + tasks[ti + 1].id : null;
+
+  main.innerHTML = `<div class="ws">
+    <section class="ws-desc"></section>
+    <section class="ws-main">
+      <div class="ws-bar">
+        <button class="btn primary" data-act="check" title="${MOD}+Enter">✓ Prüfen</button>
+        <button class="btn" data-act="solution">Lösung</button>
+        <button class="btn" data-act="reset" title="Zurück zum Ausgangscode">Zurücksetzen</button>
+        <button class="btn" data-act="copy" title="Aktuellen Tab kopieren, z. B. für IntelliJ">Kopieren</button>
+        <span class="sp"></span>
+        ${ws.exam ? '<span class="clock paused" id="clock">100:00</span><button class="btn small" data-act="clock">▶ Uhr</button><button class="btn small" data-act="clockreset">Uhr neu</button>' : ''}
+        ${next ? '<a class="btn small" href="' + next + '">Nächste Aufgabe →</a>' : ''}
+      </div>
+      <div class="tabs" role="tablist"></div>
+      <div class="ed-host"></div>
+      <div class="status" aria-live="polite"></div>
+    </section></div>`;
+  const desc = $('.ws-desc', main), tabs = $('.tabs', main), host = $('.ed-host', main), status = $('.status', main);
+  let editor = null;
+
+  function persist() {
+    const c = {}; files.forEach((f) => { if (!f.ro) c[f.name] = f.text; });
+    store.s.code[ws.id] = c; store.save();
+  }
+  function onKey(ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { check(); return true; }
+    return false;
+  }
+  function showTab(i, line) {
+    cur = i;
+    [...tabs.children].forEach((b, j) => { b.classList.toggle('cur', i === j); b.setAttribute('aria-selected', i === j); });
+    const f = files[i];
+    editor = createEditor(host, { text: f.text, readonly: f.ro, java: f.name.endsWith('.java'), onKey, onChange: (v) => { f.text = v; persist(); } });
+    if (statusInfo && statusInfo.probs) editor.markErrors(statusInfo.probs.filter((p) => p.file === f.name).map((p) => p.line));
+    if (line) editor.goto(line);
+  }
+  files.forEach((f, i) => {
+    const b = h('<button role="tab"></button>');
+    b.textContent = f.name; if (f.ro) b.appendChild(h('<span class="ro">gegeben</span>'));
+    b.onclick = () => showTab(i); tabs.appendChild(b);
+  });
+
+  function renderDesc() {
+    let html = '<div class="meta">' + (ws.exam ? 'Altklausur' : 'Code-Aufgabe · ' + esc(mod.title)) + '</div><h2>' + esc(ws.title) + '</h2>';
+    html += ws.exam ? ws.intro + '<p class="muted">Wie in der Klausur: 100 Minuten, nur die JDK-Doku. Schreib alle Klassen in die Tabs rechts. <b>✓ Prüfen</b> bewertet jede Teilaufgabe nach den geforderten Bausteinen.</p>' : '<div>' + ws.intro + '</div>';
+    if (ws.given.length) html += '<p class="muted">Gegeben (nur lesen): ' + ws.given.map((f) => '<code>' + esc(f.name) + '</code>').join(', ') + '</p>';
+    if (ws.args) html += '<p class="muted">Programmargumente beim Ausführen: <code>' + esc(ws.args) + '</code></p>';
+    ws.groups.forEach((g, gi) => {
+      if (ws.exam) {
+        html += '<h3>' + (isDone(g.id) ? '<span class="okmark">✓</span>' : '') + 'Teil ' + (gi + 1) + ': ' + esc(g.title) + ' <span class="pts">' + g.points + ' P</span></h3><div>' + g.text + '</div>';
+      } else if (g.checks.length) html += '<h3>Anforderungen</h3>';
+      if (g.checks.length) {
+        const r = results[g.id];
+        html += '<ul class="checks">' + g.checks.map((c, i) => { const ok = r ? r[i] : null; return '<li class="' + (ok === null ? '' : ok ? 'ok' : 'bad') + '"><i>' + (ok === null ? '○' : ok ? '✓' : '✗') + '</i><code>' + esc(c.label) + '</code></li>'; }).join('') + '</ul>';
+      }
+      if (ws.exam && g.hint && g.hint.trim()) html += '<p><a href="#" data-hint="' + gi + '">Musterlösung zu Teil ' + (gi + 1) + ' ansehen</a></p>';
+    });
+    html += '<hr style="border:0;border-top:1px solid var(--line);margin:22px 0 12px"><p class="muted"><b>So gehst du vor:</b> Code schreiben → <b>✓ Prüfen</b> (<kbd>' + MOD + '</kbd>+<kbd>Enter</kbd>) → fehlende Bausteine ergänzen. Zum Ausführen den Code in IntelliJ oder die <a href="' + REPO + '" target="_blank" rel="noopener">Desktop-App</a> kopieren.</p>' +
+      '<p class="muted">Editor: <kbd>Tab</kbd> rückt ein, <kbd>Shift</kbd>+<kbd>Tab</kbd> aus, <kbd>' + MOD + '</kbd>+<kbd>/</kbd> kommentiert.</p>';
+    const st = desc.scrollTop; desc.innerHTML = html; desc.scrollTop = st;
+    desc.querySelectorAll('[data-hint]').forEach((a) => a.onclick = (e) => {
+      e.preventDefault(); const g = ws.groups[+a.dataset.hint];
+      showCode('Musterlösung zu Teil ' + (+a.dataset.hint + 1) + ': ' + g.title, [{ name: g.scope || 'Ausschnitt.java', text: g.hint }]);
+    });
+  }
+
+  function setStatus(cls, html) { status.className = 'status ' + cls; status.innerHTML = html; }
+  function check() {
+    const editable = files.filter((f) => !f.ro);
+    const probs = lint(editable);
+    let points = 0, max = 0, groupsDone = 0, missing = 0;
+    ws.groups.forEach((g) => {
+      const scope = g.scope ? editable.filter((f) => f.name === g.scope) : editable;
+      const res = runChecks(g.checks, scope);
+      results[g.id] = res;
+      store.s.results[g.id] = res.map((x) => (x ? '1' : '0')).join('');
+      const ok = res.every(Boolean) && (!probs.length || !!g.scope);
+      max += g.points; missing += res.filter((x) => !x).length;
+      if (ok) { groupsDone++; points += g.points; }
+      if (ws.exam) store.s.done[g.id] = ok;
+    });
+    const allDone = groupsDone === ws.groups.length && !probs.length;
+    store.s.done[ws.id] = allDone;
+    store.save();
+    statusInfo = { probs };
+    renderDesc(); renderSide(parseRoute());
+    const f = files[cur]; if (editor) editor.markErrors(probs.filter((p) => p.file === f.name).map((p) => p.line));
+    const probHtml = probs.length ? '<ul>' + probs.slice(0, 6).map((p, i) => '<li><a href="#" data-p="' + i + '">' + esc(p.file) + ':' + p.line + '</a> ' + esc(p.msg) + '</li>').join('') + '</ul>' : '';
+    if (probs.length) setStatus('err', '<b>Schnell-Check: ' + probs.length + ' Problem(e)</b>, erst beheben, dann zählt die Aufgabe.' + probHtml);
+    else if (ws.exam) setStatus(allDone ? 'ok' : 'warn', 'Punkte (geschätzt nach Bausteinen): <b>' + points + ' von ' + max + '</b>. Erledigte Teilaufgaben: ' + groupsDone + '/' + ws.groups.length + '.');
+    else if (allDone) setStatus('ok', '<b>Geschafft!</b> Alle Anforderungen erfüllt.' + (next ? ' <a href="' + next + '">Weiter zur nächsten Aufgabe →</a>' : ''));
+    else setStatus('warn', missing + ' Anforderung(en) fehlen noch. Siehe links.');
+    status.querySelectorAll('[data-p]').forEach((a) => a.onclick = (e) => {
+      e.preventDefault(); const p = probs[+a.dataset.p]; const i = files.findIndex((x) => x.name === p.file); showTab(i, p.line);
+    });
+  }
+
+  /* Klausur-Uhr */
+  let clockTimer = null;
+  const clk = () => store.s.clock[ws.id] || (store.s.clock[ws.id] = { left: EXAM_SECONDS, since: null });
+  const leftNow = () => { const c = clk(); return c.since ? c.left - (Date.now() - c.since) / 1000 : c.left; };
+  function drawClock() {
+    const el = $('#clock', main); if (!el) return;
+    const l = Math.max(0, Math.ceil(leftNow())); const run = !!clk().since;
+    el.textContent = (run ? '⏱ ' : '⏸ ') + String(Math.floor(l / 60)).padStart(2, '0') + ':' + String(l % 60).padStart(2, '0');
+    el.className = 'clock' + (run ? '' : ' paused') + (l === 0 ? ' over' : '');
+    $('[data-act="clock"]', main).textContent = run ? '❚❚ Pause' : '▶ Uhr';
+    if (run && l === 0) { const c = clk(); c.left = 0; c.since = null; store.save(); drawClock(); setStatus('err', '<b>Die 100 Minuten sind um.</b> Drück ✓ Prüfen und schau, wie weit du gekommen bist.'); }
+  }
+  if (ws.exam) { drawClock(); clockTimer = setInterval(drawClock, 500); }
+
+  main.querySelector('.ws-bar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'check') check();
+    else if (act === 'solution') showCode('Musterlösung: ' + ws.title, ws.solution.length ? ws.solution : [{ name: '–', text: '// keine Musterlösung hinterlegt' }]);
+    else if (act === 'copy') { const t = files[cur].text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => setStatus('', files[cur].name + ' in die Zwischenablage kopiert.'), () => { editor.ta.select(); setStatus('', 'Markiert. Mit ' + MOD + '+C kopieren.'); }); }
+    else if (act === 'reset') {
+      if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Sicher? Dein Code geht verloren'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Zurücksetzen'; }, 3500); return; }
+      b.classList.remove('armed'); b.textContent = 'Zurücksetzen';
+      ws.starter.forEach((s) => { const f = files.find((x) => x.name === s.name); f.text = s.text; });
+      delete store.s.code[ws.id]; ws.groups.forEach((g) => { delete results[g.id]; delete store.s.results[g.id]; });
+      store.save(); statusInfo = null; renderDesc(); showTab(cur); setStatus('', 'Zurück auf den Ausgangscode gesetzt.');
+    } else if (act === 'clock') { const c = clk(); if (c.since) { c.left = leftNow(); c.since = null; } else if (c.left > 0) c.since = Date.now(); store.save(); drawClock(); }
+    else if (act === 'clockreset') { store.s.clock[ws.id] = { left: EXAM_SECONDS, since: null }; store.save(); drawClock(); }
+  });
+
+  renderDesc(); showTab(0);
+  setStatus('', ws.groups.some((g) => results[g.id]) ? 'Stand vom letzten Prüfen. Drück ✓ Prüfen für den aktuellen Code.' : 'Schreib deinen Code und drück <b>✓ Prüfen</b> (<kbd>' + MOD + '</kbd>+<kbd>Enter</kbd>).');
+  return { dispose() { clearInterval(clockTimer); persist(); } };
+}
+
+route_();
+</script>
+</body>
+</html>
