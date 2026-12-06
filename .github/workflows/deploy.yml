@@ -40,7 +40,6 @@ jobs:
             --exclude='.github' \
             --exclude='_site' \
             --exclude='index.php' \
-            --exclude='Vorlage.md' \
             ./ _site/
 
       - name: Pages-Artefakt hochladen

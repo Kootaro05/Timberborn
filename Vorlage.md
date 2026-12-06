@@ -50,7 +50,7 @@ aus, ohne Erklaerung, ohne Markdown-Backticks.
 ```html
 <body>
 <div class="toolbar">
-  <a class="back" href="../../../index.php">&larr; Archiv</a>
+  <a class="back" href="../../../">&larr; Archiv</a>
   <span class="brand">KURS &middot; Klausur-Guide</span>
   <button class="printbtn" onclick="window.print()">Als PDF speichern / drucken</button>
 </div>
