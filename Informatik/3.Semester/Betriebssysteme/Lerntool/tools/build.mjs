@@ -46,7 +46,7 @@ vm.runInContext(read('app/00-core.js'), ctx, { filename: '00-core.js' });
 for (const f of DATA_ORDER) vm.runInContext(read('data/' + f), ctx, { filename: f });
 const D = vm.runInContext('DATA', ctx);
 const gens = [...read('app/40-sims.js').matchAll(/GEN\.(\w+)\s*=/g)].map(m => m[1]);
-const sims = [...read('app/40-sims.js').matchAll(/\{ id: '(\w+)', t: '/g)].map(m => m[1]);
+const sims = [...read('app/40-sims.js').matchAll(/\{ id: '(\w+)',(?: grp: '\w+',)? t: '/g)].map(m => m[1]);
 
 const ids = new Set();
 D.teile.forEach(t => { if (!t.id || !t.title || !t.short || !t.lead) errs.push('Teil unvollständig: ' + JSON.stringify(t)); });

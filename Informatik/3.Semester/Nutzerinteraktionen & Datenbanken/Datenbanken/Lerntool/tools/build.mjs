@@ -47,7 +47,7 @@ for (const f of DATA_ORDER) vm.runInContext(read('data/' + f), ctx, { filename: 
 const D = vm.runInContext('DATA', ctx);
 const allApp = appFiles.map(f => read('app/' + f)).join('\n');
 const gens = [...allApp.matchAll(/GEN\.(\w+)\s*=/g)].map(m => m[1]);
-const sims = [...read('app/40-sims.js').matchAll(/\{ id: '(\w+)', t: '/g)].map(m => m[1]);
+const sims = [...read('app/40-sims.js').matchAll(/\{ id: '(\w+)',(?: grp: '\w+',)? t: '/g)].map(m => m[1]);
 
 const ids = new Set();
 D.teile.forEach(t => { if (!t.id || !t.title || !t.short || !t.lead) errs.push('Teil unvollständig: ' + JSON.stringify(t)); });

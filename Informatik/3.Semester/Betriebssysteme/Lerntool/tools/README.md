@@ -15,6 +15,7 @@ node tools/build.mjs --check  # nur prüfen
 | `src/data/klausur.js` | Übungsklausur 30.11.2026 A1–A18: Text, Musterlösung, Punkteraster |
 | `src/data/spick.js` | Spickzettel Teil 2 |
 | `src/data/erklaerungen.js` | Begründung je Antwortoption der Auswahlfragen (`why[i]`) |
+| `src/app/45-ursache.js` | Ursache-Wirkung-Simulatoren (Memory Wall, Von-Neumann-Bus, Race Condition, Deadlock, Prioritätsinversion, Quantum, E/A, Seitenfehler, RISC) |
 | `src/app/*.js` | Router/Speicher, Drag & Drop, SVG-Grafik-Engine, Übungs-Engines, Simulatoren, Klausurmodus |
 | `src/style.css`, `src/template.html` | Hausstil und Seitengerüst |
 

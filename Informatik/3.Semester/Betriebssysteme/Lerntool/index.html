@@ -380,12 +380,44 @@ textarea.ans{width:100%;min-height:150px;resize:vertical;border:1px solid var(--
 .yours{white-space:pre-wrap;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;min-height:60px}
 .ptsbadge{font-family:var(--mono);font-size:13px;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--indigo-bg);color:var(--indigo)}
 
+/* ---------- Ursache → Wirkung ---------- */
+.uctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 20px;margin:8px 0 14px}
+.uslider{display:grid;gap:4px;font-size:14px}
+.uslider>span:first-child{display:flex;justify-content:space-between;gap:8px}
+.uslider input[type=range]{width:100%;accent-color:var(--indigo)}
+.uslider select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 9px;max-width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .stat{font-size:26px}
+.kpi.warn{background:var(--red-bg);border-color:var(--red-edge)} .kpi.warn .stat{color:var(--red)}
+.kpi.ok{background:var(--green-bg);border-color:var(--green-edge)} .kpi.ok .stat{color:var(--green)}
+.hbars{display:grid;gap:8px;margin:12px 0}
+.hbar{display:grid;grid-template-columns:minmax(90px,170px) 1fr minmax(70px,auto);gap:10px;align-items:center;font-size:13.5px}
+.hbar .ht{height:16px;background:var(--card2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.hbar .ht i{display:block;height:100%;border-radius:8px;transition:width .25s}
+.hbar .hv{font-size:12.5px;text-align:right}
+.ukette ol{margin:4px 0 2px;padding-left:20px} .ukette li{margin:3px 0}
+svg.uchart{min-width:0 !important} svg.uchart .grid{stroke:var(--line);stroke-width:1}
+.uchartwrap{padding:6px}
+svg.utl text.ut{fill:#fff;font-size:11px;font-weight:700}
+svg.utl text.utd{fill:var(--red);font-size:10px;font-weight:700}
+.racegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.racet h4{margin:0 0 6px} .racet.blk{border-color:var(--red);background:var(--red-bg)}
+ol.code{font-family:var(--mono);font-size:12.5px;padding-left:22px;margin:4px 0 8px}
+ol.code li{padding:2px 4px;border-radius:5px} ol.code li.cur{background:var(--indigo);color:#fff} ol.code li.done{color:var(--ink-mute);text-decoration:line-through}
+.conds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.cond{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.cond.on{background:var(--red-bg);border-color:var(--red-edge)} .cond.on b{color:var(--red)}
+.cond.off{background:var(--green-bg);border-color:var(--green-edge)} .cond.off b{color:var(--green)}
+@media (max-width:520px){ .racegrid{grid-template-columns:1fr} .hbar{grid-template-columns:90px 1fr 64px} }
 /* ---------- Simulatoren ---------- */
 .simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
 .ctrl label{display:grid;gap:4px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .ctrl input,.ctrl select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink)}
 .ctrl input[type=number]{width:110px}
+.ctrl label{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.ctrl select,.ctrl input{max-width:100%}
 .big{font-family:var(--head);font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
 .gantt{display:flex;margin:10px 0 2px;overflow-x:auto;padding:0 6px 20px}
 .gantt .sl{flex:none;width:30px;height:38px;border:1px solid var(--line);border-left:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12.5px;font-weight:700;position:relative;color:#fff}
@@ -1498,7 +1530,16 @@ const SIMS = [
   { id: 'paging', t: 'Adressübersetzung (Paging)', d: 'Virtuelle Adresse → Seitennummer + Offset → Rahmen → physikalische Adresse, inkl. Page Fault.', ex: ['c_paging'] },
   { id: 'scheduling', t: 'Scheduling-Stepper', d: 'FCFS, SJF, SRTN, Round Robin Schritt für Schritt mit Gantt-Diagramm. Im Abfragemodus wählst du den nächsten Prozess selbst.', ex: ['c_durchlauf', 'c_rr'] },
   { id: 'clock', t: 'Clock-Seitenersetzung', d: 'Uhrzeiger, R-Bits, zweite Chance – Schritt für Schritt vor/zurück. Abfragemodus: Opferrahmen selbst bestimmen.', ex: [] },
-  { id: 'aging', t: 'Aging-Zähler', d: 'R-Bits pro Takt setzen, Zähler schiebt nach rechts – wer hat den kleinsten Wert?', ex: ['c_aging'] }
+  { id: 'aging', t: 'Aging-Zähler', d: 'R-Bits pro Takt setzen, Zähler schiebt nach rechts – wer hat den kleinsten Wert?', ex: ['c_aging'] },
+  { id: 'memwall', grp: 'u', t: 'Memory Wall & Cache', d: 'CPU +60 %/Jahr vs. DRAM +9 %/Jahr über die Zeit – und wie Trefferquote und Latenzen die Wartezeit der CPU verändern.', ex: [] },
+  { id: 'vnbus', grp: 'u', t: 'Von-Neumann-Flaschenhals', d: 'Befehle und Daten auf einem Bus nacheinander vs. Harvard mit zwei Bussen parallel – Takte zählen.', ex: [] },
+  { id: 'race', grp: 'u', t: 'Race Condition', d: 'Du bist der Scheduler: zwei Threads erhöhen einen Zähler – mit und ohne Semaphor, plus 1000 Zufallsläufe.', ex: [] },
+  { id: 'deadlock', grp: 'u', t: 'Deadlock', d: 'Zwei Prozesse, Drucker und Scanner: Zyklus erzeugen, dann je eine der vier Bedingungen ausschalten.', ex: [] },
+  { id: 'prioinv', grp: 'u', t: 'Prioritätsinversion', d: 'H wartet auf L, M drängelt sich dazwischen – mit und ohne Priority Inheritance als Zeitleiste.', ex: [] },
+  { id: 'quantum', grp: 'u', t: 'Round-Robin-Quantum', d: 'Overhead durch Kontextwechsel vs. Wartezeit: warum 20–50 ms der Kompromiss sind.', ex: [] },
+  { id: 'io', grp: 'u', t: 'Polling, Interrupt, DMA', d: 'Wie viel CPU-Zeit kostet eine Übertragung mit welchem Verfahren?', ex: [] },
+  { id: 'pagefault', grp: 'u', t: 'Seitenfehler & Thrashing', d: 'Warum schon 1 Seitenfehler pro Million Zugriffe den Rechner spürbar bremst.', ex: [] },
+  { id: 'risc', grp: 'u', t: 'RISC vs. CISC', d: 'Ein Takt pro Befehl → niedrigerer Takt reicht → weniger Energie: warum ARM im Smartphone steckt.', ex: [] }
 ];
 function simIntro(main, title, lead) {
   main.appendChild(h('p', { class: 'eyebrow' }, 'Simulator'));
@@ -1514,7 +1555,11 @@ route(/^\/sim$/, main => {
   main.appendChild(h('p', { class: 'eyebrow' }, 'Interaktive Mini-Simulatoren'));
   main.appendChild(h('h1', null, 'Simulatoren'));
   main.appendChild(h('p', { class: 'tag' }, 'Selbst rechnen lassen, Schritt für Schritt nachvollziehen, dann im Abfragemodus selbst entscheiden.'));
-  main.appendChild(h('div', { class: 'simgrid', style: { marginTop: '22px' } }, SIMS.map(sm => h('a', { class: 'card link', href: '#/sim/' + sm.id }, h('h3', null, sm.t), h('p', { class: 'muted small', html: fmt(sm.d) })))));
+  const card = sm => h('a', { class: 'card link', href: '#/sim/' + sm.id }, h('h3', null, sm.t), h('p', { class: 'muted small', html: fmt(sm.d) }));
+  main.appendChild(h('div', { class: 'sechead' }, 'Ursache → Wirkung: verstehen, um es erklären zu können'));
+  main.appendChild(h('div', { class: 'simgrid' }, SIMS.filter(sm => sm.grp === 'u').map(card)));
+  main.appendChild(h('div', { class: 'sechead' }, 'Rechnen und Algorithmen durchsteppen'));
+  main.appendChild(h('div', { class: 'simgrid' }, SIMS.filter(sm => sm.grp !== 'u').map(card)));
 });
 
 /* ---------- Adressraum ---------- */
@@ -1849,6 +1894,363 @@ route(/^\/sim\/aging$/, main => {
   paint();
   main.appendChild(h('div', { class: 'beispiel', html: '<div class="lbl">Guide-Beispiel (Folie 276)</div>' + fmt('Seite A, 6 Bit, R = 1, 0, 0, 0, 1 → 100000 (32) → 010000 (16) → 001000 (8) → 000100 (4) → 100010 (**34**).') }));
   main.appendChild(simExLinks(['c_aging']));
+});
+
+/* ===== app/45-ursache.js ===== */
+/* =====================================================================
+   45-ursache.js · „Ursache → Wirkung“-Simulatoren
+   Regler bewegen, Wirkung sehen, Begründung mitlesen: Memory Wall + Cache,
+   Von-Neumann-Flaschenhals, Race Condition, Deadlock, Prioritätsinversion,
+   Round-Robin-Quantum, Polling/Interrupt/DMA, Page Faults, RISC vs. CISC.
+   Jeder Simulator endet mit „Warum?“ (Ursachenkette) und einem Klausur-Satz.
+   ===================================================================== */
+const UC = { ind: '#3a4cf0', amb: '#e08a1e', grn: '#179a5c', red: '#d4452f', gry: '#7a8093', vio: '#7a3cf0' };
+const nf = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('de-DE');
+
+function uSlider(label, min, max, step, value, show, onInput, opts = {}) {
+  const out = h('b', { class: 'mono' });
+  const inp = h('input', { type: 'range', min, max, step, value, 'aria-label': label });
+  const upd = () => { out.textContent = show(+inp.value); };
+  inp.addEventListener('input', () => { upd(); onInput(); });
+  upd();
+  return { el: h('label', { class: 'uslider' }, h('span', null, label, ' ', out), inp, opts.hint ? h('span', { class: 'small muted' }, opts.hint) : null), get v() { return +inp.value; }, set(v) { inp.value = v; upd(); } };
+}
+function kpis(list) { return h('div', { class: 'kpis' }, list.map(([v, l, c]) => h('div', { class: 'kpi' + (c ? ' ' + c : '') }, h('div', { class: 'stat' }, v), h('div', { class: 'statlbl' }, l)))); }
+function whyBox(items, title = 'Warum? Die Ursachenkette') { return h('div', { class: 'why ukette' }, h('div', { class: 'lbl' }, title), h('ol', null, items.map(t => h('li', { html: fmt(t) })))); }
+function satzBox(t) { return h('div', { class: 'musterl' }, h('div', { class: 'lbl' }, 'So schreibst du es in der Klausur'), h('p', { html: fmt(t) })); }
+function hbars(rows, max) {
+  return h('div', { class: 'hbars' }, rows.map(([l, v, c, txt]) => h('div', { class: 'hbar' }, h('span', { class: 'hl' }, l),
+    h('span', { class: 'ht' }, h('i', { style: { width: Math.max(0.5, Math.min(100, v / max * 100)) + '%', background: c || UC.ind } })), h('span', { class: 'hv mono' }, txt))));
+}
+/* Liniendiagramm, optional logarithmisch */
+function lineChart(o) {
+  const W = 520, H = 230, L = 54, R = 12, T = 14, B = 36;
+  const xs = o.xs, all = o.series.flatMap(s => s.ys).filter(v => v > 0);
+  const lo = o.log ? Math.floor(Math.log10(Math.min(...all))) : 0, hi = o.log ? Math.ceil(Math.log10(Math.max(...all))) : (o.ymax || Math.max(...all) * 1.08);
+  const X = x => L + (x - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - L - R);
+  const Y = y => o.log ? T + (hi - Math.log10(Math.max(y, 10 ** lo))) / (hi - lo) * (H - T - B) : T + (1 - y / hi) * (H - T - B);
+  const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'gfx uchart', role: 'img', 'aria-label': o.title || 'Diagramm' });
+  const ticks = o.log ? Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i)) : [0, .25, .5, .75, 1].map(f => f * hi);
+  ticks.forEach(t => { svg.appendChild(s('path', { d: 'M' + L + ',' + Y(t) + ' H' + (W - R), class: 'grid' })); const tx = s('text', { x: L - 6, y: Y(t) + 4, 'text-anchor': 'end', class: 'sm' }); tx.textContent = o.fmtY ? o.fmtY(t) : t; svg.appendChild(tx); });
+  (o.xticks || [xs[0], xs[xs.length - 1]]).forEach(x => { const tx = s('text', { x: X(x), y: H - B + 16, 'text-anchor': 'middle', class: 'sm' }); tx.textContent = x; svg.appendChild(tx); });
+  if (o.xLabel) { const tx = s('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle', class: 'sm' }); tx.textContent = o.xLabel; svg.appendChild(tx); }
+  if (o.band) svg.appendChild(s('path', { d: 'M' + o.band.a.map((v, i) => X(xs[i]) + ',' + Y(v)).join(' L') + ' L' + o.band.b.map((v, i) => X(xs[i]) + ',' + Y(v)).reverse().join(' L') + ' Z', fill: UC.red, opacity: .1 }));
+  o.series.forEach(sr => svg.appendChild(s('path', { d: 'M' + sr.ys.map((v, i) => X(xs[i]) + ',' + Y(v)).join(' L'), fill: 'none', stroke: sr.c, 'stroke-width': 2.6 })));
+  if (o.marker != null) {
+    svg.appendChild(s('path', { d: 'M' + X(o.marker) + ',' + T + ' V' + (H - B), stroke: UC.gry, 'stroke-dasharray': '4 4' }));
+    o.series.forEach(sr => { const i = xs.indexOf(o.marker); if (i >= 0) svg.appendChild(s('circle', { cx: X(o.marker), cy: Y(sr.ys[i]), r: 5, fill: sr.c })); });
+  }
+  let ly = T + 4; o.series.forEach(sr => { svg.appendChild(s('rect', { x: L + 10, y: ly, width: 12, height: 4, fill: sr.c })); const t = s('text', { x: L + 28, y: ly + 6, class: 'sm' }); t.textContent = sr.name; svg.appendChild(t); ly += 16; });
+  return h('div', { class: 'gwrap uchartwrap' }, svg);
+}
+/* Zeitleiste (Gantt) aus Zeilen [{name, cells:[{t, c, txt}]}] */
+function timeline(rows, n, opts = {}) {
+  const cw = opts.cw || Math.max(14, Math.min(30, 460 / n)), lw = opts.lw || 62, W = lw + n * cw + 6, rh = 26, H = rows.length * (rh + 6) + 24;
+  const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'gfx utl', role: 'img', 'aria-label': opts.title || 'Zeitleiste' });
+  svg.style.minWidth = Math.min(W, 360) + 'px';
+  rows.forEach((r, ri) => {
+    const y = ri * (rh + 6) + 4;
+    const t = s('text', { x: lw - 6, y: y + 17, 'text-anchor': 'end', class: 'b' }); t.textContent = r.name; svg.appendChild(t);
+    svg.appendChild(s('rect', { x: lw, y, width: n * cw, height: rh, fill: 'none', stroke: 'var(--line)' }));
+    r.cells.forEach(c => {
+      svg.appendChild(s('rect', { x: lw + c.t * cw + 1, y: y + 1, width: (c.w || 1) * cw - 2, height: rh - 2, rx: 3, fill: c.c, opacity: c.o || 1 }));
+      if (c.txt) { const tx = s('text', { x: lw + (c.t + (c.w || 1) / 2) * cw, y: y + 17, 'text-anchor': 'middle', class: 'mono ' + ((c.o || 1) < .5 ? 'utd' : 'ut') }); tx.textContent = c.txt; svg.appendChild(tx); }
+    });
+  });
+  for (let i = 0; i <= n; i += opts.every || (n > 24 ? 5 : 2)) { const t = s('text', { x: lw + i * cw, y: H - 4, 'text-anchor': 'middle', class: 'sm' }); t.textContent = i; svg.appendChild(t); }
+  return h('div', { class: 'gwrap' }, svg);
+}
+const ucCard = (...kids) => h('div', { class: 'card', style: { marginTop: '14px' } }, ...kids);
+
+/* ---------- 1 · Memory Wall + Cache ---------- */
+route(/^\/sim\/memwall$/, main => {
+  simIntro(main, 'Memory Wall & Cache', 'Ursache: Die CPU wurde jedes Jahr um ca. **60 %** schneller, der DRAM nur um ca. **9 %**. Wirkung: Die CPU wartet. Gegenmittel: ein kleiner, schneller **Cache** aus SRAM.');
+  const years = Array.from({ length: 31 }, (_, i) => 1980 + i);
+  const A = h('div'), Bx = h('div');
+  const yr = uSlider('Jahr', 1980, 2010, 1, 2000, v => v, paintA);
+  function paintA() {
+    const y = yr.v - 1980, cpu = 1.6 ** y, ram = 1.09 ** y;
+    A.innerHTML = '';
+    A.append(lineChart({ xs: years, log: true, xticks: [1980, 1990, 2000, 2010], xLabel: 'Jahr (Leistung relativ zu 1980, log. Skala)', marker: yr.v, fmtY: t => t >= 1e6 ? (t / 1e6).toLocaleString('de-DE') + ' Mio' : t.toLocaleString('de-DE'),
+      band: { a: years.map(x => 1.6 ** (x - 1980)), b: years.map(x => 1.09 ** (x - 1980)) },
+      series: [{ name: 'CPU (+60 %/Jahr)', c: UC.ind, ys: years.map(x => 1.6 ** (x - 1980)) }, { name: 'DRAM (+9 %/Jahr)', c: UC.amb, ys: years.map(x => 1.09 ** (x - 1980)) }] }),
+      kpis([[nf(cpu, 0) + '×', 'CPU seit 1980'], [nf(ram, 1) + '×', 'DRAM seit 1980'], [nf(cpu / ram, 0) + '×', 'Lücke (Memory Wall)', 'warn']]),
+      whyBox(['Die Integrationsdichte stieg → CPUs bekamen **höhere Taktraten** (Verdopplung etwa alle 1,5 Jahre).', 'DRAM wurde vor allem **größer und billiger**, aber kaum schneller (Verdopplung etwa alle 10 Jahre).', 'Pro Jahr wächst die Lücke um den Faktor 1,6 / 1,09 ≈ **1,47** – rund **50 %**. Im Jahr ' + yr.v + ' ist die CPU **' + nf(cpu / ram, 0) + '-mal** so stark gewachsen wie der Speicher.', 'Jeder Zugriff auf den RAM kostet also immer **mehr CPU-Takte** → die CPU steht in **Wartezyklen** still → der Speicher **limitiert** die Gesamtleistung.']));
+  }
+  const hit = uSlider('Trefferquote des Cache', 0, 99, 1, 95, v => v + ' %', paintB);
+  const tc = uSlider('Cache-Zugriff (SRAM)', 1, 20, 1, 4, v => v + ' Takte', paintB);
+  const tr = uSlider('RAM-Zugriff (DRAM)', 20, 400, 10, 200, v => v + ' Takte', paintB);
+  const fm = uSlider('Befehle mit Speicherzugriff', 5, 60, 5, 30, v => v + ' %', paintB);
+  function paintB() {
+    const p = hit.v / 100, f = fm.v / 100;
+    const eat = tc.v + (1 - p) * tr.v, cpiNo = 1 + f * tr.v, cpiC = 1 + f * eat;
+    Bx.innerHTML = '';
+    Bx.append(kpis([[nf(eat, 1), 'Takte pro Zugriff (mit Cache)'], [nf(tr.v / eat, 1) + '×', 'schnellerer Speicherzugriff', 'ok'], [nf(cpiNo / cpiC, 1) + '×', 'schnelleres Programm', 'ok']]),
+      hbars([['ohne Cache', f * tr.v / cpiNo * 100, UC.red, nf(f * tr.v / cpiNo * 100, 0) + ' % Warten'], ['mit Cache', f * eat / cpiC * 100, UC.grn, nf(f * eat / cpiC * 100, 0) + ' % Warten']], 100),
+      h('p', { class: 'small muted mono' }, 'mittlere Zugriffszeit = Cache + (1 − Trefferquote) · RAM = ' + tc.v + ' + ' + nf(1 - p, 2) + ' · ' + tr.v + ' = ' + nf(eat, 1) + ' Takte'),
+      whyBox(['Programme greifen immer wieder auf **dieselben Daten und Befehle** zu (Schleifen, Variablen) – **Lokalität**.', 'Der Cache **hält** genau diese Daten in schnellem **SRAM** nahe am Kern **vor**.', 'Bei einem **Treffer** kostet der Zugriff nur ' + tc.v + ' Takte statt ' + tr.v + '. Nur bei einem **Fehlzugriff** (' + (100 - hit.v) + ' %) muss die CPU auf den RAM warten.', 'Darum sinkt der Wartezeitanteil von ' + nf(f * tr.v / cpiNo * 100, 0) + ' % auf ' + nf(f * eat / cpiC * 100, 0) + ' % – die Memory Wall wird **abgemildert**, nicht beseitigt.', hit.v < 80 ? 'Achtung: Bei niedriger Trefferquote bringt der Cache wenig – deshalb mehrere Stufen (L1, L2, L3) und teilweise getrennte Caches für Daten und Befehle (L1d/L1i).' : 'Spiel mit der Trefferquote: Schon von 95 % auf 80 % verdreifacht sich die mittlere Zugriffszeit fast.']));
+  }
+  main.append(ucCard(h('h3', null, '① Ursache: CPU und DRAM wachsen unterschiedlich schnell'), h('div', { class: 'uctrl' }, yr.el), A),
+    ucCard(h('h3', null, '② Gegenmittel: Cache'), h('div', { class: 'uctrl' }, hit.el, tc.el, tr.el, fm.el), Bx),
+    satzBox('Die **Memory Wall** ist eine **technische** Limitierung: Die CPU-Leistung stieg (ca. 60 %/Jahr) viel schneller als die des DRAM (ca. 9 %/Jahr). Bei Speicherzugriffen **wartet** die CPU, der Speicher **limitiert** die Gesamtleistung. Abhilfe: **Cache** aus SRAM zwischen Kern und RAM **hält** häufig genutzte Daten und Befehle **vor**.'));
+  paintA(); paintB();
+});
+
+/* ---------- 2 · Von-Neumann-Flaschenhals ---------- */
+route(/^\/sim\/vnbus$/, main => {
+  simIntro(main, 'Von-Neumann-Flaschenhals', 'Ursache: Befehle **und** Daten teilen sich **einen** Bus. Jeder Befehl braucht erst den Befehlsabruf, dann evtl. einen Datenzugriff – **nacheinander**. Harvard hat zwei Busse und kann beides **gleichzeitig**.');
+  const box = h('div');
+  const n = uSlider('Befehle im Programm', 4, 16, 1, 10, v => v, paint);
+  const d = uSlider('Befehle mit Datenzugriff', 0, 100, 10, 60, v => v + ' %', paint);
+  function paint() {
+    const N = n.v, need = i => Math.floor((i + 1) * d.v / 100) > Math.floor(i * d.v / 100);
+    const vn = [], hvI = [], hvD = []; let t = 0;
+    for (let i = 0; i < N; i++) { vn.push({ t: t++, c: UC.ind, txt: 'B' + (i + 1) }); if (need(i)) vn.push({ t: t++, c: UC.amb, txt: 'D' + (i + 1) }); }
+    const tv = t;
+    for (let i = 0; i < N; i++) { hvI.push({ t: i, c: UC.ind, txt: 'B' + (i + 1) }); if (need(i)) hvD.push({ t: i + 1, c: UC.amb, txt: 'D' + (i + 1) }); }
+    const th = Math.max(N, ...hvD.map(c => c.t + 1));
+    const dn = Array.from({ length: N }, (_, i) => need(i)).filter(Boolean).length;
+    box.innerHTML = '';
+    box.append(h('h4', null, 'Von Neumann: ein gemeinsamer Bus'), timeline([{ name: 'Bus', cells: vn }], Math.max(tv, th)),
+      h('h4', null, 'Harvard: Befehlsbus und Datenbus parallel'), timeline([{ name: 'Befehle', cells: hvI }, { name: 'Daten', cells: hvD }], Math.max(tv, th)),
+      kpis([[tv, 'Bustakte Von Neumann', 'warn'], [th, 'Bustakte Harvard', 'ok'], [nf(tv / th, 2) + '×', 'Harvard schneller']]),
+      whyBox(['Jeder Befehl muss erst über den Bus **geholt** werden (B), ' + dn + ' von ' + N + ' Befehlen brauchen danach noch **Daten** (D).', 'Bei Von Neumann laufen B und D über **denselben** Bus → sie müssen sich **anstellen**: ' + N + ' + ' + dn + ' = **' + tv + '** Takte.', 'Bei Harvard holt der Befehlsbus schon den nächsten Befehl, während der Datenbus die Daten des aktuellen liefert → **' + th + '** Takte.', 'Egal wie schnell die CPU rechnet – der **eine Bus** begrenzt, wie schnell Befehle und Daten ankommen. Das ist eine **konzeptionelle** Grenze der Architektur, keine der Technik.', 'Gegenstrategien: Chipsatz in **VLSI**, Bus **unterteilen** (North-/Southbridge), heute **getrennte L1-Caches** für Befehle und Daten → „modifizierte Harvard-Architektur“.']));
+  }
+  main.append(ucCard(h('div', { class: 'uctrl' }, n.el, d.el), box),
+    satzBox('Der **Von-Neumann-Flaschenhals** ist eine **konzeptionelle** Limitierung: Daten und Befehle teilen sich **einen Bus** und werden **sequenziell** übertragen; die CPU **wartet** auf den Chipsatz, das Bussystem **begrenzt** die Systemleistung.'));
+  paint();
+});
+
+/* ---------- 3 · Race Condition ---------- */
+route(/^\/sim\/race$/, main => {
+  simIntro(main, 'Race Condition: verlorene Erhöhung', 'Zwei Threads führen `zaehler = zaehler + 1` aus. In Maschinensprache sind das **drei** Schritte: lesen, addieren, schreiben. Du bist der Scheduler: Wer darf als Nächstes?');
+  let mutex = false, st;
+  const PROG = m => m ? ['down(s)', 'lies zaehler → reg', 'reg = reg + 1', 'schreib reg → zaehler', 'up(s)'] : ['lies zaehler → reg', 'reg = reg + 1', 'schreib reg → zaehler'];
+  const reset = () => { st = { c: 0, s: 1, T: [{ pc: 0, reg: null, blk: false }, { pc: 0, reg: null, blk: false }], log: [] }; paint(); };
+  const view = h('div'), out = h('div');
+  const seg = h('div', { class: 'seg' }, h('button', { type: 'button', onclick: () => { mutex = false; reset(); } }, 'ohne Schutz'), h('button', { type: 'button', onclick: () => { mutex = true; reset(); } }, 'mit Semaphor (Mutex)'));
+  function step(k) {
+    const P = PROG(mutex), T = st.T[k], o = st.T[1 - k];
+    if (T.pc >= P.length) return;
+    const ins = P[T.pc];
+    if (ins === 'down(s)') { if (st.s === 0) { T.blk = true; st.log.push('T' + (k + 1) + ': down(s) bei s = 0 → **blockiert** (wartet, statt aktiv zu prüfen)'); paint(); return; } st.s = 0; st.log.push('T' + (k + 1) + ': down(s) → s = 0, betritt die kritische Region'); }
+    else if (ins.startsWith('lies')) { T.reg = st.c; st.log.push('T' + (k + 1) + ': liest zaehler = ' + st.c); }
+    else if (ins.startsWith('reg')) { T.reg++; st.log.push('T' + (k + 1) + ': rechnet reg = ' + T.reg + ' (nur im eigenen Register!)'); }
+    else if (ins.startsWith('schreib')) { st.log.push('T' + (k + 1) + ': schreibt ' + T.reg + ' → zaehler' + (st.c === T.reg ? ' (stand schon da – die andere Erhöhung ist **verloren**)' : '')); st.c = T.reg; }
+    else if (ins === 'up(s)') { st.s = 1; st.log.push('T' + (k + 1) + ': up(s) → s = 1'); if (o.blk) { o.blk = false; st.log.push('→ T' + (2 - k) + ' wird **geweckt**'); } }
+    T.pc++; paint();
+  }
+  function paint() {
+    $$('button', seg).forEach((b, i) => b.classList.toggle('on', i === (mutex ? 1 : 0)));
+    const P = PROG(mutex);
+    view.innerHTML = '';
+    view.append(h('div', { class: 'racegrid' }, [0, 1].map(k => { const T = st.T[k]; return h('div', { class: 'card racet' + (T.blk ? ' blk' : '') },
+      h('h4', null, 'Thread ' + (k + 1) + (T.blk ? ' · blockiert' : T.pc >= P.length ? ' · fertig' : '')),
+      h('ol', { class: 'code' }, P.map((l, i) => h('li', { class: i === T.pc ? 'cur' : i < T.pc ? 'done' : '' }, l))),
+      h('div', { class: 'mono small' }, 'Register reg = ' + (T.reg == null ? '–' : T.reg)),
+      h('button', { type: 'button', class: 'btn sm primary', disabled: T.pc >= P.length || T.blk, onclick: () => step(k) }, 'T' + (k + 1) + ' einen Schritt')); })),
+      kpis([[st.c, 'zaehler (gemeinsam)', st.T.every(t => t.pc >= P.length) ? (st.c === 2 ? 'ok' : 'warn') : ''], [mutex ? st.s : '–', 'Semaphor s']]),
+      h('div', { class: 'evt', html: st.log.length ? st.log.slice(-4).map(fmt).join('<br>') : 'Tipp: T1 lesen lassen, dann T2 lesen lassen, dann beide fertig rechnen.' }));
+    const done = st.T.every(t => t.pc >= P.length);
+    if (done) view.append(h('div', { class: 'fb ' + (st.c === 2 ? 'ok' : 'bad') }, h('h4', null, st.c === 2 ? 'Ergebnis 2 – korrekt' : 'Ergebnis ' + st.c + ' statt 2 – Race Condition!'), h('p', null, st.c === 2 ? (mutex ? 'Der Semaphor erzwingt gegenseitigen Ausschluss – egal wie du schedulst.' : 'Diesmal Glück gehabt: kein Thread wurde zwischen Lesen und Schreiben unterbrochen.') : 'Beide haben denselben alten Wert gelesen, bevor einer geschrieben hat.')));
+  }
+  const sim = () => {
+    const P = PROG(mutex), res = { 1: 0, 2: 0 };
+    for (let r = 0; r < 1000; r++) {
+      let c = 0, s0 = 1; const T = [{ pc: 0, reg: 0, blk: 0 }, { pc: 0, reg: 0, blk: 0 }];
+      while (T.some(t => t.pc < P.length)) {
+        const can = [0, 1].filter(k => T[k].pc < P.length && !(P[T[k].pc] === 'down(s)' && s0 === 0));
+        const k = pick(can), t = T[k], ins = P[t.pc];
+        if (ins === 'down(s)') s0 = 0; else if (ins === 'up(s)') s0 = 1; else if (ins.startsWith('lies')) t.reg = c; else if (ins.startsWith('reg')) t.reg++; else c = t.reg;
+        t.pc++;
+      }
+      res[c]++;
+    }
+    out.innerHTML = ''; out.append(hbars([['Ergebnis 2 (richtig)', res[2], UC.grn, nf(res[2] / 10) + ' %'], ['Ergebnis 1 (falsch)', res[1], UC.red, nf(res[1] / 10) + ' %']], 1000));
+  };
+  main.append(ucCard(h('div', { class: 'row' }, seg, h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'btn sm ghost', onclick: reset }, '↺ neu')), view),
+    ucCard(h('h3', null, '1000 zufällige Verschränkungen'), h('p', { class: 'small muted' }, 'Hier darf der Scheduler nach jedem Schritt zufällig wechseln. In echt passiert eine Unterbrechung genau zwischen Lesen und Schreiben viel seltener – aber eben nicht nie, und dann ist der Fehler kaum reproduzierbar.'), h('button', { type: 'button', class: 'btn sm', onclick: sim }, '▶ 1000-mal ausführen'), out),
+    whyBox(['`zaehler++` ist **nicht atomar**: lesen, ändern, schreiben sind drei Maschinenbefehle.', 'Ein **preemptiver Scheduler** kann einen Thread **zwischen** diesen Schritten unterbrechen.', 'Liest der zweite Thread den **alten** Wert, bevor der erste geschrieben hat, rechnen beide mit demselben Wert.', 'Der zweite Schreibvorgang **überschreibt** den ersten → eine Erhöhung ist verloren. Das Ergebnis hängt von der **zeitlichen Reihenfolge** ab = Race Condition.', 'Abhilfe: **kritische Region** unter **gegenseitigem Ausschluss** – Semaphor/Mutex: down **blockiert** den zweiten Thread, bis up ihn **weckt**.']),
+    satzBox('Eine **Race Condition** liegt vor, wenn nebenläufige Prozesse/Threads auf **gemeinsame Daten** zugreifen und das Ergebnis von der **zeitlichen Abfolge** abhängt. Abhilfe: Zugriffe als **kritische Region** mit **gegenseitigem Ausschluss** schützen (TSL, Semaphor).'));
+  reset();
+});
+
+/* ---------- 4 · Deadlock ---------- */
+route(/^\/sim\/deadlock$/, main => {
+  simIntro(main, 'Deadlock: vier Bedingungen', 'P1 braucht Drucker **und** Scanner, P2 auch. Lass beide abwechselnd anfordern. Dann schalte eine der vier Bedingungen aus und schau, ob der Deadlock noch entstehen kann.');
+  const STR = [['keine', 'Keine Gegenmaßnahme'], ['hold', '„Hold and Wait“ verhindern: alles auf einmal anfordern'], ['order', '„Circular Wait“ verhindern: feste Reihenfolge (Drucker vor Scanner)'], ['preempt', '„No Preemption“ aufheben: BS entzieht Ressource']];
+  let strat = 'keine', st;
+  const sel = h('select', null, STR.map(([v, l]) => h('option', { value: v }, l)));
+  sel.addEventListener('change', () => { strat = sel.value; reset(); });
+  const prog = k => strat === 'hold' ? [['beide', ['D', 'S']], ['frei', null]] : (k === 0 || strat === 'order') ? [['D', ['D']], ['S', ['S']], ['frei', null]] : [['S', ['S']], ['D', ['D']], ['frei', null]];
+  const view = h('div');
+  function reset() { st = { own: { D: null, S: null }, pc: [0, 0], wait: [null, null], log: [], dl: false, done: [false, false] }; paint(); }
+  function tryStep(k) {
+    const P = prog(k), [, need] = P[st.pc[k]];
+    if (!need) { ['D', 'S'].forEach(r => { if (st.own[r] === k) st.own[r] = null; }); st.log.push('P' + (k + 1) + ' ist fertig und gibt alles frei.'); st.pc[k]++; st.done[k] = true; st.wait[k] = null;
+      [0, 1].forEach(j => { if (st.wait[j] && st.wait[j].every(r => st.own[r] == null)) { st.wait[j].forEach(r => { st.own[r] = j; }); st.log.push('→ P' + (j + 1) + ' bekommt ' + st.wait[j].map(nm).join(' + ')); st.wait[j] = null; st.pc[j]++; } });
+      paint(); return; }
+    if (need.every(r => st.own[r] == null || st.own[r] === k)) { need.forEach(r => { st.own[r] = k; }); st.wait[k] = null; st.pc[k]++; st.log.push('P' + (k + 1) + ' belegt ' + need.map(nm).join(' + ') + '.'); }
+    else { st.wait[k] = need; st.log.push('P' + (k + 1) + ' fordert ' + need.map(nm).join(' + ') + ' an → muss **warten**' + (strat === 'hold' ? ' – hält dabei aber **nichts**' : ' und **hält** dabei, was es schon hat') + '.'); }
+    const cyc = [0, 1].every(j => st.wait[j] && st.wait[j].some(r => st.own[r] === 1 - j));
+    if (cyc) {
+      if (strat === 'preempt') { const v = 1; ['D', 'S'].forEach(r => { if (st.own[r] === v) st.own[r] = null; }); st.pc[v] = 0; st.wait[v] = null; st.log.push('Zyklus erkannt → BS **entzieht** P2 seine Ressource (P2 fängt neu an).'); const j = 0; if (st.wait[j].every(r => st.own[r] == null)) { st.wait[j].forEach(r => { st.own[r] = j; }); st.wait[j] = null; st.pc[j]++; st.log.push('→ P1 bekommt, was es braucht.'); } }
+      else { st.dl = true; st.log.push('**DEADLOCK**: P1 wartet auf P2, P2 wartet auf P1.'); }
+    }
+    paint();
+  }
+  const nm = r => r === 'D' ? 'Drucker' : 'Scanner';
+  function graph() {
+    const svg = s('svg', { viewBox: '0 0 420 200', class: 'gfx', role: 'img', 'aria-label': 'Betriebsmittelgraph' }); svg.style.minWidth = '0';
+    const defs = s('defs'); defs.appendChild(s('marker', { id: 'dlm', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, s('path', { d: 'M0,0 L10,5 L0,10 z', fill: UC.gry }))); svg.appendChild(defs);
+    const P = [[70, 100], [350, 100]], R = { D: [210, 40], S: [210, 160] };
+    const edge = (a, b, c, dash) => svg.appendChild(s('path', { d: 'M' + a[0] + ',' + a[1] + ' L' + b[0] + ',' + b[1], stroke: c, 'stroke-width': 2.4, 'stroke-dasharray': dash ? '6 4' : null, 'marker-end': 'url(#dlm)' }));
+    const shrink = (a, b, r) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); return [b[0] - dx / L * r, b[1] - dy / L * r]; };
+    ['D', 'S'].forEach(r => { if (st.own[r] != null) edge(R[r], shrink(R[r], P[st.own[r]], 30), UC.grn); });
+    [0, 1].forEach(k => (st.wait[k] || []).forEach(r => { if (st.own[r] !== k) edge(P[k], shrink(P[k], R[r], 24), st.dl ? UC.red : UC.amb, true); }));
+    P.forEach((p, k) => { svg.appendChild(s('circle', { cx: p[0], cy: p[1], r: 28, fill: st.done[k] ? 'var(--green-bg)' : 'var(--indigo-bg)', stroke: UC.ind, 'stroke-width': 2 })); const t = s('text', { x: p[0], y: p[1] + 5, 'text-anchor': 'middle', class: 'b' }); t.textContent = 'P' + (k + 1); svg.appendChild(t); });
+    Object.entries(R).forEach(([r, p]) => { svg.appendChild(s('rect', { x: p[0] - 42, y: p[1] - 18, width: 84, height: 36, rx: 4, fill: 'var(--amber-bg)', stroke: UC.amb, 'stroke-width': 2 })); const t = s('text', { x: p[0], y: p[1] + 5, 'text-anchor': 'middle' }); t.textContent = nm(r); svg.appendChild(t); });
+    return h('div', { class: 'gwrap' }, svg, h('div', { class: 'small muted' }, 'grün: Ressource → Prozess „belegt“ · gestrichelt: Prozess → Ressource „wartet“'));
+  }
+  function paint() {
+    view.innerHTML = '';
+    const conds = [['Mutual Exclusion', 'Drucker/Scanner kann nur einer nutzen', true], ['Hold and Wait', 'wer wartet, hält schon etwas', strat !== 'hold'], ['No Preemption', 'Ressourcen werden nicht entzogen', strat !== 'preempt'], ['Circular Wait', 'P1 → P2 → P1 möglich', strat !== 'order']];
+    view.append(graph(),
+      h('div', { class: 'row' }, [0, 1].map(k => h('button', { type: 'button', class: 'btn sm primary', disabled: st.dl || st.done[k], onclick: () => tryStep(k) }, 'P' + (k + 1) + ': ' + (st.done[k] ? 'fertig' : prog(k)[st.pc[k]][0] === 'frei' ? 'freigeben' : prog(k)[st.pc[k]][1].map(nm).join(' + ') + ' anfordern'))), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'btn sm ghost', onclick: reset }, '↺ neu')),
+      h('div', { class: 'evt', html: st.log.slice(-4).map(fmt).join('<br>') || 'Probiere: P1 anfordern, dann P2 anfordern, dann wieder P1.' }),
+      st.dl ? h('div', { class: 'fb bad' }, h('h4', null, 'Deadlock – keiner kommt je weiter'), h('p', null, 'Alle vier Bedingungen sind gleichzeitig erfüllt. Wähle oben eine Gegenmaßnahme und probiere es noch einmal.')) : null,
+      h('div', { class: 'conds' }, conds.map(([n, d, on]) => h('div', { class: 'cond ' + (on ? 'on' : 'off') }, h('b', null, (on ? '● ' : '○ ') + n), h('span', { class: 'small' }, on ? d : 'ausgeschaltet → Deadlock unmöglich')))));
+  }
+  main.append(ucCard(h('div', { class: 'ctrl' }, h('label', null, 'Gegenmaßnahme', sel)), view),
+    whyBox(['Ein Deadlock entsteht nur, wenn **alle vier** Bedingungen zugleich gelten: Mutual Exclusion, Hold and Wait, No Preemption, Circular Wait.', 'Hier: P1 hält den Drucker und wartet auf den Scanner, P2 hält den Scanner und wartet auf den Drucker → **Zyklus**.', 'Fällt **eine** Bedingung weg, kann der Zyklus nicht entstehen: alles auf einmal anfordern (kein Hold and Wait), feste Reihenfolge (kein Circular Wait), Entzug (Preemption).', 'Behandlung im BS: **verhindern** (Bedingung ausschalten), **vermeiden** (Bankier-Algorithmus), **erkennen und beheben** (Prozess abbrechen/zurücksetzen) oder **ignorieren** (Vogel-Strauß – UNIX, Windows).']),
+    satzBox('**Deadlock**: Jeder Prozess einer Menge wartet auf ein Ereignis (Freigabe einer Ressource), das nur ein anderer Prozess derselben Menge auslösen kann. Bedingungen: **Mutual Exclusion, Hold and Wait, No Preemption, Circular Wait** – alle vier müssen gelten.'));
+  reset();
+});
+
+/* ---------- 5 · Prioritätsinversion ---------- */
+route(/^\/sim\/prioinv$/, main => {
+  simIntro(main, 'Prioritätsinversion', 'Niedrig (L) sperrt die Variable X. Hoch (H) braucht X und muss warten. Kommt Mittel (M) dazu, verdrängt M den L – und H wartet auf **M**, obwohl M gar nichts mit X zu tun hat. Mars Pathfinder 1997.');
+  let inh = false;
+  const seg = h('div', { class: 'seg' }, h('button', { type: 'button', onclick: () => { inh = false; paint(); } }, 'ohne Gegenmittel'), h('button', { type: 'button', onclick: () => { inh = true; paint(); } }, 'Priority Inheritance'));
+  const mLen = uSlider('Laufzeit von M', 0, 14, 1, 8, v => v + ' Takte', paint, { hint: '0 = M kommt nicht (nur „bounded“ Inversion)' });
+  const box = h('div');
+  function simulate() {
+    const T = [{ n: 'H', p: 3, arr: 3, prog: ['c', 'x', 'x', 'c'] }, { n: 'M', p: 2, arr: 4, prog: Array(mLen.v).fill('c') }, { n: 'L', p: 1, arr: 0, prog: ['c', 'x', 'x', 'x', 'x', 'c'] }];
+    T.forEach(t => { t.pc = 0; t.cells = []; t.fin = null; });
+    let holder = null;
+    for (let tick = 0; tick < 60 && T.some(t => t.pc < t.prog.length); tick++) {
+      const ready = T.filter(t => t.arr <= tick && t.pc < t.prog.length && !(t.prog[t.pc] === 'x' && holder && holder !== t));
+      const eff = t => (inh && holder === t && T.some(o => o !== t && o.arr <= tick && o.pc < o.prog.length && o.prog[o.pc] === 'x')) ? Math.max(t.p, ...T.filter(o => o !== t && o.arr <= tick && o.pc < o.prog.length && o.prog[o.pc] === 'x').map(o => o.p)) : t.p;
+      const run = ready.sort((a, b) => eff(b) - eff(a))[0];
+      T.forEach(t => { if (t !== run && t.arr <= tick && t.pc < t.prog.length) t.cells.push({ t: tick, c: UC.red, o: .22, txt: t.prog[t.pc] === 'x' && holder && holder !== t ? 'X?' : '' }); });
+      if (!run) continue;
+      const isX = run.prog[run.pc] === 'x';
+      if (isX) holder = run;
+      run.cells.push({ t: tick, c: isX ? UC.amb : run.n === 'H' ? UC.ind : run.n === 'M' ? UC.vio : UC.gry, txt: isX ? 'X' : '', o: eff(run) !== run.p ? .7 : 1 });
+      if (eff(run) !== run.p) run.cells[run.cells.length - 1].txt = '↑';
+      run.pc++;
+      if (isX && (run.pc >= run.prog.length || run.prog[run.pc] !== 'x')) holder = null;
+      if (run.pc >= run.prog.length) run.fin = tick + 1;
+    }
+    return T;
+  }
+  function paint() {
+    $$('button', seg).forEach((b, i) => b.classList.toggle('on', i === (inh ? 1 : 0)));
+    const T = simulate(), H = T[0], n = Math.max(...T.map(t => t.fin || 0));
+    const wait = H.fin - H.arr - H.prog.length;
+    box.innerHTML = '';
+    box.append(timeline(T.map(t => ({ name: t.n + ' (' + t.p + ')', cells: t.cells })), n, { every: 2 }),
+      h('p', { class: 'small muted' }, 'X = kritische Region mit Variable X · rot = bereit, kommt aber nicht dran · ↑ = L läuft mit geerbter hoher Priorität'),
+      kpis([[H.fin, 'H fertig nach Takt', wait > 4 ? 'warn' : 'ok'], [wait, 'Takte Wartezeit für H', wait > 4 ? 'warn' : 'ok']]),
+      whyBox(inh ? ['L **erbt** die Priorität von H, sobald H auf X wartet.', 'M kann L deshalb **nicht verdrängen** – L beendet seine kritische Region zügig.', 'X wird frei, H läuft sofort weiter. Die Wartezeit von H ist nur noch so lang wie der Rest der kritischen Region von L (**bounded**).'] :
+        ['L hat X gesperrt und ist in seiner kritischen Region.', 'H kommt (höchste Priorität), braucht X → muss auf L **warten** (bounded Prioritätsinversion – unvermeidbar, aber kurz).', mLen.v ? 'M kommt: höher als L, braucht X nicht → M **verdrängt** L. L kann X nicht freigeben.' : 'Ohne M ist die Wartezeit begrenzt.', mLen.v ? 'H wartet jetzt auf M – je länger M läuft, desto länger (**unbounded**). Die Echtzeitfähigkeit geht verloren; beim Mars Pathfinder löste ein Watchdog deshalb Resets aus.' : 'Schieb den Regler hoch, um die unbounded Variante zu sehen.']));
+  }
+  main.append(ucCard(h('div', { class: 'row' }, seg), h('div', { class: 'uctrl' }, mLen.el), box),
+    satzBox('**Prioritätsinversion**: Ein hoch priorisierter Prozess wartet auf eine Ressource, die ein niedrig priorisierter gesperrt hat; verdrängt ein mittlerer den niedrigen, wartet der hohe potenziell unbegrenzt. Gegenmittel **Priority Inheritance**: der niedrige **erbt** für die Dauer der kritischen Region die hohe Priorität.'));
+  paint();
+});
+
+/* ---------- 6 · Round-Robin-Quantum ---------- */
+route(/^\/sim\/quantum$/, main => {
+  simIntro(main, 'Round Robin: das Quantum', 'Ursache: Jeder Kontextwechsel kostet Zeit, in der niemand rechnet. Wirkung: Ein **kleines** Quantum verschwendet viel CPU-Zeit, ein **großes** macht das System träge (wie FCFS).');
+  const q = uSlider('Quantum', 1, 100, 1, 4, v => v + ' ms', paint);
+  const sw = uSlider('Kontextwechsel', 0.1, 5, 0.1, 1, v => nf(v) + ' ms', paint);
+  const n = uSlider('bereite Prozesse', 2, 20, 1, 5, v => v, paint);
+  const box = h('div');
+  function paint() {
+    const ov = sw.v / (q.v + sw.v) * 100, wait = (n.v - 1) * (q.v + sw.v);
+    const qs = Array.from({ length: 100 }, (_, i) => i + 1);
+    box.innerHTML = '';
+    box.append(kpis([[nf(ov, 1) + ' %', 'CPU-Zeit für Wechsel (Overhead)', ov > 10 ? 'warn' : 'ok'], [nf(wait, 0) + ' ms', 'max. Wartezeit bis man wieder dran ist', wait > 200 ? 'warn' : 'ok']]),
+      lineChart({ xs: qs, xticks: [1, 20, 40, 60, 80, 100], xLabel: 'Quantum in ms', marker: q.v, ymax: 100, fmtY: t => nf(t, 0) + '', series: [{ name: 'Overhead in %', c: UC.red, ys: qs.map(x => sw.v / (x + sw.v) * 100) }, { name: 'max. Wartezeit (in % von 1 s)', c: UC.ind, ys: qs.map(x => Math.min(100, (n.v - 1) * (x + sw.v) / 10)) }] }),
+      whyBox(['Nach jedem Quantum **sichert** das BS den Kontext (Register, PZ, PSW) und **lädt** den nächsten – das dauert ' + nf(sw.v) + ' ms, ohne dass ein Prozess rechnet.', 'Anteil verschwendeter Zeit = Wechsel / (Quantum + Wechsel) = ' + nf(sw.v) + ' / ' + nf(q.v + sw.v) + ' = **' + nf(ov, 1) + ' %**' + (q.v === 4 && sw.v === 1 ? ' – genau das Folienbeispiel (1 ms bei 4 ms = 20 %).' : '.'), 'Großes Quantum senkt den Overhead – aber jeder wartet bis zu (n − 1) · (Quantum + Wechsel) = **' + nf(wait, 0) + ' ms**, bis er wieder drankommt. Ab ca. 100 ms wirkt das System träge; im Extremfall verhält sich RR wie **FCFS**.', 'Kompromiss in der Praxis: **20–50 ms**. Außerdem: nach dem Wechsel sind Caches und TLB „kalt“ – versteckte Zusatzkosten.']),
+      satzBox('Round Robin: Quantum **zu klein** → viele Kontextwechsel, hoher **Overhead** (z. B. 1 ms Wechsel bei 4 ms Quantum = 20 %); **zu groß** → lange Antwortzeiten, Verhalten wie **FCFS**. Üblich sind 20–50 ms.'));
+  }
+  main.append(ucCard(h('div', { class: 'uctrl' }, q.el, sw.el, n.el), box));
+  paint();
+});
+
+/* ---------- 7 · Polling, Interrupt, DMA ---------- */
+route(/^\/sim\/io$/, main => {
+  simIntro(main, 'Polling, Interrupt, DMA', 'Ursache: Geräte sind **viel langsamer** als die CPU. Die Frage ist, wer auf wen wartet – und wie viel CPU-Zeit dabei verloren geht.');
+  const kb = uSlider('Datenmenge', 1, 1024, 1, 64, v => v + ' KB', paint);
+  const rate = uSlider('Gerät liefert', 1, 1000, 1, 100, v => v + ' KB/s', paint, { hint: 'Tastatur winzig, Festplatte/Netz groß' });
+  const irq = uSlider('Kosten je Interrupt', 1, 50, 1, 5, v => v + ' µs', paint);
+  const box = h('div');
+  function paint() {
+    const bytes = kb.v * 1024, T = kb.v / rate.v * 1e6; // µs
+    const pol = T, intr = bytes * (irq.v + 0.05), dma = Math.ceil(bytes / 4096) * irq.v + 20;
+    const pc = v => Math.min(100, v / T * 100);
+    box.innerHTML = '';
+    box.append(h('p', { class: 'small muted' }, 'Die Übertragung dauert ' + nf(T / 1000, 1) + ' ms (das Gerät ist der Engpass). Wie viel davon ist die CPU beschäftigt?'),
+      hbars([['Polling', pc(pol), UC.red, nf(pc(pol), 1) + ' % CPU'], ['Interrupt je Byte', pc(intr), UC.amb, nf(pc(intr), 1) + ' % CPU'], ['DMA (Interrupt je 4-KB-Block)', pc(dma), UC.grn, nf(pc(dma), 2) + ' % CPU']], 100),
+      whyBox(['**Polling**: Die CPU **fragt** das Gerät in einer Schleife ab („bist du fertig?“) → sie ist die **ganze** Übertragungszeit beschäftigt, auch wenn nichts kommt.', '**Interrupt**: Das Gerät **meldet sich** – die CPU arbeitet dazwischen an anderen Prozessen. Aber jeder Interrupt kostet ' + irq.v + ' µs (PSW + PC sichern, Routine, zurück). Bei ' + bytes.toLocaleString('de-DE') + ' Byte sind das ' + nf(intr / 1000, 1) + ' ms' + (pc(intr) >= 100 ? ' – mehr als die Übertragung selbst!' : '.'), '**DMA**: Der DMA-Controller **überträgt** direkt Gerät → RAM; die CPU bekommt nur **einen Interrupt pro Block** → fast keine CPU-Last.', 'Faustregel: Polling nur bei sonst untätigen Systemen (IoT-Sensor), Interrupts für wenige Ereignisse (Tastatur), DMA für große Datenmengen (Platte, Netz, Grafik).']),
+      satzBox('**Polling** belegt die CPU mit Warteschleifen; **Interrupts** kehren die Beweislast um – das Gerät meldet sich und **entlastet** die CPU; **DMA** überträgt Blöcke direkt in den RAM, die CPU wird nur am Blockende per Interrupt informiert.'));
+  }
+  main.append(ucCard(h('div', { class: 'uctrl' }, kb.el, rate.el, irq.el), box));
+  paint();
+});
+
+/* ---------- 8 · Page Faults ---------- */
+route(/^\/sim\/pagefault$/, main => {
+  simIntro(main, 'Warum Seitenfehler so teuer sind', 'Ursache: Die Festplatte ist rund **100.000-mal** langsamer als der RAM. Wirkung: Schon ein winziger Anteil Seitenfehler bremst den ganzen Rechner – bis zum **Thrashing**.');
+  const p = uSlider('Seitenfehlerrate', 0, 60, 1, 20, v => fmtP(v), paint, { hint: 'logarithmisch: 1 von 100 Mio. bis 1 von 1.000' });
+  const media = h('select', null, [['hdd', 'Festplatte (ca. 8 ms)'], ['ssd', 'SSD (ca. 0,1 ms)']].map(([v, l]) => h('option', { value: v }, l)));
+  media.addEventListener('change', paint);
+  const box = h('div');
+  function rate(v) { return 10 ** (-8 + v / 12); }
+  function fmtP(v) { const r = rate(v); return '1 von ' + Math.round(1 / r).toLocaleString('de-DE'); }
+  function paint() {
+    const ram = 100, pf = media.value === 'hdd' ? 8e6 : 1e5, r = rate(p.v); // ns
+    const eat = (1 - r) * ram + r * pf, slow = eat / ram;
+    box.innerHTML = '';
+    box.append(kpis([[nf(eat, 0) + ' ns', 'mittlere Zugriffszeit (RAM: 100 ns)'], [nf(slow, 1) + '×', 'langsamer als reiner RAM', slow > 2 ? 'warn' : 'ok']]),
+      hbars([['RAM-Anteil', (1 - r) * ram / eat * 100, UC.grn, nf((1 - r) * ram / eat * 100, 0) + ' % der Zeit'], ['Seitenfehler-Anteil', r * pf / eat * 100, UC.red, nf(r * pf / eat * 100, 0) + ' % der Zeit']], 100),
+      whyBox(['Bei einem **Page Fault** (Present-Bit 0) löst die MMU einen **Trap** aus, das BS holt die Seite vom Datenträger, ggf. muss vorher ein Opfer **ausgelagert** werden.', 'Das dauert ' + (media.value === 'hdd' ? '≈ 8 ms = 8.000.000 ns' : '≈ 0,1 ms = 100.000 ns') + ' – ein RAM-Zugriff nur ≈ 100 ns.', 'Mittlere Zugriffszeit = (1 − p) · 100 ns + p · ' + (media.value === 'hdd' ? '8 ms' : '0,1 ms') + ' = **' + nf(eat, 0) + ' ns**.', 'Für höchstens 10 % Verlangsamung darf bei einer Festplatte nur etwa **1 von 800.000** Zugriffen einen Seitenfehler auslösen.', 'Deshalb ist die **Seitenersetzungsstrategie** so wichtig (möglichst Seiten verdrängen, die bald nicht gebraucht werden: Clock, Aging, WSClock) – und deshalb ist **Swapping** ganzer Prozesse so langsam. Ist zu wenig RAM da, lagert das System nur noch ein und aus: **Thrashing**.']),
+      satzBox('Seitenfehler sind teuer, weil der Datenträger um Größenordnungen (Festplatte ca. 100.000-mal) langsamer ist als der RAM; schon eine sehr kleine Fehlerrate dominiert die mittlere Zugriffszeit. Gute **Seitenersetzung** und genug RAM halten die Rate klein.'));
+  }
+  main.append(ucCard(h('div', { class: 'uctrl' }, p.el, h('label', { class: 'uslider' }, h('span', null, 'Datenträger'), media)), box));
+  paint();
+});
+
+/* ---------- 9 · RISC vs. CISC ---------- */
+route(/^\/sim\/risc$/, main => {
+  simIntro(main, 'RISC vs. CISC: warum im Smartphone ARM steckt', 'Ursache: CISC **interpretiert** Befehle per Microcode in **mehreren Takten**, RISC führt jeden Befehl in **einem** Takt aus. Wirkung: Für dieselbe Arbeit braucht RISC einen **niedrigeren Takt** – und spart damit Energie.');
+  const cpi = uSlider('CISC: Takte pro Befehl (Microcode)', 2, 8, 0.5, 4, v => nf(v), paint);
+  const more = uSlider('RISC braucht mehr Befehle', 0, 100, 5, 30, v => '+' + v + ' %', paint, { hint: 'einfache Befehle → längeres Programm' });
+  const box = h('div');
+  function paint() {
+    const fC = cpi.v, fR = 1 + more.v / 100, ratio = fR / fC;
+    box.innerHTML = '';
+    box.append(h('p', { class: 'small muted' }, 'Gleiche Aufgabe in gleicher Zeit: Welcher Takt ist nötig? (CISC = 100 %)'),
+      hbars([['CISC', 100, UC.red, '100 % Takt'], ['RISC', ratio * 100, UC.grn, nf(ratio * 100, 0) + ' % Takt']], 100),
+      hbars([['Energie CISC', 100, UC.red, '100 %'], ['Energie RISC', ratio ** 3 * 100, UC.grn, nf(ratio ** 3 * 100, 0) + ' %']], 100),
+      h('p', { class: 'small muted' }, 'Energie vereinfacht ∝ Takt³ (höherer Takt braucht auch höhere Spannung) – nur zur Veranschaulichung, keine Vorlesungsformel.'),
+      whyBox(['CISC (x86, ~300 Befehle): Die CPU **interpretiert** jeden Befehl per **Microcode** und braucht im Mittel ' + nf(fC) + ' Takte.', 'RISC (ARM, ~100 Befehle): **fest verdrahtet**, **ein Takt** pro Befehl – auch wenn das Programm ' + more.v + ' % mehr Befehle hat.', 'Für dieselbe Arbeit reicht daher ein Takt von **' + nf(ratio * 100, 0) + ' %**.', 'Niedrigerer Takt → **weniger Energie und Wärme** → längere Akkulaufzeit, **passive Kühlung** → Smartphones, Tablets, IoT, Apple M1.', 'Deshalb arbeiten auch moderne x86-CPUs **intern RISC-artig** und übersetzen die CISC-Befehle.']),
+      satzBox('**RISC** hat wenige einfache Befehle, die **ohne Microcode in einem Takt** ausgeführt werden; bei gleichem Takt mehr Leistung, also reicht ein **niedrigerer Takt** → weniger **Energiebedarf und Wärme** – ideal für mobile Endgeräte.'));
+  }
+  main.append(ucCard(h('div', { class: 'uctrl' }, cpi.el, more.el), box));
+  paint();
 });
 
 /* ===== app/50-views.js ===== */
@@ -2563,7 +2965,7 @@ G('g_harvard', { w: 520, h: 330, title: 'Harvard-Architektur (Folie 58)', hint: 
 });
 
 /* ---------- Stationen ---------- */
-S({ id: 't1-arch', teil: 't1', title: 'Von Neumann vs. Harvard', ref: 'Folien 37–38', g: 'g_vnvh',
+S({ id: 't1-arch', teil: 't1', title: 'Von Neumann vs. Harvard', sims: ['vnbus'], ref: 'Folien 37–38', g: 'g_vnvh',
   worum: ['Ein Computer braucht einen Ort für das Programm (Befehle) und einen für die Daten. Die allerersten Rechner (Harvard Mark I, ENIAC) hatten gar keinen Befehlsspeicher – programmiert per Lochstreifen oder Verkabelung.', 'Danach zwei Ideen: Befehle und Daten in **denselben** Speicher (Von Neumann) oder in **zwei getrennte** (Harvard). Fast jede Frage in Teil 1 hängt an diesem Unterschied.'],
   safe: ['**Rechnerarchitektur** = Auslegung der zentralen Computerkomponenten, ihr Aufbau und ihr Zusammenwirken.', 'Frühe Turing-mächtige Rechner (Harvard Mark I, ENIAC) besaßen **keinen Befehlsspeicher**.', 'Daten und Befehle **gemeinsam** → Von-Neumann-Architektur; **getrennt** → (später so genannte) Harvard-Architektur.', '**VNA**: 1947 von John von Neumann vorgestellt, fertiger Rechner ab 1950; Teile schon 1938 im Z1 von Konrad Zuse.', 'Gemeinsamer, veränderbarer Speicher → **sequenzielle** Verarbeitung von Daten und Befehlen über denselben Weg.', 'Von-Neumann-Rechner sind **Turing-mächtig** und werden von aktuellen Computern (noch) genutzt.', '**Harvard**: getrennter Daten- und Befehlsspeicher, je eigener Bus → gleichzeitiger Zugriff, schneller.'],
   verben: [['trennen', 'Harvard [[trennt]] Daten- und Befehlsspeicher.'], ['teilen', 'Bei Von Neumann [[teilen]] sich Daten und Befehle Speicher und Bus.'], ['verarbeiten', 'Die VNA [[verarbeitet]] Daten und Befehle sequenziell.'], ['zugreifen', 'Harvard [[greift]] gleichzeitig auf Befehle und Daten [[zu]].']]
@@ -2578,18 +2980,18 @@ S({ id: 't1-vorteile', teil: 't1', title: 'Vor- und Nachteile der VNA', ref: 'Fo
   safe: ['**+** Sequenzielle Bearbeitung [[vermeidet]] Inkonsistenzen (immer nur eins, keine widersprüchlichen gleichzeitigen Zugriffe).', '**+** Anweisungen können wie Daten im laufenden Betrieb [[verändert]] werden – statt Verdrahtung wie bei frühen Rechnern.', '**+** Modell und Programmierung sind gut beherrschbar.', '**+** Änderungen zur Laufzeit und Programmschleifen (Sprünge) möglich.', '**−** Gegenüber getrennten Speichern geringere Rechenleistung, weil Daten und Befehle **nicht parallel** geladen werden können.'],
   verben: [['vermeiden', 'Sequenzielle Abarbeitung [[vermeidet]] Inkonsistenzen.'], ['verändern', 'Befehle lassen sich zur Laufzeit wie Daten [[verändern]].'], ['laden', 'Daten und Befehle können nicht parallel [[geladen]] werden.']]
 });
-S({ id: 't1-flaschenhals', teil: 't1', title: 'Von-Neumann-Flaschenhals und Chipsatz', ref: 'Folien 43–47', g: 'g_bridge',
+S({ id: 't1-flaschenhals', teil: 't1', title: 'Von-Neumann-Flaschenhals und Chipsatz', sims: ['vnbus'], ref: 'Folien 43–47', g: 'g_bridge',
   worum: ['Ein Flaschenhals (bottleneck) ist eine Engstelle, die die Gesamtleistung begrenzt, egal wie schnell der Rest ist. Er kann **konzeptionell** (Schwäche der Architektur) oder **technisch** (zu langsame Technik) sein.', 'Hier der konzeptionelle: der eine gemeinsame Bus. Lösung: beseitigen oder umgehen – mit VLSI-Chipsätzen und einem unterteilten Bus.'],
   safe: ['**Von-Neumann-Flaschenhals**: konzeptionelle Limitierung der VNA – der gemeinsame Bus bildet eine Engstelle.', 'Die CPU muss immer wieder auf Daten und Befehle vom Chipsatz [[warten]]; das Bussystem [[begrenzt]] die gesamte Systemleistung.', '**Gegenstrategie 1 – VLSI** (Very Large Scale Integration, 10.000–100.000 Bauteile/Chip): statt vieler TTL-Einzelchips 3–6 optimierte Chips (= Chipsatz), z. B. TI TACT82000 für den 80286 (82301 System Unit, 82302 Memory Controller, 82303 Peripheral Controller).', '**Gegenstrategie 2 – Unterteilung des Busses** in zwei teilweise unabhängige Bereiche mit unterschiedlichen Datenraten, ab dem 386er zwei Chips:', '**Northbridge (schnell)**: Grafik (AGP), Arbeitsspeicher (RAM), PCI-Bus.', '**Southbridge (langsam)**: übrige I/O-Ports (ISA, PS/2, LPT, COM, USB) und BIOS (ROM).', 'Später: Northbridge wandert in die CPU („System Agent“), Southbridge wird Hub; mehr Leistung dann über mehrere Kerne.'],
   verben: [['begrenzen', 'Der gemeinsame Bus [[begrenzt]] die Systemleistung.'], ['warten', 'Die CPU [[wartet]] auf Daten und Befehle vom Chipsatz.'], ['unterteilen', 'Der Bus wird in schnell/langsam [[unterteilt]].'], ['integrieren', 'VLSI [[integriert]] 10.000–100.000 Bauteile auf einem Chip.'], ['umgehen', 'Den Flaschenhals beseitigen oder [[umgehen]].']]
 });
-S({ id: 't1-memwall', teil: 't1', title: 'Memory Wall und Cache', ref: 'Folien 49–50 · Klausur A2', g: 'g_cache', klausur: [2],
+S({ id: 't1-memwall', teil: 't1', title: 'Memory Wall und Cache', sims: ['memwall'], ref: 'Folien 49–50 · Klausur A2', g: 'g_cache', klausur: [2],
   worum: ['CPU-Leistung stieg jahrzehntelang um ca. **60 % pro Jahr** (Verdopplung alle 1,5 Jahre), DRAM nur um ca. **9 % pro Jahr** (Verdopplung alle 10 Jahre). Die Lücke wuchs um rund 50 % pro Jahr.', 'Ergebnis: Die CPU könnte rechnen, wartet aber auf den RAM. Diese Wand heißt **Memory Wall** – der nächste Flaschenhals, diesmal technisch. Das Gegenmittel ist ein Prinzip, das du überall wiederfindest: der Cache.'],
   safe: ['**Memory Wall** = technische Limitierung (im Gegensatz zum konzeptionellen Von-Neumann-Flaschenhals).', 'CPUs entwickelten sich deutlich schneller zu höheren Taktraten als der Arbeitsspeicher; der RAM kam nicht mehr mit.', 'Während langsamer Speicherzugriffe muss die CPU [[warten]] (Leerlauf, Wartezyklen) – der Speicher [[limitiert]] die Gesamtleistung.', 'Lösungen: 1. **Cache** (Zwischenspeicher), 2. teilweise Trennung von Daten und Befehlen.', '**Cache = SRAM**: viel schneller (und teurer) als der preisgünstige DRAM-Hauptspeicher.', '**Position**: zwischen CPU-Kern und Arbeitsspeicher, heute in der CPU (L1, L2, L3; L1 getrennt in L1i/L1d).', '**Funktion**: [[hält]] häufig benutzte Daten und Befehle [[vor]] → weniger langsame RAM-Zugriffe, Rechner wird schneller.', '**Gleiches Prinzip**: Browser-Cache, Proxy-Cache, DNS-Cache, Festplatten-Cache, CDN, ARP-Cache, TLB.'],
   verben: [['warten', 'Die CPU [[wartet]] auf den langsamen DRAM.'], ['vorhalten', 'Der Cache [[hält]] häufig benutzte Daten [[vor]].'], ['abmildern', 'Der Cache [[mildert]] die Memory Wall [[ab]].'], ['limitieren', 'Der Speicher [[limitiert]] die Gesamtleistung.'], ['zwischenspeichern', 'Ein kleiner schneller Speicher [[speichert]] Kopien [[zwischen]].']],
   blocks: [{ h: 'Das Cache-Prinzip allgemein (für A2c)', html: '<div class="tblwrap"><table class="t"><tr><th>Beispiel</th><th>langsame Quelle</th><th>schneller Zwischenspeicher</th></tr><tr><td>Browser-Cache</td><td>Webserver</td><td>Kopien von Bildern, CSS, Seiten auf der lokalen Platte</td></tr><tr><td>Proxy-/Web-Cache</td><td>Internet</td><td>Proxy im Firmennetz liefert oft abgerufene Seiten an alle Clients</td></tr><tr><td>DNS-Cache</td><td>DNS-Server</td><td>aufgelöste Namen → IP lokal gespeichert</td></tr><tr><td>Festplatten-Cache</td><td>Magnetscheibe/Flash</td><td>DRAM-Puffer auf HDD/SSD, Datei-Cache des BS im RAM</td></tr><tr><td>CDN</td><td>Ursprungsserver</td><td>Edge-Server nahe am Nutzer</td></tr><tr><td>ARP-Cache</td><td>ARP-Anfrage ins Netz</td><td>Tabelle IP → MAC</td></tr><tr><td>TLB</td><td>Seitentabelle im RAM</td><td>Adressübersetzungen in der MMU</td></tr></table></div><p class="small muted">Gemeinsames Prinzip: kleiner, schneller Speicher nahe am Verbraucher hält Kopien häufig benötigter Daten aus einer langsameren Quelle.</p>' }]
 });
-S({ id: 't1-harvard', teil: 't1', title: 'Heute: modifizierte Harvard-Architektur', ref: 'Folien 57–59, 70', g: 'g_harvard',
+S({ id: 't1-harvard', teil: 't1', title: 'Heute: modifizierte Harvard-Architektur', sims: ['vnbus', 'memwall'], ref: 'Folien 57–59, 70', g: 'g_harvard',
   worum: ['Moderne PCs und Server sind eine Mischform: nach außen VNA (ein gemeinsamer Hauptspeicher, Turing-mächtig), innen in der CPU teilweise getrennte Daten- und Befehlswege und parallele Rechenwerke.'],
   safe: ['Aktuelle PCs nutzen die VNA, aber: Daten und Befehle sind **teilweise getrennt** (Cache L1i/L1d) und es gibt **parallele Rechenwerke** (mehrere Kerne).', 'Streng genommen keine VNA mehr, sondern eine **modifizierte Harvard-Architektur**.', '**Harvard-Architektur**: Daten- und Befehlsspeicher getrennt; auf beide kann jeweils über einen eigenen Bus **gleichzeitig** zugegriffen werden.', 'Die Modifikation besteht hauptsächlich darin, dass mehrere parallele Rechenwerke existieren.'],
   verben: [['trennen', 'Der L1-Cache [[trennt]] Befehle (L1i) und Daten (L1d).'], ['parallelisieren', 'Mehrere Kerne [[rechnen]] parallel.'], ['zugreifen', 'Über zwei Busse gleichzeitig [[zugreifen]].']]
@@ -2600,7 +3002,7 @@ S({ id: 't1-bus', teil: 't1', title: 'Busbreite und Adressraum', ref: 'Folien 60
   verben: [['adressieren', 'n Leitungen [[adressieren]] 2^n Byte.'], ['verdoppeln', 'Jede zusätzliche Adressleitung [[verdoppelt]] den Adressraum.'], ['übertragen', 'Pro Takt werden n Bit parallel [[übertragen]].'], ['beschränken', 'Die Adressbusbreite [[beschränkt]] den Adressraum.']],
   blocks: [{ k: 'bsp', h: 'Beispiel · Adressraum ausrechnen', html: '<div class="tblwrap"><table class="t"><tr><th class="num">Bits</th><th>Rechnung</th><th>Adressraum</th><th>wo?</th></tr><tr><td class="num">20</td><td>2<sup>20</sup></td><td>1 MB</td><td>8086/8088, IBM-PC</td></tr><tr><td class="num">32</td><td>2<sup>2</sup> · 2<sup>30</sup></td><td>4 GB</td><td>i386, 32-Bit-Windows</td></tr><tr><td class="num">36</td><td>2<sup>6</sup> · 2<sup>30</sup></td><td>64 GB</td><td>PAE (Übung)</td></tr><tr><td class="num">48</td><td>2<sup>8</sup> · 2<sup>40</sup></td><td>256 TB</td><td>heutige x64-CPUs</td></tr><tr><td class="num">64</td><td>2<sup>4</sup> · 2<sup>60</sup></td><td>16 EB</td><td>theoretisch</td></tr></table></div>' }]
 });
-S({ id: 't1-risc', teil: 't1', title: 'CISC und RISC (+ Mooresches Gesetz)', ref: 'Folien 63–71 · Klausur A3', klausur: [3],
+S({ id: 't1-risc', teil: 't1', title: 'CISC und RISC (+ Mooresches Gesetz)', sims: ['risc'], ref: 'Folien 63–71 · Klausur A3', klausur: [3],
   worum: ['Ein Prozessor versteht eine feste Liste von Maschinenbefehlen, den Befehlssatz. Intel machte die Liste immer länger (~300 Befehle), damit komplexe Aufgaben **ein** Befehl sind. Haken: so komplexe Befehle kann die Hardware nicht direkt ausführen – die CPU [[zerlegt]] sie mit einem eingebauten Programm, dem **Microcode**, in Teilschritte. Das kostet mehrere Takte.', 'RISC geht den umgekehrten Weg: wenige, einfache Befehle, jeder in **einem** Takt. Eselsbrücke: **CISC spart Speicher, RISC spart Takte und Strom.**'],
   safe: ['**CISC** = Complex Instruction Set Computing (Begriff nachträglich); Intel x86 seit 1978, ~300 Befehle.', 'CISC: CPU [[interpretiert]] Maschinenbefehle und arbeitet sie nach **Microcode** (separater, bei der Herstellung fest programmierter Speicher) in **mehreren Taktzyklen** ab.', 'CISC **+**: kleinere Programme, weniger RAM und Register. **−**: Interpretation + mehrere Takte → weniger Leistung; Ausgleich nur über höheren Takt → mehr Energie.', 'Deshalb nutzen auch x86-CPUs heute **intern RISC**, bieten aber nach außen die CISC-Schnittstelle.', '**RISC** = Reduced Instruction Set Computing (ARM, PowerPC): ~100 einfache, kurze Befehle.', 'RISC: **jeder Befehl in einem Taktzyklus**, Steuerwerk **fest verdrahtet**, kein Microcode-Interpreter.', 'Bei gleichem Takt **mehr Leistung** und **weniger Energie** → niedrigerer Takt reicht → weniger Wärme, längere Akkulaufzeit, passive Kühlung → Smartphones, Tablets, IoT, Apple M1 (2020), Server seit ARMv8 (2012).', '**Mooresches Gesetz** (Gordon Moore, 1965): Transistorzahl pro Chip verdoppelt sich etwa alle **24 Monate** (ursprünglich 12, dann 18–24). Heute physikalische Grenzen → Leistung eher über mehr Kerne.'],
   verben: [['interpretieren', 'CISC [[interpretiert]] Befehle über Microcode.'], ['zerlegen', 'Microcode [[zerlegt]] komplexe Befehle in Teilschritte.'], ['fest verdrahten', 'RISC-Steuerwerk ist [[fest verdrahtet]].'], ['ausführen', 'RISC [[führt]] jeden Befehl in einem Takt [[aus]].'], ['einsparen', 'RISC [[spart]] Takte und Energie [[ein]] → Akku.']],
@@ -2757,7 +3159,7 @@ S({ id: 't2-konzepte', teil: 't2', title: 'Grundkonzepte und Gerätetreiber', re
   safe: ['Grundkonzepte: **Virtualisierung** konkurrierend genutzter Ressourcen (Adressräume, Prozesse) · **Dateien** als Modell für Daten auf Massenspeichern · **Treiber** für E/A-Geräte · **Datenschutz/-sicherheit** (Kernel-/Benutzermodus).', '**Virtueller Arbeitsspeicher** (VMM) = physischer RAM + Auslagerungsdatei; Idee von Fritz-Rudolf Güntsch (1956), Intel seit 80386.', '**Prozess** = Programm zur Laufzeit; **Datei** = Abstraktion für Speicherplatz (Datei = Blatt, Ordner = Mappe).', '**Gerätetreiber** = Software, die gerätespezifische Funktionen und Daten so [[bereitstellt]] bzw. [[entgegennimmt]], dass ein BS das Gerät nutzen kann; [[ermöglicht]] Kommunikation zwischen Hardware und BS.', 'Zugeschnitten auf ein Gerät/eine Geräteklasse, passt nur für ein BS (bestenfalls eine BS-Familie).', 'Treiber [[übersetzt]] einheitliche BS-Anforderungen („Block lesen“, „Paket senden“) in Hardwarebefehle und [[verarbeitet]] die Interrupts des Geräts.', 'Treiber laufen oft im Kernel mit erhöhten Rechten → Fehler führen leicht zu Abstürzen → Treibervalidierung durch den BS-Hersteller (Microsoft).', '**Hersteller**: in der Regel der **Gerätehersteller** (kennt die Hardware); **generische Treiber** (CPU, Chipsatz, Platte, Maus, Tastatur, Grafik) vom BS-Hersteller, nötig schon bei der Installation.'],
   verben: [['bereitstellen', 'Der Treiber [[stellt]] Gerätefunktionen für das BS [[bereit]].'], ['übersetzen', 'Der Treiber [[übersetzt]] BS-Anforderungen in Hardwarebefehle.'], ['verarbeiten', 'Er [[verarbeitet]] die Interrupts des Geräts.'], ['validieren', 'Microsoft [[validiert]] Treiber vor der Freigabe.']]
 });
-S({ id: 't2-prozess', teil: 't2', title: 'Prozessmodell und Kontextwechsel', ref: 'Folien 92–102 · Klausur A5 · Übung 1', g: 'g_proc', klausur: [5],
+S({ id: 't2-prozess', teil: 't2', title: 'Prozessmodell und Kontextwechsel', sims: ['quantum'], ref: 'Folien 92–102 · Klausur A5 · Übung 1', g: 'g_proc', klausur: [5],
   worum: ['Eine CPU kann immer nur einen Befehlsstrom abarbeiten. Trotzdem laufen Browser, Musik und Word „gleichzeitig“. Der Trick: Jedes Programm wird zu einem **Prozess** verpackt (Code, Daten, Registerstände). Der **Scheduler** gibt jedem Prozess reihum ein winziges Zeitfenster CPU.', 'Die Fenster sind so kurz (Millisekunden), dass es wie Gleichzeitigkeit aussieht. Das Umschalten heißt **Kontextwechsel** – und kostet.'],
   safe: ['**Prozessmodell**: Abstraktion zentraler Ressourcen, besonders der CPU, für Programme.', '**Prozess** (Task) = laufende Instanz eines Programms mit allen zur Ausführung benötigten Daten, Befehlen, Informationen.', 'Ziel **Multitasking**: Programme auf einer CPU scheinbar gleichzeitig (nebenläufig) ausführen.', 'Ein **Scheduler** [[teilt]] nach Regeln Zeitfenster [[zu]] und führt eine **Prozesstabelle** (PCB); Prozesse laufen abwechselnd → Eindruck von Gleichzeitigkeit (Quasi-Parallelität).', 'Bestandteile: privater **Adressraum** (Text, Data, Heap, Stack) · **Registerwerte** (PZ, PSW, Befehlsregister) · **Prozesstabelleneintrag** (PID, User-ID, Sicherheitsattribute, Priorität).', '**Kontextwechsel**: Timer-Interrupt/Syscall/I/O-Warten → Kernelmodus → Kontext von A in den PCB [[sichern]] → Zustand anpassen → Scheduler wählt B → Kontext von B [[laden]] (MMU/Seitentabelle, TLB ungültig) → Benutzermodus.', 'Reiner **Overhead**; Caches und TLB danach „kalt“. Thread-Wechsel im selben Prozess billiger (gleicher Adressraum). Für den Prozess transparent.'],
   verben: [['zuteilen', 'Der Scheduler [[teilt]] jedem Prozess ein Zeitfenster [[zu]].'], ['sichern', 'Beim Kontextwechsel wird der Kontext in den PCB [[gesichert]].'], ['laden', 'Der Kontext des nächsten Prozesses wird [[geladen]].'], ['unterbrechen', 'Ein Timer-Interrupt [[unterbricht]] den laufenden Prozess.'], ['fortsetzen', 'Der Prozess [[setzt]] genau dort [[fort]], wo er unterbrochen wurde.']]
@@ -2772,14 +3174,14 @@ S({ id: 't2-threads', teil: 't2', title: 'Threads (ULT und KLT)', ref: 'Folien 1
   safe: ['Jeder Prozess hat einen privaten, gekapselten Speicher; gemeinsame Nutzung ist „by Design“ ausgeschlossen.', '**Threads** = parallele Verarbeitungsstränge innerhalb eines Prozesses, die auf gemeinsame Daten zugreifen; kleinste als Einheit behandelte Verarbeitungsvorgänge (leichtgewichtige Prozesse).', 'Gemeinsam: **Adressraum, globale Variablen, geöffnete Dateien**. Eigen: **Stack, Befehlszähler, Register, Zustand**.', 'Vorteile: mehrere Operationen gleichzeitig an denselben Daten (Auto-Speichern, Mailabruf beim Editieren) · Erzeugen/Umschalten schneller als bei Prozessen · Oberfläche bleibt reaktiv · KLTs auf mehrere Kerne verteilbar.', 'Threads müssen synchronisiert werden; endet der Prozess, enden alle Threads. Zustände wie Prozesse.', '**ULT** (User-Level): [[verwaltet]] vom **Prozess selbst** über eine Thread Library; Kernel sieht nur den Prozess. + einfach, schnell erzeugt. − blockiert ein Thread, kann der ganze Prozess blockieren; nicht auf mehrere CPUs verteilbar.', '**KLT** (Kernel-Level): verwaltet vom **Scheduler des Kernels**; + unabhängig, auf mehrere Kerne verteilbar. − höherer Verwaltungsaufwand.'],
   verben: [['teilen', 'Threads [[teilen]] sich den Adressraum des Prozesses.'], ['verwalten', 'ULTs [[verwaltet]] der Prozess selbst über eine Thread Library.'], ['synchronisieren', 'Threads müssen untereinander [[synchronisiert]] werden.'], ['verteilen', 'KLTs lassen sich auf mehrere Kerne [[verteilen]].']]
 });
-S({ id: 't2-race', teil: 't2', title: 'Race Conditions, Synchronisation, Deadlock', ref: 'Folien 130–163 · Klausur A7 · Übung 1 Fragen 4–7', g: 'g_deadlock', klausur: [7],
+S({ id: 't2-race', teil: 't2', title: 'Race Conditions, Synchronisation, Deadlock', sims: ['race', 'deadlock'], ref: 'Folien 130–163 · Klausur A7 · Übung 1 Fragen 4–7', g: 'g_deadlock', klausur: [7],
   worum: ['Zwei Threads sollen `zaehler = 5` um 1 erhöhen. Jeder: lesen, +1, zurückschreiben. A liest 5, wird unterbrochen. B liest 5, schreibt 6. A schreibt seine 6. **Ergebnis 6 statt 7** – je nachdem, wann der Scheduler umschaltet: ein Wettlauf.', 'Kritische Regionen gibt es, weil nebenläufige Prozesse auf **gemeinsame Daten** zugreifen und **jederzeit unterbrochen** werden können. Man sperrt nur diesen kleinen Codeteil – sonst gäbe es keine Nebenläufigkeit mehr.'],
   safe: ['**Kooperatives Multitasking**: Prozesse wechseln sich selbst ab – einfach, aber fehlerhafte Prozesse können das System stilllegen. **Preemptives**: nur der Scheduler steuert – betriebssicher, kann „tote“ Prozesse beenden.', '**Race Condition**: Ergebnis hängt von der zeitlichen Abfolge nebenläufiger Prozesse/Threads mit gemeinsamen Daten ab → Fehler. Bedingungen: nebenläufig + gemeinsame Daten; Ursache: preemptiver Scheduler.', '**Gegenseitiger Ausschluss** (mutual exclusion): Solange ein Prozess auf gemeinsame Daten zugreift, darf es kein anderer. **Kritische Region**: Codeteil mit Zugriff auf gemeinsame Daten.', 'Tanenbaum: nie zwei gleichzeitig in krit. Regionen · keiner außerhalb blockiert andere · keiner wartet ewig · keine Annahmen über Geschwindigkeit/CPU-Zahl.', '**Sperrvariable** (Test, Set & Lock): lock = 0? → auf 1, eintreten, danach 0. Problem: Unterbrechung zwischen Prüfen und Setzen + aktives Warten.', '**TSL/XCHG**: Prüfen + Setzen **atomar** in Hardware → löst das Unterbrechungsproblem; aktives Warten (Spinlock) bleibt.', '**Semaphor** (Dijkstra 1965): Zähler + Warteschlange; **down/up als Systemaufrufe**, BS garantiert Atomarität; bei 0 [[blockiert]] der Prozess in der Warteschlange statt aktiv zu warten; up [[weckt]] den nächsten. Windows: `WaitForSingleObject` / `ReleaseSemaphore`.', '**Deadlock**: jeder wartet auf eine Ressource, die nur ein anderer derselben Menge freigeben kann. Bedingungen: Mutual Exclusion, Hold and Wait, No Preemption, Circular Wait. Behandlung: verhindern, vermeiden, erkennen/beheben, ignorieren (Vogel Strauß – UNIX, Windows).'],
   verben: [['ausschließen', 'Der Semaphor [[schließt]] andere Prozesse von der kritischen Region [[aus]].'], ['blockieren', 'Bei Zähler 0 [[blockiert]] der Prozess in der Warteschlange.'], ['wecken', 'up [[weckt]] einen wartenden Prozess.'], ['dekrementieren', 'down [[dekrementiert]] den Zähler.'], ['aktiv warten', 'Bei TSL [[wartet]] der Prozess [[aktiv]] in einer Schleife (Spinlock).'], ['unterbrechen', 'Der Scheduler kann jederzeit [[unterbrechen]].']],
   blocks: [{ h: 'Sperrvariable vs. TSL vs. Semaphor', html: '<div class="tblwrap"><table class="t"><tr><th></th><th>Sperrvariable</th><th>TSL/XCHG</th><th>Semaphor</th></tr><tr><td>Wer prüft/sperrt?</td><td>Prozess selbst</td><td>CPU, ein Maschinenbefehl</td><td>BS per Systemaufruf</td></tr><tr><td>Atomar?</td><td>nein</td><td>ja</td><td>ja, durch BS</td></tr><tr><td>Warten</td><td>aktiv (Schleife)</td><td>aktiv (Spinlock)</td><td>blockiert, keine CPU-Last</td></tr><tr><td>Vorteile</td><td>einfach, ohne BS</td><td>sicher, sehr schnell, kein Syscall; gut für kurze Sperren, Mehrprozessor</td><td>keine CPU-Verschwendung; Zählsemaphor; Schlafen/Wecken</td></tr><tr><td>Nachteile</td><td>unsicher, CPU-Verschwendung</td><td>CPU-Verschwendung; Prioritätsinversion möglich</td><td>Syscall kostet; Programmierfehler (up vergessen) → Deadlock</td></tr></table></div>' },
     { k: 'bsp', h: 'Beispiel · Semaphor-Ablauf', t: 's = 1. A: down → 0, betritt Region. B: down bei 0 → **blockiert**, keine CPU-Last. A: up → BS weckt B, B betritt Region. B: up → s = 1.' }]
 });
-S({ id: 't2-sched', teil: 't2', title: 'Scheduling und Verhungern', ref: 'Folien 164–183 · Klausur A5, A9 · Übung 1 Frage 8', sims: ['scheduling'],
+S({ id: 't2-sched', teil: 't2', title: 'Scheduling und Verhungern', ref: 'Folien 164–183 · Klausur A5, A9 · Übung 1 Frage 8', sims: ['scheduling', 'quantum'],
   worum: ['Wer bekommt als Nächstes die CPU? Batch-Systeme optimieren die Durchlaufzeit (kurze Jobs zuerst), interaktive Systeme die Reaktionszeit (reihum, Prioritäten). Jede Strategie, die ständig dieselbe Gruppe bevorzugt, kann andere **verhungern** lassen.'],
   safe: ['**Nicht unterbrechend**: gestarteter Prozess läuft, bis er endet oder blockiert (≠ kooperatives Multitasking, das ohne Scheduler auskommt). **Unterbrechend**: Scheduler [[unterbricht]] nach Regeln.', '**FCFS** (FIFO): Warteschlange, einfach, wenig Overhead; lange Prozesse bremsen kurze (Konvoi-Effekt).', '**SJF**: nicht unterbrechend, kürzeste Laufzeit zuerst → minimale mittlere Durchlaufzeit (Folie 173: 17,5 → 13,75). **SRTN**: unterbrechend – neuer, kürzerer Job [[verdrängt]] den laufenden.', '**Round Robin**: reihum festes Quantum; fair, **kein Verhungern**; aber Overhead (Wechsel 1 ms bei Quantum 4 ms = 20 %), keine Priorisierung, Wartezeit bis (n − 1) · Quantum; Quantum zu klein → Overhead, zu groß → FCFS; üblich 20–50 ms.', '**Priority Scheduling** · **Multilevel Queue** (je Priorität eine Warteschlange, erst höchste leeren, innen RR, kein Klassenwechsel).', '**Verhungern** (Starvation): bereiter Prozess bekommt unbegrenzt keine CPU, System läuft weiter. Möglich bei SJF/SRTN, statischen Prioritäten, Multilevel Queue, Echtzeit mit festen Prioritäten.', 'Gegenmittel: **Aging** (Wartezeit erhöht Priorität) · dynamische Prioritäten · **Multilevel Feedback Queue** (CPU-lastige herab-, I/O-lastige heraufstufen; Windows, macOS, Linux bis 2.6.0) · **Fair Share** (gleich viel CPU je Benutzer).'],
   verben: [['verdrängen', 'SRTN: ein kürzerer Job [[verdrängt]] den laufenden.'], ['herabstufen', 'MLFQ [[stuft]] CPU-lastige Prozesse [[herab]].'], ['heraufstufen', 'Wenig aktive (I/O) werden [[heraufgestuft]].'], ['verhungern', 'Niedrig priorisierte Prozesse [[verhungern]] bei hoher Last.'], ['einreihen', 'Nach dem Quantum [[reiht]] sich der Prozess hinten [[ein]].']],
@@ -2938,7 +3340,7 @@ G('g_virt', { w: 520, h: 330, title: 'Typ 1 vs. Typ 2', hint: 'Wo sitzt der Hype
 });
 
 /* ---------- Stationen ---------- */
-S({ id: 't2-rtos', teil: 't2', title: 'Echtzeit-Scheduling und Prioritätsinversion', ref: 'Folien 184–191 · Klausur A9 · Übung 1 Frage 9', g: 'g_prio', klausur: [9],
+S({ id: 't2-rtos', teil: 't2', title: 'Echtzeit-Scheduling und Prioritätsinversion', sims: ['prioinv'], ref: 'Folien 184–191 · Klausur A9 · Übung 1 Frage 9', g: 'g_prio', klausur: [9],
   worum: ['Ein Echtzeit-BS muss Deadlines garantieren. Dafür braucht es Prioritäten **und** die Fähigkeit, Prozesse zu unterbrechen. Ausgerechnet das kann kippen: wenn ein niedriger Prozess eine Ressource hält, die ein hoher braucht.', 'Berühmt: der Mars-Rover **Sojourner** (Pathfinder) nach der Landung am 4.7.1997 – gelöst per Fernaktivierung von Priority Inheritance in VxWorks.'],
   safe: ['RTOS sollen **deterministisch** ausführen: definierte Bearbeitungszeit, Reaktion innerhalb definierter Zeitspanne.', '**Kooperatives Scheduling** (Embedded, IoT): Prozesse koordinieren sich selbst, Scheduler höchstens zum Start; gibt ein Prozess nicht zurück → keine Echtzeit mehr. Nur bei bekannten Laufzeiten und Code unter Herstellerkontrolle.', '**Round Robin**: nur bei überschaubarer Prozesszahl (Microcontroller).', '**Unterbrechendes, prioritätsbasiertes Scheduling** (harte Echtzeit): garantiert auch bei hoher Last die Ausführung der höchst priorisierten Prozesse – nötig: **Prioritäten + Preemption**.', '**Prioritätsinversion (bounded)**: hoher P3 braucht Variable, die niedriger P1 in seiner kritischen Region gesperrt hat → P3 muss auf P1 [[warten]].', '**Unbounded**: zusätzlich [[verdrängt]] ein mittlerer P2 den P1; P1 kann X nicht [[freigeben]], P3 wartet potenziell endlos → Echtzeitfähigkeit verloren.', '**Priority Inheritance** (auch Priority Ceiling Protocol): P1 [[erbt]] für die Dauer seiner kritischen Region die Priorität von P3 → P2 kann ihn nicht verdrängen, X wird schnell frei.'],
   verben: [['verdrängen', 'Der mittlere P2 [[verdrängt]] den niedrigen P1.'], ['erben', 'P1 [[erbt]] die hohe Priorität des wartenden P3.'], ['freigeben', 'P1 kann die Sperre nicht [[freigeben]].'], ['garantieren', 'Preemptives Prioritäts-Scheduling [[garantiert]] Deadlines.'], ['koordinieren', 'Beim kooperativen Scheduling [[koordinieren]] sich Prozesse selbst.']]
@@ -2948,19 +3350,19 @@ S({ id: 't2-ipc', teil: 't2', title: 'Interprozesskommunikation (IPC)', ref: 'Fo
   safe: ['**Pipe** (anonymous): Kanal, Pipe Server [[schreibt]], Client [[liest]]; **unidirektional** (für beide Richtungen zwei Pipes); keine Datenstruktur, nur begrenzt asynchron.', '**Named Pipe** (FIFO): auch zwischen verschiedenen Programmen und mehreren Clients, **bidirektional** möglich.', '**Dateien**: strukturiert (XML, CSV), kleinster gemeinsamer Nenner, asynchron über lange Zeit.', '**Memory-Mapped File** (Arbeitsspeicher-Mapping): Datei wird in den Adressraum mehrerer Prozesse **eingeblendet** (`CreateFileMapping`/`MapViewOfFile`, Unix `mmap`); sehr schnell, Daten bleiben erhalten; Semaphor nötig, meist lokal.', '**Message Queue**: Kernel-Warteschlange mit strukturierten Nachrichten (Identifikator, Typ); Schreiber blockiert bei voller, Leser bei leerer Queue → keine weitere Synchronisation; überlebt Prozessabstürze; ideal asynchron.', '**Shared Memory**: gemeinsamer Bereich im User Space, weitgehend ohne Kernel; sehr schnell, wenig Overhead; braucht **Semaphoren** gegen Race Conditions, sauberes Aufräumen, Sicherheitsrisiko.', '**Socket**: Endpunkt je Prozesspaar, typisch TCP/IP (Quell-/Ziel-IP, Quell-/Zielport); plattform- und netzwerkübergreifend; lokal Domain Sockets.'],
   verben: [['einblenden', 'Memory Mapping [[blendet]] eine Datei in den Adressraum [[ein]].'], ['puffern', 'Der Kernel [[puffert]] Nachrichten der Message Queue.'], ['synchronisieren', 'Shared Memory muss per Semaphor [[synchronisiert]] werden.'], ['austauschen', 'Prozesse [[tauschen]] über Sockets Daten [[aus]], auch übers Netz.']]
 });
-S({ id: 't2-speicher', teil: 't2', title: 'Speicher: Abstraktion, Swapping, MMU', ref: 'Folien 216–246 · Klausur A12 · Übung 1 Fragen 10–11', klausur: [12],
+S({ id: 't2-speicher', teil: 't2', title: 'Speicher: Abstraktion, Swapping, MMU', sims: ['pagefault'], ref: 'Folien 216–246 · Klausur A12 · Übung 1 Fragen 10–11', klausur: [12],
   worum: ['Wenn alle Prozesse zusammen mehr Speicher brauchen, als RAM da ist, muss die nächste Ebene der Speicherpyramide – die Festplatte – mithelfen. Swapping macht das grob (ganze Prozesse), Paging fein (Seiten).'],
   safe: ['Entwicklung: Monoprogrammierung (MS-DOS) → Segmentierung (Real Mode) → Basis-/Limit-Register → **Swapping** → virtueller Speicher mit **Paging**.', '**Speicherabstraktion**: jeder Prozess bekommt einen eigenen, bei 0 beginnenden, zusammenhängenden **logischen** Adressraum; identische logische Adressen werden auf verschiedene physikalische [[abgebildet]].', '**Swapping**: ganze, gerade inaktive Prozesse komplett auf die Festplatte [[auslagern]] (Swap Out) und zurückholen (Swap In).', 'Nachteil 1: **Fragmentierung** – extern (Lücken zwischen Prozessen), intern (zwischen Heap und Stack). Nachteil 2: **langsam** – Festplatte ca. 100.000-mal langsamer als RAM.', 'Abhilfe: Paging (feste Seitengröße), MMU in Hardware; gegen Fragmentierung auch Speicherverdichtung.', '**MMU**: übernimmt die gesamte Übersetzung logisch → physikalisch, bezieht über das BS Festplattenbereiche ein; zuerst externer Baustein, heute in der CPU, sitzt zwischen CPU und L1-Cache; transparent → rein virtueller Speicher.', '**Kombinierbar**: ja – Paging im Normalbetrieb, Swapping zusätzlich bei starker Überlast (Windows `swapfile.sys` neben `pagefile.sys`).'],
   verben: [['auslagern', 'Swapping [[lagert]] ganze Prozesse auf die Festplatte [[aus]].'], ['abbilden', 'Die MMU [[bildet]] logische auf physikalische Adressen [[ab]].'], ['fragmentieren', 'Unterschiedlich große Prozesse [[fragmentieren]] den RAM.'], ['verdichten', 'Speicherverdichtung [[schiebt]] Lücken [[zusammen]].']]
 });
-S({ id: 't2-paging', teil: 't2', title: 'Virtueller Speicher, Paging, Page Fault', ref: 'Folien 247–260 · Klausur A10, A11', g: 'g_paging', sims: ['paging'], klausur: [10, 11],
+S({ id: 't2-paging', teil: 't2', title: 'Virtueller Speicher, Paging, Page Fault', ref: 'Folien 247–260 · Klausur A10, A11', g: 'g_paging', sims: ['paging', 'pagefault'], klausur: [10, 11],
   worum: ['Ein Prozess braucht nie seinen ganzen Speicher gleichzeitig. Statt ihn komplett auszulagern, schneidet man den Speicher in **gleich große Stücke** – Seiten – und lagert nur die gerade unbenutzten aus. Weil alle gleich groß sind, passt jedes Stück später in jede freie Lücke.'],
   safe: ['Virtueller Adressraum erstreckt sich auf **RAM und Festplatte/SSD** (Auslagerungsdatei, Windows `pagefile.sys`).', '**Page** (Seite) = zusammenhängender Adressblock fester Größe (z. B. 4 KB); im RAM entspricht ihr der gleich große **Page Frame** (Seitenrahmen).', 'Feste Größe → **keine externe Fragmentierung**; nur interne (letzte Seite halb leer).', '**MMU** (in der CPU) [[übersetzt]] virtuell → physikalisch; beschleunigt durch den **TLB** (< 256 Einträge, parallel verglichen).', '**Seitentabelle** (Page Table): Seitennummer → Rahmennummer + Present-, R-, M-, Schutzbits; liegt im **RAM** (zu groß für Register), heute mehrstufig.', 'Adresse = Seitennummer p + Offset d; MMU [[ersetzt]] p durch f, d bleibt. **PML4**: 4 Tabellen à 512 = 2^9 Einträge → 36 Bit + 12 Bit Offset = 48 Bit = 256 TB.', '**Page Fault**: 1. Zugriff, Present-Bit 0 → MMU erkennt Seitenfehler · 2. **Trap**, Prozess angehalten · 3. BS sucht freien Rahmen, sonst Opfer per Ersetzungsalgorithmus (bei M = 1 zurückschreiben) · 4. Seite von der Platte in den RAM · 5. Tabelle aktualisieren (Present = 1) · 6. Prozess fortsetzen, Befehl wiederholen.'],
   verben: [['übersetzen', 'Die MMU [[übersetzt]] virtuelle in physikalische Adressen.'], ['ersetzen', 'Sie [[ersetzt]] die Seitennummer durch die Rahmennummer.'], ['auslösen', 'Present-Bit 0 [[löst]] einen Page Fault (Trap) [[aus]].'], ['einlagern', 'Das BS [[lagert]] die Seite von der Platte [[ein]].'], ['zurückschreiben', 'Eine geänderte Opferseite (M = 1) wird [[zurückgeschrieben]].'], ['wiederholen', 'Der unterbrochene Befehl wird [[wiederholt]].']],
   blocks: [{ k: 'bsp', h: 'Beispiel · Adresse übersetzen', t: 'Seitengröße 4096 Byte, virtuelle Adresse 8200, Seite 2 → Rahmen 6. p = 8200 div 4096 = **2**, d = 8200 − 8192 = **8**, physikalisch = 6 · 4096 + 8 = **24584**.' },
     { h: 'Swapping vs. Paging', html: '<div class="tblwrap"><table class="t"><tr><th></th><th>Swapping (ganze Prozesse)</th><th>Paging (Seiten fester Größe)</th></tr><tr><td>Vorteile</td><td>einfaches Prinzip, kaum Hardware · mehr Prozesse als RAM-Platz · Prozess liegt zusammenhängend</td><td>keine externe Fragmentierung · nur benötigte Teile im RAM · Prozesse größer als RAM · kleine, schnelle Ein-/Auslagerungen · Schutzbits</td></tr><tr><td>Nachteile</td><td>externe Fragmentierung · Verdichten kostet Zeit · langsam (ganzer Prozess) · Prozess muss komplett in den RAM passen</td><td>interne Fragmentierung · Seitentabellen kosten Speicher · jede Adresse übersetzen (MMU, TLB) · Page Faults teuer · Thrashing · komplexe Hardware</td></tr></table></div>' }]
 });
-S({ id: 't2-ersetz', teil: 't2', title: 'Seitenersetzungsstrategien', ref: 'Folien 261–283 · Übung 1 Frage 12', sims: ['clock', 'aging'],
+S({ id: 't2-ersetz', teil: 't2', title: 'Seitenersetzungsstrategien', ref: 'Folien 261–283 · Übung 1 Frage 12', sims: ['clock', 'aging', 'pagefault'],
   worum: ['Page Fault und der RAM ist voll: Welche Seite fliegt raus? Optimal wäre die, die am längsten nicht mehr gebraucht wird – aber die Zukunft ist unbekannt. Also nimmt man Daten aus der Seitentabelle, vor allem das **R-Bit** (benutzt) und das **M-Bit** (geändert).'],
   safe: ['Optimal ist nicht realisierbar → Annahmen aus der Seitentabelle; Algorithmus soll verständlich, einfach, effizient sein.', '**PTE-Bits**: Rahmennummer · Present/Absent · Protection (RWX) · **R-Bit** (referenced; BS [[setzt]] alle periodisch per Timer-Interrupt auf 0) · **M-Bit** (modified/dirty: vor dem Ersetzen in die Pagefile schreiben) · Caching-Bit.', '**FIFO**: älteste Seite raus – Alter sagt nichts über Nutzung, wichtige Seite muss sofort nachgeladen werden.', '**Second Chance**: älteste nehmen; R = 0 → ersetzen; R = 1 → R := 0, ans Listenende, weitersuchen. Umhängen kostet.', '**Clock**: wie Second Chance, aber **Ring mit Zeiger** – Liste muss nicht umsortiert werden, nur der Zeiger wandert → effizienter.', '**NFU**: Zähler je Seite, R wird addiert; neue Seiten fliegen zu früh, alte nie. **Aging**: Zähler halbieren (nach rechts schieben), R vorn einsetzen; alte Zugriffe verlieren schnell an Gewicht.', '**WSClock**: Clock + Arbeitssatz: R = 1 verschonen; R = 0 und Alter > T → nicht im Arbeitssatz; M = 0 → ersetzen, M = 1 → erst zurückschreiben. Mit Aging laut Lehrbuch am leistungsfähigsten.', '**Working Set**: im Intervall T referenzierte Seiten; Voraussetzung Demand Paging (Seiten erst bei Bedarf laden).'],
   verben: [['verschonen', 'Clock [[verschont]] Seiten mit R = 1 (zweite Chance).'], ['zurücksetzen', 'Das BS [[setzt]] die R-Bits periodisch [[zurück]].'], ['verdrängen', 'Die Opferseite wird aus dem RAM [[verdrängt]].'], ['halbieren', 'Aging [[halbiert]] den Zähler pro Takt.']]
@@ -2971,7 +3373,7 @@ S({ id: 't2-fs', teil: 't2', title: 'Dateisysteme', ref: 'Folien 292–348 · Ü
   verben: [['protokollieren', 'Das Journal [[protokolliert]] die Änderung, bevor sie ausgeführt wird.'], ['belegen', 'Jede Datei [[belegt]] mindestens einen Block.'], ['fragmentieren', 'Löschen und Vergrößern [[fragmentieren]] das Dateisystem.'], ['leeren', 'TRIM weist die SSD an, Zellen wirklich zu [[leeren]].'], ['umbiegen', 'Copy-on-Write [[biegt]] den Verzeichniseintrag [[um]].']],
   blocks: [{ k: 'bsp', h: 'Beispiel · Verschnitt', t: 'Datei 10 KB: 4-KB-Blöcke → 3 Blöcke, 12 KB belegt, 2 KB Verschnitt. 64-KB-Blöcke → 1 Block, 54 KB Verschnitt. Datei 1 MB: 256 × 4 KB oder 16 × 64 KB, Verschnitt max. < 64 KB (≤ 6 %).' }]
 });
-S({ id: 't2-io', teil: 't2', title: 'Ein- und Ausgabe', ref: 'Folien 352–400 · Klausur A14 · Übung 1 Fragen 16–18', g: 'g_io', klausur: [14],
+S({ id: 't2-io', teil: 't2', title: 'Ein- und Ausgabe', sims: ['io'], ref: 'Folien 352–400 · Klausur A14 · Übung 1 Fragen 16–18', g: 'g_io', klausur: [14],
   worum: ['Die meisten Geräte sind viel langsamer als die CPU. Ohne Gegenmaßnahmen wartet die CPU. Die Entwicklung: CPU fragt ständig nach (Polling) → Gerät meldet sich (Interrupt) → ein DMA-Controller schaufelt die Daten selbst.'],
   safe: ['Geräte: **blockorientiert** (Festplatte, CD/DVD, Band) · **zeichenorientiert** (Maus, Tastatur) · bei großen Datenmengen **streamorientiert** (Netzwerk, Grafik, Sound, Drucker). Anschluss über Port oder Bus.', '**Polling** (programmierte E/A): CPU [[fragt]] das Gerät zyklisch [[ab]] → viel CPU-Zeit in Warteschleifen; ok nur bei sonst untätigen Systemen (IoT-Sensor).', '**Interrupt**: „Beweislast umgekehrt“ – das Gerät [[meldet]] sich; [[entlastet]] die CPU; priorisierbar, ablehnbar.', '**DMA**: DMA-Controller [[überträgt]] direkt Gerät → RAM, Interrupt nur pro Block. DRQ/DACK zum Gerät, HLD/HLDA mit der CPU. Modi: Burst · Cycle Stealing · Transparent.', '**Interrupt-Ablauf (Intel)**: Gerät meldet sich beim Interrupt-Controller → Controller sendet Interrupt mit Gerätenummer → CPU beendet laufende Anweisung, bestätigt, sichert **PSW und PC auf dem Stack**, lädt neuen PC → BS sichert Rest, Routine, stellt Prozess wieder her.', '**Schichten**: User-level I/O → geräteunabhängige BS-Software → **Gerätetreiber** → Interrupt-Handler → Hardware.', 'Treiber-Ablauf: App fordert an → BS beauftragt Treiber → Treiber übersetzt und blockiert → HW führt aus → Interrupt → Treiber läuft weiter → Daten an App. Einheitliche Schnittstelle je Geräteklasse.', 'GUI vs. Shell: Textmodus übergibt nur Zeichen (Zeichensatz im ROM der Grafikkarte); GUI berechnet das ganze Bild als Bitmap (WIMP) – 640 × 480 monochrom = 307.200 Bit pro Bild.'],
   verben: [['abfragen', 'Beim Polling [[fragt]] die CPU das Gerät zyklisch [[ab]].'], ['melden', 'Beim Interrupt [[meldet]] sich das Gerät selbst.'], ['entlasten', 'Interrupts und DMA [[entlasten]] die CPU.'], ['übertragen', 'Der DMA-Controller [[überträgt]] direkt in den RAM.'], ['sichern', 'Die CPU [[sichert]] PSW und PC auf dem Stack.']]

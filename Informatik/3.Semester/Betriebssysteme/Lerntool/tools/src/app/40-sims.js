@@ -92,7 +92,16 @@ const SIMS = [
   { id: 'paging', t: 'Adressübersetzung (Paging)', d: 'Virtuelle Adresse → Seitennummer + Offset → Rahmen → physikalische Adresse, inkl. Page Fault.', ex: ['c_paging'] },
   { id: 'scheduling', t: 'Scheduling-Stepper', d: 'FCFS, SJF, SRTN, Round Robin Schritt für Schritt mit Gantt-Diagramm. Im Abfragemodus wählst du den nächsten Prozess selbst.', ex: ['c_durchlauf', 'c_rr'] },
   { id: 'clock', t: 'Clock-Seitenersetzung', d: 'Uhrzeiger, R-Bits, zweite Chance – Schritt für Schritt vor/zurück. Abfragemodus: Opferrahmen selbst bestimmen.', ex: [] },
-  { id: 'aging', t: 'Aging-Zähler', d: 'R-Bits pro Takt setzen, Zähler schiebt nach rechts – wer hat den kleinsten Wert?', ex: ['c_aging'] }
+  { id: 'aging', t: 'Aging-Zähler', d: 'R-Bits pro Takt setzen, Zähler schiebt nach rechts – wer hat den kleinsten Wert?', ex: ['c_aging'] },
+  { id: 'memwall', grp: 'u', t: 'Memory Wall & Cache', d: 'CPU +60 %/Jahr vs. DRAM +9 %/Jahr über die Zeit – und wie Trefferquote und Latenzen die Wartezeit der CPU verändern.', ex: [] },
+  { id: 'vnbus', grp: 'u', t: 'Von-Neumann-Flaschenhals', d: 'Befehle und Daten auf einem Bus nacheinander vs. Harvard mit zwei Bussen parallel – Takte zählen.', ex: [] },
+  { id: 'race', grp: 'u', t: 'Race Condition', d: 'Du bist der Scheduler: zwei Threads erhöhen einen Zähler – mit und ohne Semaphor, plus 1000 Zufallsläufe.', ex: [] },
+  { id: 'deadlock', grp: 'u', t: 'Deadlock', d: 'Zwei Prozesse, Drucker und Scanner: Zyklus erzeugen, dann je eine der vier Bedingungen ausschalten.', ex: [] },
+  { id: 'prioinv', grp: 'u', t: 'Prioritätsinversion', d: 'H wartet auf L, M drängelt sich dazwischen – mit und ohne Priority Inheritance als Zeitleiste.', ex: [] },
+  { id: 'quantum', grp: 'u', t: 'Round-Robin-Quantum', d: 'Overhead durch Kontextwechsel vs. Wartezeit: warum 20–50 ms der Kompromiss sind.', ex: [] },
+  { id: 'io', grp: 'u', t: 'Polling, Interrupt, DMA', d: 'Wie viel CPU-Zeit kostet eine Übertragung mit welchem Verfahren?', ex: [] },
+  { id: 'pagefault', grp: 'u', t: 'Seitenfehler & Thrashing', d: 'Warum schon 1 Seitenfehler pro Million Zugriffe den Rechner spürbar bremst.', ex: [] },
+  { id: 'risc', grp: 'u', t: 'RISC vs. CISC', d: 'Ein Takt pro Befehl → niedrigerer Takt reicht → weniger Energie: warum ARM im Smartphone steckt.', ex: [] }
 ];
 function simIntro(main, title, lead) {
   main.appendChild(h('p', { class: 'eyebrow' }, 'Simulator'));
@@ -108,7 +117,11 @@ route(/^\/sim$/, main => {
   main.appendChild(h('p', { class: 'eyebrow' }, 'Interaktive Mini-Simulatoren'));
   main.appendChild(h('h1', null, 'Simulatoren'));
   main.appendChild(h('p', { class: 'tag' }, 'Selbst rechnen lassen, Schritt für Schritt nachvollziehen, dann im Abfragemodus selbst entscheiden.'));
-  main.appendChild(h('div', { class: 'simgrid', style: { marginTop: '22px' } }, SIMS.map(sm => h('a', { class: 'card link', href: '#/sim/' + sm.id }, h('h3', null, sm.t), h('p', { class: 'muted small', html: fmt(sm.d) })))));
+  const card = sm => h('a', { class: 'card link', href: '#/sim/' + sm.id }, h('h3', null, sm.t), h('p', { class: 'muted small', html: fmt(sm.d) }));
+  main.appendChild(h('div', { class: 'sechead' }, 'Ursache → Wirkung: verstehen, um es erklären zu können'));
+  main.appendChild(h('div', { class: 'simgrid' }, SIMS.filter(sm => sm.grp === 'u').map(card)));
+  main.appendChild(h('div', { class: 'sechead' }, 'Rechnen und Algorithmen durchsteppen'));
+  main.appendChild(h('div', { class: 'simgrid' }, SIMS.filter(sm => sm.grp !== 'u').map(card)));
 });
 
 /* ---------- Adressraum ---------- */
