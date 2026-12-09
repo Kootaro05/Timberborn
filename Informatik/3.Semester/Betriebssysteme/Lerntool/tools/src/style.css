@@ -239,6 +239,28 @@ svg.gfx .slot text.ph{fill:var(--ink-mute);font-family:var(--mono);font-size:12p
 .fb h4{margin:0 0 4px}
 .fb.ok h4{color:var(--green)} .fb.bad h4{color:var(--red)}
 .fb p:last-child,.fb ul:last-child{margin-bottom:0}
+.rvhead{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:12px 0 6px}
+ul.review,ol.review{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.review li,ol.review li{display:flex;gap:9px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:9px;padding:7px 10px;font-size:14px;line-height:1.45}
+ul.review li.rbad,ol.review li.rbad{border-left-color:var(--red)}
+.review .rmark{flex:none;font-weight:700;width:14px}
+.review li.rok .rmark{color:var(--green)} .review li.rbad .rmark{color:var(--red)}
+.review .was{display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--red);background:var(--red-bg);border-radius:6px;padding:0 6px;margin-left:4px}
+.review li.rok .was{color:var(--ink-soft);background:var(--card2)}
+.rexp{color:var(--ink-soft);font-size:13.5px;margin-top:3px}
+.tagok,.tagno{font-family:var(--mono);font-size:11px;border-radius:6px;padding:0 6px;margin-left:4px}
+.tagok{background:var(--green-bg);color:var(--green)} .tagno{background:var(--card2);color:var(--ink-mute)}
+.rgap{font-weight:700;border-bottom:2px solid var(--green);padding:0 2px}
+.rgap.bad{border-bottom-color:var(--red)}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.rvgrid>div{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px}
+.rvgrid ul{margin:4px 0 0;padding-left:18px}
+.why,.nachlesen{background:var(--amber-bg);border:1px solid var(--amber-edge);border-left:4px solid var(--amber);border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
+.nachlesen{background:var(--card);border-color:var(--line);border-left-color:var(--indigo)}
+.why .lbl,.nachlesen .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--amber);margin-bottom:4px}
+.nachlesen .lbl{color:var(--indigo)}
+.why ul,.nachlesen ul{margin:0 0 4px;padding-left:18px}
+details.rvdet summary{cursor:pointer;font-weight:600;font-size:14px;margin-top:6px}
 
 /* Token-Chips (Drag & Drop) */
 .pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;min-height:56px;background:var(--card2);border:1px dashed var(--line);border-radius:12px;margin:12px 0}
@@ -307,6 +329,7 @@ svg.gfx .slot text.ph{fill:var(--ink-mute);font-family:var(--mono);font-size:12p
 .field label{flex:1 1 220px;font-size:14.5px}
 .field input,.field select,.inp{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;min-width:0}
 .field input{width:140px;font-family:var(--mono)}
+.field input.wide{width:min(100%,520px)}
 .field.ok input{border-color:var(--green);background:var(--green-bg)}
 .field.bad input{border-color:var(--red);background:var(--red-bg)}
 textarea.ans{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font:14.5px/1.55 var(--body)}
