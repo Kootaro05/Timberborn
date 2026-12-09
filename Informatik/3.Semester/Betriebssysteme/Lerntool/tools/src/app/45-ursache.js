@@ -48,7 +48,7 @@ function lineChart(o) {
 function timeline(rows, n, opts = {}) {
   const cw = opts.cw || Math.max(14, Math.min(30, 460 / n)), lw = opts.lw || 62, W = lw + n * cw + 6, rh = 26, H = rows.length * (rh + 6) + 24;
   const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'gfx utl', role: 'img', 'aria-label': opts.title || 'Zeitleiste' });
-  svg.style.minWidth = Math.min(W, 360) + 'px';
+  svg.style.setProperty('--gw', Math.round(W * 1.5) + 'px'); // passt sich an, Vergrößern zeigt sie groß
   rows.forEach((r, ri) => {
     const y = ri * (rh + 6) + 4;
     const t = s('text', { x: lw - 6, y: y + 17, 'text-anchor': 'end', class: 'b' }); t.textContent = r.name; svg.appendChild(t);
@@ -59,7 +59,7 @@ function timeline(rows, n, opts = {}) {
     });
   });
   for (let i = 0; i <= n; i += opts.every || (n > 24 ? 5 : 2)) { const t = s('text', { x: lw + i * cw, y: H - 4, 'text-anchor': 'middle', class: 'sm' }); t.textContent = i; svg.appendChild(t); }
-  return h('div', { class: 'gwrap' }, svg);
+  return zoomable(h('div', { class: 'gwrap' }, svg));
 }
 const ucCard = (...kids) => h('div', { class: 'card', style: { marginTop: '14px' } }, ...kids);
 

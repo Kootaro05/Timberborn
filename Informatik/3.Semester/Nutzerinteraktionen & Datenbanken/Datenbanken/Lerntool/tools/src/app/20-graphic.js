@@ -44,11 +44,17 @@ function renderGraphic(gid, opts = {}) {
   const mode = opts.mode || 'learn';
   const uid = 'm' + (++gfxSeq);
   const svg = s('svg', { viewBox: '0 0 ' + g.w + ' ' + g.h, class: 'gfx', role: 'img', 'aria-label': g.title || 'Diagramm' });
-  if (g.minW) svg.style.minWidth = g.minW + 'px';
+  svg.style.setProperty('--gw', Math.max(g.w, 640) + 'px'); // Breite in der Vergrößerung
+  svg.style.maxWidth = Math.round(Math.max(g.w * 1.35, 520)) + 'px'; // kleine Grafiken nicht riesig aufblasen
   const defs = s('defs');
   defs.appendChild(s('marker', { id: uid, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z' })));
   svg.appendChild(defs);
   const slots = {};
+  // Felder von oben links nach unten rechts nummerieren (Nummer steht im leeren Feld und in der Feldliste)
+  const slotNodes = mode === 'slots' ? (g.nodes || []).filter(n => n.ans) : [];
+  const yOf = n => n.r ? n.cy : n.y + n.h / 2, xOf = n => n.r ? n.cx : n.x + n.w / 2;
+  slotNodes.sort((a, b) => Math.abs(yOf(a) - yOf(b)) > 18 ? yOf(a) - yOf(b) : xOf(a) - xOf(b));
+  const slotNo = id => slotNodes.findIndex(n => n.id === id) + 1;
   const info = h('div', { class: 'ginfo', 'aria-live': 'polite' });
 
   // Gruppen zuerst (liegen hinten), dann Linien, dann Knoten
@@ -71,7 +77,7 @@ function renderGraphic(gid, opts = {}) {
     const maxC = Math.max(5, Math.floor(((n.sh === 'dia' ? b.w * 0.62 : b.w) - 14) / 7));
     if (isSlot) {
       gEl.setAttribute('data-drop', n.id);
-      const ph = textBlock(['?'], b.cx, b.cy, 'ph');
+      const ph = textBlock([String(slotNo(n.id))], b.cx, b.cy, 'ph');
       gEl.appendChild(ph);
       slots[n.id] = { g: gEl, node: n, text: ph, maxC };
     } else if (n.k === 'group') {
@@ -115,7 +121,7 @@ function renderGraphic(gid, opts = {}) {
     const sl = slots[id]; if (!sl) return;
     sl.text.remove();
     const b = nodeBox(sl.node);
-    sl.text = text ? textBlock(wrapText(plain(text), sl.maxC), b.cx, b.cy, '', 15) : textBlock(['?'], b.cx, b.cy, 'ph');
+    sl.text = text ? textBlock(wrapText(plain(text), sl.maxC), b.cx, b.cy, '', 15) : textBlock([String(slotNo(id))], b.cx, b.cy, 'ph');
     sl.g.appendChild(sl.text);
     sl.g.classList.toggle('filled', !!text);
     sl.g.classList.remove('ok', 'bad');
@@ -125,7 +131,23 @@ function renderGraphic(gid, opts = {}) {
   if (mode === 'learn') {
     const wrap = h('div', { class: 'gwrap' }, h('div', { class: 'ghint' }, (g.title ? g.title + ' · ' : '') + 'Baustein antippen für Erklärung'), svg, info);
     info.innerHTML = '<span class="muted small">' + esc(g.hint || 'Tippe auf ein Element der Grafik.') + '</span>';
-    return wrap;
+    return zoomable(wrap);
   }
-  return { svg, slots, setSlot };
+  return { svg, slots, setSlot, order: slotNodes.map(n => n.id), slotNo };
+}
+
+/* „Vergrößern“: die Grafik selbst (mit allen Funktionen) bildschirmfüllend zeigen.
+   Normal passt sich jede Grafik der Breite an – kein seitliches Scrollen auf der Seite. */
+function zoomable(wrap) {
+  const btn = h('button', { type: 'button', class: 'gzoom', 'aria-label': 'Grafik vergrößern' }, '⤢ Vergrößern');
+  const close = () => { wrap.classList.remove('full'); document.body.classList.remove('noscroll'); btn.textContent = '⤢ Vergrößern'; btn.setAttribute('aria-label', 'Grafik vergrößern'); document.removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') close(); };
+  btn.addEventListener('click', () => {
+    if (wrap.classList.contains('full')) { close(); return; }
+    wrap.classList.add('full'); document.body.classList.add('noscroll'); btn.textContent = '✕ Schließen'; btn.setAttribute('aria-label', 'Vergrößerung schließen');
+    document.addEventListener('keydown', esc_);
+  });
+  onLeave(close);
+  wrap.prepend(btn);
+  return wrap;
 }

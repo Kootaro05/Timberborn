@@ -42,7 +42,7 @@ catch (e) { console.error('✗ Syntaxfehler im Bundle:', e.message); process.exi
 /* ---------- 2. Inhalte prüfen (Daten in einer Sandbox ausführen) ---------- */
 const errs = [], warn = [];
 const ctx = vm.createContext({ console });
-vm.runInContext(read('app/00-core.js'), ctx, { filename: '00-core.js' });
+for (const f of appFiles.filter(f => f.startsWith('00'))) vm.runInContext(read('app/' + f), ctx, { filename: f });
 for (const f of DATA_ORDER) vm.runInContext(read('data/' + f), ctx, { filename: f });
 const D = vm.runInContext('DATA', ctx);
 const gens = [...read('app/40-sims.js').matchAll(/GEN\.(\w+)\s*=/g)].map(m => m[1]);
@@ -87,7 +87,19 @@ for (const x of Object.values(D.ex)) {
     case 'cloze': { const t = [].concat(x.text).join(' '); const n = (t.match(/\{\{[^}]+\}\}/g) || []).length; if (!n) errs.push(p + 'keine Lücke'); break; }
     case 'mc': if (!(x.o && x.o.length >= 2) || [].concat(x.c).some(i => !(i >= 0 && i < x.o.length))) errs.push(p + 'Optionen/Lösung ungültig'); if (Array.isArray(x.why) && x.why.length !== x.o.length) errs.push(p + 'why passt nicht zu den Optionen'); break;
     case 'calc': if (!gens.includes(x.gen)) errs.push(p + 'Generator fehlt ' + x.gen); break;
-    case 'free': if (!x.q || !x.a) errs.push(p + 'Frage/Musterlösung fehlt'); break;
+    case 'free': if (!x.q || !x.a) errs.push(p + 'Frage/Musterlösung fehlt'); if (!x.klausur) errs.push(p + 'Freitext nur für Klausuraufgaben'); break;
+    case 'tf': {
+      if (!(x.items && x.items.length >= 3)) { errs.push(p + 'mind. 3 Aussagen'); break; }
+      x.items.forEach((it, i) => { if (!it.s || typeof it.ok !== 'boolean') errs.push(p + 'Aussage ' + (i + 1) + ' unvollständig'); if (it.ok === false && !it.fix) errs.push(p + 'Aussage ' + (i + 1) + ': Korrektur (fix) fehlt'); if (!it.why) warn.push(p + 'Aussage ' + (i + 1) + ' ohne Begründung'); });
+      if (!x.items.some(it => it.ok) || !x.items.some(it => !it.ok)) errs.push(p + 'braucht richtige UND falsche Aussagen');
+      break;
+    }
+    case 'bug': {
+      if (!(x.lines && x.lines.length >= 3) || !x.bad || !Object.keys(x.bad).length) { errs.push(p + 'lines/bad fehlen'); break; }
+      Object.entries(x.bad).forEach(([i, b]) => { if (!(+i >= 0 && +i < x.lines.length)) errs.push(p + 'bad-Index ' + i + ' ungültig'); if (!b.fix || !b.why) errs.push(p + 'Zeile ' + (+i + 1) + ': fix/why fehlt'); });
+      break;
+    }
+    case 'build': if (!(x.sol && x.sol.length >= 3)) errs.push(p + 'sol (mind. 3 Bausteine) fehlt'); (x.alt || []).forEach(a => { if ([...a].sort().join('|') !== [...x.sol].sort().join('|')) errs.push(p + 'alt nutzt andere Bausteine als sol'); }); break;
     default: errs.push(p + 'unbekannter Typ ' + x.type);
   }
 }
@@ -105,9 +117,10 @@ for (const s of D.stations) if (!Object.values(D.ex).some(x => x.st === s.id || 
 
 const noWhy = Object.values(D.ex).filter(x => x.type === 'mc' && !x.why).map(x => x.id);
 if (noWhy.length) warn.push('Auswahlfragen ohne Erklärung: ' + noWhy.join(', '));
+for (const x of Object.values(D.fragen)) if (!x.q || !x.a || !D.stations.some(s => s.id === x.st)) errs.push('Prüfungsfrage ' + x.id + ': Frage/Antwort/Station fehlt');
 const count = t => Object.values(D.ex).filter(x => x.type === t).length;
 console.log('Inhalte: ' + D.stations.length + ' Stationen · ' + Object.keys(D.ex).length + ' Übungen (+18 Klausuraufgaben) · ' + Object.keys(D.g).length + ' Grafiken');
-console.log('  order ' + count('order') + ' · slots ' + count('slots') + ' · buckets ' + count('buckets') + ' · cloze ' + count('cloze') + ' · mc ' + count('mc') + ' · calc ' + count('calc') + ' · free ' + count('free'));
+console.log('  ' + ['mc', 'tf', 'cloze', 'slots', 'buckets', 'order', 'bug', 'build', 'calc', 'rapick'].map(t => t + ' ' + count(t)).join(' · ') + ' · Prüfungsfragen (Karten) ' + Object.keys(D.fragen).length);
 console.log('  Klausur: Theorie ' + D.klausur.filter(k => k.teil === 'theorie').reduce((s, k) => s + k.pts, 0) + ' Pkt, Praxis ' + D.klausur.filter(k => k.teil === 'praxis').reduce((s, k) => s + k.pts, 0) + ' Pkt');
 warn.forEach(w => console.log('  ⚠ ' + w));
 if (errs.length) { errs.forEach(e => console.error('  ✗ ' + e)); console.error('✗ ' + errs.length + ' Fehler – nichts geschrieben.'); process.exit(1); }

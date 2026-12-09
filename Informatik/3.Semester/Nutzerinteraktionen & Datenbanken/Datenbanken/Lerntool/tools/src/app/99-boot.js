@@ -8,7 +8,12 @@ loadState();
   const btn = $('#themeBtn');
   const set = t => { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem(THEME_KEY, t); } catch (e) {} };
   btn.addEventListener('click', () => set(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+  // ohne gespeicherte Wahl: Systemeinstellung übernehmen
+  try { if (!localStorage.getItem(THEME_KEY) && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
 })();
 window.addEventListener('hashchange', render);
+let fitTimer = null;
+new MutationObserver(() => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitTables($('#main')), 120); }).observe($('#main'), { childList: true, subtree: true });
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitTables($('#main')), 200); });
 render();
-window.__DBLT = { DATA, get ST() { return ST; }, ENGINES, GEN, render, go };
+window[CFG.id === 'db' ? '__DBLT' : '__OPSY'] = { DATA, CFG, get ST() { return ST; }, ENGINES, GEN, render, go };

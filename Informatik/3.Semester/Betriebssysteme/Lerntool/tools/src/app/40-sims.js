@@ -87,6 +87,7 @@ GEN.aging = () => {
 
 /* ---------- Simulator-Übersicht ---------- */
 const SIMS = [
+  { id: 'zustand', t: 'Prozesszustände durchspielen', d: 'Ereignis lesen, Folgezustand antippen: bereit, laufend, blockiert … mit sofortiger Begründung. Typische Falle: blockiert → laufend.', ex: ['s_states', 's_trans'] },
   { id: 'adressraum', t: 'Adressraum-Rechner', d: '2^n Byte aus n Adressleitungen, mit Zehnerpaket-Trick und Rückwärtsrechnung.', ex: ['c_adressraum', 'c_adressbits'] },
   { id: 'verschnitt', t: 'Blockgröße & Verschnitt', d: '4 KB vs. 64 KB: Blöcke, belegter Platz, Verschnitt – Begründung für A17.', ex: ['c_verschnitt'] },
   { id: 'paging', t: 'Adressübersetzung (Paging)', d: 'Virtuelle Adresse → Seitennummer + Offset → Rahmen → physikalische Adresse, inkl. Page Fault.', ex: ['c_paging'] },
@@ -104,7 +105,8 @@ const SIMS = [
   { id: 'risc', grp: 'u', t: 'RISC vs. CISC', d: 'Ein Takt pro Befehl → niedrigerer Takt reicht → weniger Energie: warum ARM im Smartphone steckt.', ex: [] }
 ];
 function simIntro(main, title, lead) {
-  main.appendChild(h('p', { class: 'eyebrow' }, 'Simulator'));
+  crumb(['Üben', '#/ueben'], ['Abläufe', '#/sim'], title);
+  main.appendChild(h('p', { class: 'eyebrow' }, 'Interaktiver Ablauf'));
   main.appendChild(h('h1', null, title));
   if (lead) main.appendChild(h('p', { class: 'tag', html: fmt(lead) }));
 }
@@ -114,8 +116,9 @@ function simExLinks(ids) {
 }
 
 route(/^\/sim$/, main => {
-  main.appendChild(h('p', { class: 'eyebrow' }, 'Interaktive Mini-Simulatoren'));
-  main.appendChild(h('h1', null, 'Simulatoren'));
+  crumb(['Üben', '#/ueben'], 'Interaktive Abläufe');
+  main.appendChild(h('p', { class: 'eyebrow' }, 'Üben · Schritt für Schritt'));
+  main.appendChild(h('h1', null, 'Interaktive Abläufe'));
   main.appendChild(h('p', { class: 'tag' }, 'Selbst rechnen lassen, Schritt für Schritt nachvollziehen, dann im Abfragemodus selbst entscheiden.'));
   const card = sm => h('a', { class: 'card link', href: '#/sim/' + sm.id }, h('h3', null, sm.t), h('p', { class: 'muted small', html: fmt(sm.d) }));
   main.appendChild(h('div', { class: 'sechead' }, 'Ursache → Wirkung: verstehen, um es erklären zu können'));
@@ -435,7 +438,7 @@ route(/^\/sim\/aging$/, main => {
   function paint() {
     const cnt = {}; Object.keys(R).forEach(p => { let c = 0; cnt[p] = []; for (let t = 0; t < T; t++) { c = (c >> 1) | (R[p][t] << (bits - 1)); cnt[p].push(c); } });
     const fin = Object.keys(R).map(p => [p, cnt[p][T - 1]]); const min = Math.min(...fin.map(f => f[1]));
-    const tbl = h('table', { class: 't agetbl' });
+    const tbl = h('table', { class: 't agetbl nostack' });
     const hd = h('tr', null, h('th', null, 'Seite')); for (let t = 0; t < T; t++) hd.appendChild(h('th', null, 'Takt ' + (t + 1))); hd.appendChild(h('th', null, 'Zähler'));
     tbl.appendChild(hd);
     Object.keys(R).forEach(p => {
@@ -456,4 +459,68 @@ route(/^\/sim\/aging$/, main => {
   paint();
   main.appendChild(h('div', { class: 'beispiel', html: '<div class="lbl">Guide-Beispiel (Folie 276)</div>' + fmt('Seite A, 6 Bit, R = 1, 0, 0, 0, 1 → 100000 (32) → 010000 (16) → 001000 (8) → 000100 (4) → 100010 (**34**).') }));
   main.appendChild(simExLinks(['c_aging']));
+});
+
+/* ---------- Prozesszustände durchspielen ---------- */
+const ZST = { neu: 'neu', bereit: 'bereit', laufend: 'laufend', blockiert: 'blockiert', beendet: 'beendet' };
+const ZEV = {
+  'neu>bereit': ['Das BS hat P erzeugt, Speicher und Prozesstabelleneintrag (PCB) angelegt und P zugelassen.'],
+  'bereit>laufend': ['Der Scheduler wählt P aus und teilt ihm die CPU zu.', 'Der laufende Prozess hat sich beendet; der Scheduler nimmt P als Nächsten.'],
+  'laufend>bereit': ['Das Zeitquantum von P ist abgelaufen (Timer-Interrupt).', 'Ein höher priorisierter Prozess ist bereit geworden und verdrängt P.'],
+  'laufend>blockiert': ['P liest eine Datei und muss auf die Festplatte warten.', 'P wartet auf eine Tastatureingabe.', 'P ruft `down()` auf einem Semaphor auf, dessen Wert 0 ist.'],
+  'blockiert>bereit': ['Die Festplatte meldet per Interrupt: Die Daten sind da.', 'Der Benutzer hat die Eingabe gemacht.', 'Ein anderer Prozess ruft `up()` auf dem Semaphor auf.'],
+  'laufend>beendet': ['P ruft `exit()` auf – das Programm ist fertig.']
+};
+const ZWHY = {
+  'neu>bereit': 'Ein neuer Prozess wird nach dem Anlegen **bereit** – er wartet dann nur noch auf die CPU.',
+  'bereit>laufend': 'Nur der **Scheduler** macht aus „bereit“ „laufend“, indem er die CPU zuteilt.',
+  'laufend>bereit': 'P könnte weiterrechnen, hat aber die CPU verloren → **bereit**, nicht blockiert.',
+  'laufend>blockiert': 'P wartet auf ein **Ereignis** (Gerät, Eingabe, Semaphor) – selbst mit freier CPU könnte er nicht weiter → **blockiert**.',
+  'blockiert>bereit': 'Das Ereignis ist eingetreten → P wird **bereit**. Laufend wird er erst, wenn der Scheduler ihn auswählt – blockiert → laufend gibt es nicht.',
+  'laufend>beendet': 'Mit `exit()` endet der Prozess; das BS gibt seine Ressourcen frei.'
+};
+function zSequence() {
+  let st = 'neu', out = [], n = 0;
+  const next = { neu: ['bereit'], bereit: ['laufend'], laufend: ['bereit', 'blockiert', 'blockiert'], blockiert: ['bereit'] };
+  while (st !== 'beendet') {
+    let to = pick(next[st]);
+    if (st === 'laufend' && n > 9) to = 'beendet';
+    const k = st + '>' + to; out.push({ from: st, to, k, ev: pick(ZEV[k]) }); st = to; n++;
+  }
+  return out;
+}
+route(/^\/sim\/zustand$/, main => {
+  simIntro(main, 'Prozesszustände durchspielen', 'Ein Ereignis passiert – in welchen Zustand kommt Prozess **P**? Tippe den Folgezustand an. Jede Antwort wird sofort begründet.');
+  let seq, i, ok, bad, log;
+  const states = h('div', { class: 'zstates', role: 'group', 'aria-label': 'Folgezustand wählen' });
+  const ev = h('div', { class: 'evt zevt', 'aria-live': 'polite' }), fb = h('div', { 'aria-live': 'polite' }), score = h('div', { class: 'small muted mono' }), logEl = h('ol', { class: 'zlog small' });
+  const nextBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => { i++; paint(); } }, 'Nächstes Ereignis →');
+  const again = h('button', { type: 'button', class: 'btn', onclick: start }, '↻ Neuer Lebenslauf');
+  function start() { seq = zSequence(); i = 0; ok = 0; bad = 0; log = []; paint(); }
+  function paint(answered) {
+    const step = seq[i], cur = step ? step.from : 'beendet';
+    states.innerHTML = '';
+    Object.keys(ZST).forEach(z => states.appendChild(h('button', { type: 'button', class: 'zst' + (z === cur ? ' cur' : '') + (answered && z === step.to ? ' ok' : '') + (answered && answered !== step.to && z === answered ? ' bad' : ''), disabled: !!answered || !step, onclick: () => choose(z) }, z === cur ? '● ' + ZST[z] : ZST[z])));
+    score.textContent = 'Ereignis ' + Math.min(i + 1, seq.length) + ' / ' + seq.length + ' · richtig ' + ok + ' · falsch ' + bad;
+    logEl.innerHTML = ''; log.forEach(l => logEl.appendChild(h('li', { class: l.ok ? '' : 'bad', html: fmt(l.t) })));
+    if (!step) {
+      ev.innerHTML = fmt('**P ist beendet.** ' + (bad ? bad + ' Fehler – schau dir die Begründungen unten an und spiel noch einen Lebenslauf.' : 'Alles richtig!'));
+      fb.innerHTML = ''; nextBtn.classList.add('hidden'); return;
+    }
+    ev.innerHTML = '<span class="lbl">P ist gerade <b>' + step.from + '</b>. Ereignis:</span>' + fmt(step.ev);
+    if (!answered) { fb.innerHTML = ''; nextBtn.classList.add('hidden'); }
+  }
+  function choose(z) {
+    const step = seq[i], r = z === step.to;
+    r ? ok++ : bad++;
+    log.push({ ok: r, t: step.from + ' → **' + step.to + '**: ' + step.ev });
+    fb.innerHTML = '';
+    fb.appendChild(h('div', { class: 'fb ' + (r ? 'ok' : 'bad') }, h('h4', null, r ? '✓ Richtig: ' + step.to : '✗ Nicht ' + z + ', sondern ' + step.to), h('p', { html: fmt(ZWHY[step.k]) }),
+      !r && z === 'laufend' && step.from === 'blockiert' ? h('p', { class: 'small', html: fmt('Typische Prüfungsfalle: Den Übergang **blockiert → laufend** gibt es nicht.') }) : null));
+    paint(z); nextBtn.classList.remove('hidden');
+  }
+  main.appendChild(h('div', { class: 'card', style: { marginTop: '14px' } }, score, ev, states, fb, h('div', { class: 'row', style: { marginTop: '12px' } }, nextBtn, again)));
+  main.appendChild(h('details', { class: 'card', style: { marginTop: '12px' } }, h('summary', null, 'Bisheriger Lebenslauf von P'), logEl));
+  main.appendChild(simExLinks(['s_states', 's_trans']));
+  start();
 });

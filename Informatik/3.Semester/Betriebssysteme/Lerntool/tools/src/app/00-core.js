@@ -4,12 +4,18 @@
 'use strict';
 
 /* ---------- Datencontainer: werden von src/data/*.js befüllt ---------- */
-const DATA = { teile: [], stations: [], ex: {}, g: {}, klausur: [], spick: {}, befehle: [], bruecken: [] };
+const DATA = { teile: [], stations: [], ex: {}, fragen: {}, g: {}, klausur: [], spick: {}, befehle: [], bruecken: [] };
 function TEIL(o) { DATA.teile.push(o); }
 function S(o) { DATA.stations.push(o); }
-function X(o) { if (DATA.ex[o.id]) throw new Error('Doppelte Übungs-ID ' + o.id); DATA.ex[o.id] = o; }
+function X(o) {
+  if (DATA.ex[o.id] || DATA.fragen[o.id]) throw new Error('Doppelte Übungs-ID ' + o.id);
+  // Freitextfragen sind keine Übung mehr (nichts auswertbar), sondern Prüfungsfragen-Karteikarten
+  if (o.type === 'free' && !o.klausur) DATA.fragen[o.id] = o; else DATA.ex[o.id] = o;
+}
 function G(id, o) { DATA.g[id] = o; }
 function K(o) { DATA.klausur.push(o); }
+/* Lerninhalte ergänzen: Merksatz (merke), Prüfungsfalle (falle), Querverweise (siehe) je Thema */
+function LERN(map) { for (const id in map) { const st = DATA.stations.find(s => s.id === id); if (!st) throw new Error('LERN: Station unbekannt ' + id); Object.assign(st, map[id]); } }
 
 /* ---------- DOM-Helfer ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -85,13 +91,13 @@ function ask(msg, onYes, yesLabel) {
 }
 
 /* ---------- Speicher ---------- */
-const KEY = 'timberborn.opsy-lerntool.v1';
-const THEME_KEY = 'timberborn.opsy-lerntool.theme';
+const KEY = CFG.key;
+const THEME_KEY = CFG.themeKey;
 const DAY = 86400000;
 const BOX_DAYS = [0, 0, 1, 3, 7, 16]; // Leitner-Fächer 1–5 → Abstand in Tagen
 
 function freshState() {
-  return { v: 1, created: Date.now(), stations: {}, items: {}, exams: [], examRun: null, quizLast: null };
+  return { v: 1, created: Date.now(), stations: {}, items: {}, exams: [], examRun: null, quizLast: null, last: null };
 }
 let ST = freshState();
 let memOnly = false;
@@ -129,7 +135,7 @@ const weakItem = id => { const it = ST.items[id]; return !!(it && it.n > 0 && (i
 /* Export / Import */
 function exportState() {
   const blob = new Blob([JSON.stringify(ST, null, 1)], { type: 'application/json' });
-  const a = h('a', { href: URL.createObjectURL(blob), download: 'opsy-lerntool-fortschritt-' + new Date().toISOString().slice(0, 10) + '.json' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: CFG.exportName + '-' + new Date().toISOString().slice(0, 10) + '.json' });
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function importState(file, done) {
@@ -150,7 +156,22 @@ const teilById = id => DATA.teile.find(t => t.id === id);
 const stationsOf = teil => DATA.stations.filter(s => s.teil === teil);
 function exOfStation(id) { return Object.values(DATA.ex).filter(x => x.st === id || (x.also || []).includes(id)); }
 function teilOfEx(x) { const s = stationById(x.st); return s ? s.teil : null; }
-const TYPE_LABEL = { order: 'Ablauf', slots: 'Diagramm', buckets: 'Zuordnen', cloze: 'Fachverben', mc: 'Auswahl', calc: 'Rechnen', free: 'Freitext' };
+const TYPE_LABEL = { mc: 'Auswahl', tf: 'Richtig/Falsch', cloze: 'Lückentext', slots: 'Zuordnung', buckets: 'Sortieren', order: 'Reihenfolge', bug: 'Fehler finden', build: 'Bausteine', calc: 'Rechnen', rapick: 'Relationen', free: 'Klausuraufgabe' };
+const TYPE_ORDER = ['mc', 'tf', 'cloze', 'slots', 'buckets', 'order', 'bug', 'build', 'calc', 'rapick'];
+/* Schwierigkeit 1 Grundlagen · 2 Anwenden · 3 Prüfungsniveau (Daten können lvl setzen) */
+const LVL_LABEL = { 1: 'Grundlagen', 2: 'Anwenden', 3: 'Prüfungsniveau' };
+function lvlOf(x) {
+  if (x.lvl) return x.lvl;
+  if (x.type === 'slots') return x.g ? 2 : 1;
+  return { mc: 1, tf: 1, cloze: 1, buckets: 2, order: 2, bug: 2, rapick: 2, build: 3, calc: 3, free: 3 }[x.type] || 2;
+}
+/* Übungsbereich: alles Auswertbare außer den Klausuraufgaben (die leben im Bereich Klausur) */
+const practiceEx = () => Object.values(DATA.ex).filter(x => x.type !== 'free' && !x.klausur);
+function exStatus(id) { const it = ST.items[id]; return !it ? 'open' : it.lastQ >= 1 ? 'ok' : 'bad'; }
+const fehlerIds = () => practiceEx().filter(x => exStatus(x.id) === 'bad').map(x => x.id);
+function stExercises(sid) { return practiceEx().filter(x => x.st === sid || (x.also || []).includes(sid)); }
+/* Position merken („Weiter, wo du warst“) */
+function remember(href, label) { ST.last = { href, label, t: Date.now() }; save(); }
 
 /* ---------- Router ---------- */
 const ROUTES = [];
@@ -158,6 +179,33 @@ function route(re, fn) { ROUTES.push([re, fn]); }
 let cleanup = [];
 function onLeave(fn) { cleanup.push(fn); }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+/* Schmale Bildschirme: zu breite Tabellen erst verdichten, dann als Karten stapeln
+   (statt seitlich zu scrollen). Läuft nach jedem Rendern und bei Änderungen im Inhalt. */
+function fitTables(root) {
+  if (innerWidth > 760) return;
+  $$('table.t', root).forEach(t => {
+    if (t.classList.contains('stack') || !t.parentElement) return;
+    const avail = t.parentElement.clientWidth;
+    if (t.scrollWidth <= avail + 1) return;
+    t.classList.add('tight');
+    if (t.scrollWidth <= avail + 1 || t.classList.contains('nostack')) return;
+    const head = t.rows[0];
+    if (!head || !head.querySelector('th')) return;
+    const labels = [...head.cells].map(c => c.textContent.trim());
+    head.classList.add('hdr');
+    [...t.rows].slice(1).forEach(r => [...r.cells].forEach((c, i) => { if (!c.dataset.l && labels[i]) c.dataset.l = labels[i]; }));
+    t.classList.add('stack');
+  });
+}
+
+/* Wo bin ich? – Brotkrume in der Kopfzeile, von jeder Seite gesetzt */
+let crumbSet = false;
+function crumb(...parts) {
+  crumbSet = true;
+  const el = $('#crumb'); if (!el) return;
+  el.innerHTML = '';
+  parts.filter(Boolean).forEach((p, i) => { if (i) el.appendChild(h('span', { class: 'sep' }, '›')); el.appendChild(Array.isArray(p) ? h('a', { href: p[1] }, p[0]) : h('span', null, p)); });
+}
 function render() {
   cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = [];
   const path = location.hash.replace(/^#/, '') || '/';
@@ -168,11 +216,14 @@ function render() {
     if (m) {
       fn(main, ...m.slice(1).map(decodeURIComponent));
       const tab = path.split('/')[1] || 'home';
-      const map = { station: 'lernen', ex: 'ueben', home: 'home', paare: 'ueben' };
-      $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === (map[tab] || tab)));
-      const on = $('#tabs a.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const map = { station: 'lernen', spick: 'lernen', ex: 'ueben', paare: 'ueben', sim: 'ueben', quiz: 'ueben', runde: 'ueben' };
+      $$('#tabs a').forEach(a => { const on = a.dataset.tab === (map[tab] || tab); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (!crumbSet) crumb(null);
+      crumbSet = false;
+      updateProgressPill();
       window.scrollTo(0, 0);
       updateTimerPill();
+      requestAnimationFrame(() => fitTables(main));
       return;
     }
   }

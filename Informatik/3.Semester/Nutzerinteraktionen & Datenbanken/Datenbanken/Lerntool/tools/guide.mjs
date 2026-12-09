@@ -17,8 +17,9 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, 'src');
 const read = p => readFileSync(join(src, p), 'utf8');
-const ORDER = ['teil1.js', 'teil2.js', 'teil3.js', 'teil4.js', 'teil5.js', 'teil6.js', 'klausur.js', 'spick.js'];
+const ORDER = ['teil1.js', 'teil2.js', 'teil3.js', 'teil4.js', 'teil5.js', 'teil6.js', 'klausur.js', 'spick.js', 'lernen.js'];
 const ctx = vm.createContext({ console });
+vm.runInContext(read('app/00-config.js'), ctx);
 vm.runInContext(read('app/00-core.js'), ctx);
 ORDER.forEach(f => vm.runInContext(read('data/' + f), ctx, { filename: f }));
 const D = vm.runInContext('DATA', ctx), fmt = vm.runInContext('fmt', ctx), ul = vm.runInContext('ul', ctx), esc = vm.runInContext('esc', ctx);
@@ -31,7 +32,7 @@ const EXTRA = {
 };
 const LT = 'Lerntool/';
 const toolLink = (href, label) => '<a class="toollink" href="' + LT + href + '">⚙ ' + label + ' im Lerntool</a>';
-const simLabel = { btree: 'B-Baum-Simulator', ra: 'Relationenalgebra-Labor', fd: 'FD- & Normalform-Werkstatt', er: 'ER → Relationen' };
+const simLabel = { btree: 'B-Baum-Simulator', ra: 'Relationenalgebra-Labor', fd: 'FD- & Normalform-Werkstatt', er: 'ER → Relationen', join: 'JOIN-Visualisierer', ta: 'Transaktionen Schritt für Schritt' };
 
 function station(s, n) {
   let h = '<section class="aufgabe" id="' + s.id + '">';
@@ -46,9 +47,11 @@ function station(s, n) {
     else if (b.k === 'warn') h += '<div class="achtung"><b>' + fmt(b.h || 'Achtung') + ':</b> ' + body + '</div>';
     else h += '<div class="ref">' + (b.h ? '<span class="rname">' + fmt(b.h) + '</span>' : '') + body + '</div>';
   });
+  if (s.merke) h += '<div class="note-box merke"><div class="nh">Merksatz</div><p>' + fmt(s.merke) + '</p></div>';
+  [].concat(s.falle || []).forEach(f => { h += '<div class="achtung"><b>Prüfungsfalle:</b> ' + fmt(f) + '</div>'; });
   if (s.verben && s.verben.length) h += '<div class="note-box"><div class="nh">Formulierungshilfen</div><p>' + s.verben.map(([, satz]) => fmt(satz)).join(' · ') + '</p></div>';
   const links = (s.sims || []).map(id => toolLink('#/sim/' + id, simLabel[id] || id));
-  links.push(toolLink('#/station/' + s.id, 'Station üben'));
+  links.push(toolLink('#/station/' + s.id, 'Thema lernen und üben'));
   h += '<p class="links">' + links.join(' ') + '</p>';
   return h + '</section>';
 }
