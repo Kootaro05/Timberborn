@@ -46,7 +46,7 @@ vm.runInContext(read('app/00-core.js'), ctx, { filename: '00-core.js' });
 for (const f of DATA_ORDER) vm.runInContext(read('data/' + f), ctx, { filename: f });
 const D = vm.runInContext('DATA', ctx);
 const gens = [...read('app/40-sims.js').matchAll(/GEN\.(\w+)\s*=/g)].map(m => m[1]);
-const sims = [...read('app/40-sims.js').matchAll(/\{ id: '(\w+)', t: '/g)].map(m => m[1]);
+const sims = [...read('app/40-sims.js').matchAll(/\{ id: '(\w+)',(?: grp: '\w+',)? t: '/g)].map(m => m[1]);
 
 const ids = new Set();
 D.teile.forEach(t => { if (!t.id || !t.title || !t.short || !t.lead) errs.push('Teil unvollständig: ' + JSON.stringify(t)); });
@@ -84,7 +84,7 @@ for (const x of Object.values(D.ex)) {
     }
     case 'buckets': if (!(x.buckets && x.buckets.length >= 2 && x.buckets.every(b => b.items.length))) errs.push(p + 'Buckets unvollständig'); break;
     case 'cloze': { const t = [].concat(x.text).join(' '); const n = (t.match(/\{\{[^}]+\}\}/g) || []).length; if (!n) errs.push(p + 'keine Lücke'); break; }
-    case 'mc': if (!(x.o && x.o.length >= 2) || [].concat(x.c).some(i => !(i >= 0 && i < x.o.length))) errs.push(p + 'Optionen/Lösung ungültig'); break;
+    case 'mc': if (!(x.o && x.o.length >= 2) || [].concat(x.c).some(i => !(i >= 0 && i < x.o.length))) errs.push(p + 'Optionen/Lösung ungültig'); if (Array.isArray(x.why) && x.why.length !== x.o.length) errs.push(p + 'why passt nicht zu den Optionen'); break;
     case 'calc': if (!gens.includes(x.gen)) errs.push(p + 'Generator fehlt ' + x.gen); break;
     case 'free': if (!x.q || !x.a) errs.push(p + 'Frage/Musterlösung fehlt'); break;
     default: errs.push(p + 'unbekannter Typ ' + x.type);
@@ -102,6 +102,8 @@ D.klausur.forEach(k => {
 D.teile.forEach(t => { if (!D.spick[t.id]) errs.push('Spickzettel fehlt für ' + t.id); });
 for (const s of D.stations) if (!Object.values(D.ex).some(x => x.st === s.id || (x.also || []).includes(s.id)) && !(s.sims || []).length && !D.klausur.some(k => k.st.includes(s.id))) warn.push(s.id + ': keine Übung');
 
+const noWhy = Object.values(D.ex).filter(x => x.type === 'mc' && !x.why).map(x => x.id);
+if (noWhy.length) warn.push('Auswahlfragen ohne Erklärung: ' + noWhy.join(', '));
 const count = t => Object.values(D.ex).filter(x => x.type === t).length;
 console.log('Inhalte: ' + D.stations.length + ' Stationen · ' + Object.keys(D.ex).length + ' Übungen (+18 Klausuraufgaben) · ' + Object.keys(D.g).length + ' Grafiken');
 console.log('  order ' + count('order') + ' · slots ' + count('slots') + ' · buckets ' + count('buckets') + ' · cloze ' + count('cloze') + ' · mc ' + count('mc') + ' · calc ' + count('calc') + ' · free ' + count('free'));

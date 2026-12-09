@@ -1,0 +1,14 @@
+/* =====================================================================
+   99-boot.js · Start: Klausuraufgaben als Übungen registrieren, Theme, Router
+   ===================================================================== */
+DATA.klausur.forEach(k => X({ id: 'kA' + k.nr, type: 'free', st: k.st[0], also: k.st.slice(1), title: 'Klausur A' + k.nr + ': ' + k.short + ' (' + k.pts + ' Pkt)', q: k.q, a: k.muster, pts: k.pts, klausur: true }));
+
+loadState();
+(function theme() {
+  const btn = $('#themeBtn');
+  const set = t => { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem(THEME_KEY, t); } catch (e) {} };
+  btn.addEventListener('click', () => set(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+})();
+window.addEventListener('hashchange', render);
+render();
+window.__DBLT = { DATA, get ST() { return ST; }, ENGINES, GEN, render, go };
