@@ -561,3 +561,9 @@ svg.lmap .ms circle{fill:var(--green);stroke:var(--green)}
   body{background:#fff}
   main{padding:0;max-width:none}
 }
+
+/* ---------- Gegeben-Kontext in Aufgaben ---------- */
+.exctx{display:grid;gap:10px;margin:10px 0 14px}
+.gegeben{background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:10px;padding:10px 12px;font-size:14.5px;overflow-x:auto}
+.gegeben .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--indigo);margin-bottom:4px}
+.gegeben ol,.gegeben ul{margin:4px 0;padding-left:22px}

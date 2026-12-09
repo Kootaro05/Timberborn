@@ -76,6 +76,7 @@ for (const x of Object.values(D.ex)) {
   if (!D.stations.some(s => s.id === x.st)) errs.push(p + 'Station unbekannt ' + x.st);
   (x.also || []).forEach(a => { if (!D.stations.some(s => s.id === a)) errs.push(p + 'also unbekannt ' + a); });
   if (!x.title) errs.push(p + 'Titel fehlt');
+  [].concat(x.fig || []).forEach(g => { if (!D.g[g]) errs.push(p + 'Grafik ' + g + ' fehlt'); });
   switch (x.type) {
     case 'order': if (!(x.items && x.items.length >= 3)) errs.push(p + 'mind. 3 Schritte'); if (new Set(x.items).size !== x.items.length) errs.push(p + 'doppelte Schritte'); break;
     case 'slots': {

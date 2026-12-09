@@ -75,7 +75,7 @@ route(/^\/klausur\/run$/, main => {
   ta.value = R.ans[k.nr] || '';
   let tmr; ta.addEventListener('input', () => { R.ans[k.nr] = ta.value; clearTimeout(tmr); tmr = setTimeout(save, 400); });
   onLeave(() => { R.ans[k.nr] = ta.value; save(); });
-  const card = h('section', { class: 'exframe' }, h('div', { class: 'exmeta' }, h('span', { class: 'pill n' }, 'Aufgabe ' + k.nr), h('span', null, k.pts + ' Punkte (geschätzt)')), h('div', { class: 'qtext', html: fmt(k.q) }));
+  const card = h('section', { class: 'exframe' }, h('div', { class: 'exmeta' }, h('span', { class: 'pill n' }, 'Aufgabe ' + k.nr), h('span', null, k.pts + ' Punkte (geschätzt)')), h('div', { class: 'qtext', html: fmt(k.q) }), exContext(k));
   card.appendChild(ta);
   const idx = tasks.indexOf(k);
   card.appendChild(h('div', { class: 'exactions' }, idx > 0 ? h('button', { type: 'button', class: 'btn', onclick: () => { R.cur = tasks[idx - 1].nr; save(); render(); } }, '← A' + tasks[idx - 1].nr) : null, h('span', { class: 'spacer' }), idx < tasks.length - 1 ? h('button', { type: 'button', class: 'btn primary', onclick: () => { R.cur = tasks[idx + 1].nr; save(); render(); } }, 'A' + tasks[idx + 1].nr + ' →') : null));
@@ -122,7 +122,7 @@ route(/^\/klausur\/auswertung$/, main => {
     }));
     main.appendChild(h('section', { class: 'exframe' },
       h('div', { class: 'exmeta' }, h('span', { class: 'pill n' }, 'A' + k.nr), h('span', null, k.short), h('span', { class: 'spacer' }), badge),
-      h('details', null, h('summary', { class: 'small muted', style: { cursor: 'pointer' } }, 'Aufgabenstellung'), h('div', { class: 'qtext', html: fmt(k.q) })),
+      h('details', null, h('summary', { class: 'small muted', style: { cursor: 'pointer' } }, 'Aufgabenstellung'), h('div', { class: 'qtext', html: fmt(k.q) }), exContext(k)),
       h('div', { class: 'cmp', style: { marginTop: '10px' } },
         h('div', null, h('h4', null, 'Deine Antwort'), h('div', { class: 'yours' }, (R.ans[k.nr] || '').trim() || '— leer —'), k.tool ? h('a', { class: 'btn sm', href: k.tool[0], style: { marginTop: '8px' } }, '⚙ ' + k.tool[1]) : null),
         h('div', null, h('h4', null, 'Musterlösung'), h('div', { class: 'musterl', html: musterHTML(k.muster) }))),

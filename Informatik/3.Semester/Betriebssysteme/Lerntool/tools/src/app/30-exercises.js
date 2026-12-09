@@ -44,6 +44,21 @@ function whyHTML(x) {
 const rvRow = (ok, html) => '<li class="' + (ok ? 'rok' : 'rbad') + '"><span class="rmark">' + (ok ? '✓' : '✗') + '</span><div>' + html + '</div></li>';
 const rvList = rows => '<ul class="review">' + rows.filter(r => !r.ok).concat(rows.filter(r => r.ok)).map(r => rvRow(r.ok, r.html)).join('') + '</ul>';
 
+/* ---------- Kontext einer Aufgabe: alles, was man zum Lösen sehen muss ----------
+   ctx: gegebener Text/Tabelle (HTML/Markup) · fig: Grafik-ID(s) (Lernmodus, antippbar)
+   figTree: B-Baum in Ebenen-Notation (nur Datenbanken-Tool)                          */
+function exContext(x) {
+  const parts = [];
+  if (x.ctx) parts.push(h('div', { class: 'gegeben' }, h('div', { class: 'lbl' }, 'Gegeben'), h('div', { html: fmt(x.ctx) })));
+  [].concat(x.fig || []).forEach(g => { if (!DATA.g[g]) return; const el = renderGraphic(g), sv = el.querySelector('svg'); if (sv && DATA.g[g].w <= 420) sv.style.minWidth = '0'; parts.push(el); });
+  [].concat(x.figTree || []).forEach(t => {
+    if (typeof levelsToTree !== 'function') return;
+    const r = levelsToTree(BT.parse(t));
+    if (r.root) parts.push(h('div', { class: 'btwrap gegeben' }, h('div', { class: 'lbl' }, 'Gegebener B-Baum'), btSvg(r.root)));
+  });
+  return parts.length ? h('div', { class: 'exctx' }, parts) : null;
+}
+
 function qOf(ok, total) { return ok === total ? 1 : ok / total >= 0.7 ? 0.5 : 0; }
 
 /* ---------- Ablauf-Sortierer ---------- */
@@ -387,12 +402,14 @@ function exerciseView(x, opts = {}) {
   let recorded = false;
   const done = q => { if (!recorded) { recorded = true; record(x.id, q); opts.onResult && opts.onResult(q); } };
   const actions = h('div', { class: 'exactions' });
+  const ctxEl = exContext(x);
   const frame = h('section', { class: 'exframe' },
     h('div', { class: 'exmeta' }, h('span', { class: 'pill n' }, TYPE_LABEL[x.type]), teil ? h('span', null, 'Teil ' + teil.nr) : null,
       st ? h('a', { href: '#/station/' + st.id, style: { color: 'inherit' } }, st.title) : null, h('span', { class: 'spacer' }), boxDots(x.id)),
     h('h2', { html: fmt(x.title) }),
     x.prompt ? h('p', { class: 'prompt', html: fmt(x.prompt) }) : null,
-    eng.el, actions, fb);
+    x.type === 'free' ? null : ctxEl, eng.el, actions, fb);
+  if (x.type === 'free' && ctxEl) { const qt = eng.el.querySelector('.qtext'); qt ? qt.after(ctxEl) : eng.el.prepend(ctxEl); }
 
   const explain = (q, revealed) => {
     const rv = eng.review ? eng.review(revealed) : null;

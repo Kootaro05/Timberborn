@@ -68,6 +68,7 @@ body += '<header class="teil" id="klausur"><p class="eyebrow">Teil 7</p><h1>Klau
 D.klausur.forEach(k => {
   body += '<section class="aufgabe" id="k' + k.nr + '"><div class="a-head"><div class="a-num">A' + k.nr + '</div><div class="a-titles"><div class="ey">' + k.pts + ' Punkte (geschätzt)</div><h2>' + fmt(k.short) + '</h2></div></div>';
   body += '<div class="ref aufg"><span class="rname">Aufgabenstellung</span>' + fmt(k.q) + '</div>';
+  if (k.fig) [].concat(k.fig).forEach(g => { body += fig(g, esc(D.g[g].title || '')); });
   body += '<div class="beispiel"><div class="b-head">▶ Musterlösung</div><div class="b-body">' + (Array.isArray(k.muster) ? ul(k.muster) : fmt(k.muster)) + '</div></div>';
   body += '<div class="note-box"><div class="nh">Punkteraster (geschätzt)</div><ul>' + k.rubric.map(([t, p]) => '<li>' + fmt(t) + ' <b>(' + String(p).replace('.', ',') + ')</b></li>').join('') + '</ul></div>';
   body += '<p class="links">' + (k.tool ? toolLink(k.tool[0], k.tool[1]) + ' ' : '') + toolLink('#/klausur', 'Klausur auf Zeit schreiben') + '</p></section>';

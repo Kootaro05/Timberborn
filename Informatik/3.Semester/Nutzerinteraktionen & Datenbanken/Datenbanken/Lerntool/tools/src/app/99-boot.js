@@ -1,7 +1,7 @@
 /* =====================================================================
    99-boot.js · Start: Klausuraufgaben als Übungen registrieren, Theme, Router
    ===================================================================== */
-DATA.klausur.forEach(k => X({ id: 'kA' + k.nr, type: 'free', st: k.st[0], also: k.st.slice(1), title: 'Klausur A' + k.nr + ': ' + k.short + ' (' + k.pts + ' Pkt)', q: k.q, a: k.muster, pts: k.pts, klausur: true }));
+DATA.klausur.forEach(k => X({ id: 'kA' + k.nr, type: 'free', st: k.st[0], also: k.st.slice(1), title: 'Klausur A' + k.nr + ': ' + k.short + ' (' + k.pts + ' Pkt)', q: k.q, a: k.muster, pts: k.pts, klausur: true, ctx: k.ctx, fig: k.fig, figTree: k.figTree }));
 
 loadState();
 (function theme() {
