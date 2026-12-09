@@ -222,6 +222,12 @@ svg.gfx .slot.hot rect{fill:var(--indigo-bg);stroke-width:3}
 svg.gfx .slot.ok rect{fill:var(--green-bg);stroke:var(--green);stroke-dasharray:none}
 svg.gfx .slot.bad rect{fill:var(--red-bg);stroke:var(--red);stroke-dasharray:none}
 svg.gfx .slot{cursor:pointer}
+svg.gfx .slot polygon,svg.gfx .slot ellipse{fill:var(--card2);stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:5 4}
+svg.gfx .slot.filled polygon,svg.gfx .slot.filled ellipse{fill:var(--indigo-bg);stroke-dasharray:none}
+svg.gfx .slot.hot polygon,svg.gfx .slot.hot ellipse{fill:var(--indigo-bg);stroke-width:3}
+svg.gfx .slot.ok polygon,svg.gfx .slot.ok ellipse{fill:var(--green-bg);stroke:var(--green);stroke-dasharray:none}
+svg.gfx .slot.bad polygon,svg.gfx .slot.bad ellipse{fill:var(--red-bg);stroke:var(--red);stroke-dasharray:none}
+svg.gfx .slot .inner{fill:none !important}
 svg.gfx .slot text.ph{fill:var(--ink-mute);font-family:var(--mono);font-size:12px}
 .ginfo{border-top:1px dashed var(--line);margin-top:8px;padding:10px 6px 2px;font-size:14.5px;min-height:46px}
 .ginfo b{font-family:var(--head)}

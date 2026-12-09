@@ -44,6 +44,7 @@ function renderGraphic(gid, opts = {}) {
   const mode = opts.mode || 'learn';
   const uid = 'm' + (++gfxSeq);
   const svg = s('svg', { viewBox: '0 0 ' + g.w + ' ' + g.h, class: 'gfx', role: 'img', 'aria-label': g.title || 'Diagramm' });
+  if (g.minW) svg.style.minWidth = g.minW + 'px';
   const defs = s('defs');
   defs.appendChild(s('marker', { id: uid, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z' })));
   svg.appendChild(defs);
@@ -57,17 +58,17 @@ function renderGraphic(gid, opts = {}) {
     const isSlot = mode === 'slots' && n.ans;
     const gEl = s('g', { class: isSlot ? 'slot' : 'n ' + (n.k || '') + (n.tip && mode === 'learn' ? ' tip' : '') });
     if (n.r) gEl.appendChild(s('circle', { cx: n.cx, cy: n.cy, r: n.r }));
-    else if (n.sh === 'dia' && !isSlot) {
+    else if (n.sh === 'dia') {
       const cx = n.x + n.w / 2, cy = n.y + n.h / 2, pts = (d) => [cx + ',' + (n.y + d), (n.x + n.w - d * 1.8) + ',' + cy, cx + ',' + (n.y + n.h - d), (n.x + d * 1.8) + ',' + cy].join(' ');
       gEl.appendChild(s('polygon', { points: pts(0) }));
       if (n.dbl) gEl.appendChild(s('polygon', { points: pts(5), class: 'inner' }));
-    } else if (n.sh === 'ell' && !isSlot) gEl.appendChild(s('ellipse', { cx: n.x + n.w / 2, cy: n.y + n.h / 2, rx: n.w / 2, ry: n.h / 2 }));
+    } else if (n.sh === 'ell') gEl.appendChild(s('ellipse', { cx: n.x + n.w / 2, cy: n.y + n.h / 2, rx: n.w / 2, ry: n.h / 2 }));
     else {
       gEl.appendChild(s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.k === 'label' ? 11 : n.sh === 'ent' ? 2 : 9 }));
-      if (n.dbl && !isSlot) gEl.appendChild(s('rect', { x: n.x + 4, y: n.y + 4, width: n.w - 8, height: n.h - 8, rx: 1, class: 'inner' }));
+      if (n.dbl) gEl.appendChild(s('rect', { x: n.x + 4, y: n.y + 4, width: n.w - 8, height: n.h - 8, rx: 1, class: 'inner' }));
     }
     const b = nodeBox(n);
-    const maxC = Math.max(5, Math.floor(((n.sh === 'dia' && !isSlot ? b.w * 0.62 : b.w) - 14) / 7));
+    const maxC = Math.max(5, Math.floor(((n.sh === 'dia' ? b.w * 0.62 : b.w) - 14) / 7));
     if (isSlot) {
       gEl.setAttribute('data-drop', n.id);
       const ph = textBlock(['?'], b.cx, b.cy, 'ph');

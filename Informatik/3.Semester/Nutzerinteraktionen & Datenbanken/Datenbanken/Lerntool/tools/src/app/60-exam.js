@@ -4,6 +4,7 @@
    Musterlösung und Selbstbewertung nach Punkteraster.
    ===================================================================== */
 const DUR = { klausur: 80 * 60000 };
+const EXAM_ENG = {};
 const kTasks = () => DATA.klausur;
 const kMax = () => DATA.klausur.reduce((s, k) => s + k.pts, 0);
 function remaining() { const R = ST.examRun; return R && DUR[R.phase] ? DUR[R.phase] - (Date.now() - R.phaseStart) : 0; }
@@ -47,7 +48,7 @@ route(/^\/klausur$/, main => {
   } else {
     box.appendChild(h('h3', null, 'Bereit?'));
     box.appendChild(h('div', { html: ul(['Papier und Stift bereitlegen – ER-Diagramm und B-Bäume zeichnest du wie in der echten Klausur.', 'Der Timer läuft weiter, auch wenn du die Seite verlässt oder neu lädst.', 'Notizen werden laufend gespeichert; die Werkzeuge erst **nach** der Abgabe benutzen.', 'Zeitplan: ~13 min pro Aufgabe. Erst die sicheren Punkte (SQL, B-Baum, Normalformen) holen.']) }));
-    box.appendChild(h('button', { type: 'button', class: 'btn primary', onclick: () => { ST.examRun = { phase: 'klausur', startedAt: Date.now(), phaseStart: Date.now(), ans: {}, checks: {}, cur: 1 }; save(); go('#/klausur/run'); } }, '▶ Klausur starten (80 min)'));
+    box.appendChild(h('button', { type: 'button', class: 'btn primary', onclick: () => { for (const n in EXAM_ENG) delete EXAM_ENG[n]; ST.examRun = { phase: 'klausur', startedAt: Date.now(), phaseStart: Date.now(), ans: {}, checks: {}, cur: 1 }; save(); go('#/klausur/run'); } }, '▶ Klausur starten (80 min)'));
   }
   main.appendChild(box);
   main.appendChild(h('div', { class: 'sechead' }, 'Aufgaben einzeln üben'));
@@ -76,6 +77,15 @@ route(/^\/klausur\/run$/, main => {
   let tmr; ta.addEventListener('input', () => { R.ans[k.nr] = ta.value; clearTimeout(tmr); tmr = setTimeout(save, 400); });
   onLeave(() => { R.ans[k.nr] = ta.value; save(); });
   const card = h('section', { class: 'exframe' }, h('div', { class: 'exmeta' }, h('span', { class: 'pill n' }, 'Aufgabe ' + k.nr), h('span', null, k.pts + ' Punkte (geschätzt)')), h('div', { class: 'qtext', html: fmt(k.q) }), exContext(k));
+  if (k.ex && DATA.ex[k.ex]) {
+    // interaktive Klausuraufgabe (z. B. ER-Baukasten): Engine bleibt während des Durchlaufs erhalten
+    const xe = DATA.ex[k.ex];
+    const eng = EXAM_ENG[k.nr] || (EXAM_ENG[k.nr] = ENGINES[xe.type](xe));
+    card.appendChild(h('div', { class: 'small muted' }, 'Baue das Diagramm hier (oder zeichne es auf Papier). Ausgewertet wird nach der Abgabe.'));
+    if (xe.ctx) card.appendChild(exContext({ ctx: xe.ctx }));
+    card.appendChild(eng.el);
+    ta.style.minHeight = '90px';
+  }
   card.appendChild(ta);
   const idx = tasks.indexOf(k);
   card.appendChild(h('div', { class: 'exactions' }, idx > 0 ? h('button', { type: 'button', class: 'btn', onclick: () => { R.cur = tasks[idx - 1].nr; save(); render(); } }, '← A' + tasks[idx - 1].nr) : null, h('span', { class: 'spacer' }), idx < tasks.length - 1 ? h('button', { type: 'button', class: 'btn primary', onclick: () => { R.cur = tasks[idx + 1].nr; save(); render(); } }, 'A' + tasks[idx + 1].nr + ' →') : null));
@@ -124,7 +134,7 @@ route(/^\/klausur\/auswertung$/, main => {
       h('div', { class: 'exmeta' }, h('span', { class: 'pill n' }, 'A' + k.nr), h('span', null, k.short), h('span', { class: 'spacer' }), badge),
       h('details', null, h('summary', { class: 'small muted', style: { cursor: 'pointer' } }, 'Aufgabenstellung'), h('div', { class: 'qtext', html: fmt(k.q) }), exContext(k)),
       h('div', { class: 'cmp', style: { marginTop: '10px' } },
-        h('div', null, h('h4', null, 'Deine Antwort'), h('div', { class: 'yours' }, (R.ans[k.nr] || '').trim() || '— leer —'), k.tool ? h('a', { class: 'btn sm', href: k.tool[0], style: { marginTop: '8px' } }, '⚙ ' + k.tool[1]) : null),
+        h('div', null, h('h4', null, 'Deine Antwort'), h('div', { class: 'yours' }, (R.ans[k.nr] || '').trim() || '— leer —'), EXAM_ENG[k.nr] ? (() => { const e = EXAM_ENG[k.nr], r = e.check(), rv = e.review ? e.review() : null; return h('div', { class: 'fb ' + (r.q >= 1 ? 'ok' : r.q > 0 ? 'info' : 'bad') }, h('h4', null, 'Baukasten: ' + (r.q >= 1 ? 'alles richtig' : 'noch Fehler')), h('p', { html: fmt(r.msg) }), rv ? h('details', null, h('summary', null, 'Auflösung ansehen'), h('div', { html: rv.html })) : null); })() : null, k.tool ? h('a', { class: 'btn sm', href: k.tool[0], style: { marginTop: '8px' } }, '⚙ ' + k.tool[1]) : null),
         h('div', null, h('h4', null, 'Musterlösung'), h('div', { class: 'musterl', html: musterHTML(k.muster) }))),
       h('h4', null, 'Punkteraster – was hast du sinngemäß?'), rub));
   });
