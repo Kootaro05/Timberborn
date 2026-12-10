@@ -78,3 +78,35 @@ function weakTopicsBlock(tasks) {
   if (exIds.length) box.appendChild(h('div', { class: 'row', style: { marginTop: '12px' } }, h('button', { type: 'button', class: 'btn primary', onclick: () => startRound(shuffle(exIds).slice(0, 12), 'Schwächen aus der Probeklausur') }, 'Passende Aufgaben üben (' + Math.min(12, exIds.length) + ')')));
   return box;
 }
+
+/* ---------- Lernlandkarte: jedes Thema als Kreis, Farbe = Status ---------- */
+function learnMap() {
+  const narrow = innerWidth < 600;
+  const W = 520, perRow = narrow ? 6 : 9, gap = (W - 72) / (perRow - 1), r = narrow ? 20 : 15, rowH = narrow ? 62 : 52;
+  let y = 8; const parts = [];
+  DATA.teile.forEach(t => {
+    const sts = stationsOf(t.id), rows = Math.ceil(sts.length / perRow);
+    parts.push({ t, y0: y, sts }); y += 26 + rows * rowH + 8;
+  });
+  const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + y, class: 'gfx lmap', role: 'img', 'aria-label': 'Lernlandkarte aller Themen' });
+  parts.forEach(({ t, y0, sts }) => {
+    const tt = s('text', { x: 10, y: y0 + 16, class: 'b' }); tt.textContent = 'Teil ' + t.nr + ' · ' + t.title; svg.appendChild(tt);
+    // Schlangenlinie: jede zweite Reihe läuft zurück
+    const pos = sts.map((st, i) => { const row = Math.floor(i / perRow), col = i % perRow, c = row % 2 ? perRow - 1 - col : col; return [36 + c * gap, y0 + 26 + row * rowH + 22]; });
+    svg.appendChild(s('path', { d: pos.map(([px, py], i) => (i ? 'L' : 'M') + px + ',' + py).join(' '), class: 'ln mline' }));
+    sts.forEach((st, i) => {
+      const [px, py] = pos[i], z = stStats(st.id);
+      const cls = z.done ? 'ms' : z.hard ? 'mu' : z.seen ? 'mx' : 'mn';
+      const lbl = { ms: 'beherrscht', mu: 'schwierig', mx: 'gelesen', mn: 'neu' }[cls];
+      const a = s('a', { href: '#/station/' + st.id, class: 'mdot ' + cls });
+      a.appendChild(s('title', null, (i + 1) + '. ' + st.title + ' – ' + lbl + (z.n ? ' · ' + z.ok + '/' + z.n + ' Aufgaben richtig' : '')));
+      a.appendChild(s('circle', { cx: px, cy: py, r }));
+      // Fortschrittsring: Anteil richtig gelöster Aufgaben
+      if (z.n && z.ok) { const R = r + 4, C = 2 * Math.PI * R; a.appendChild(s('circle', { cx: px, cy: py, r: R, class: 'mring', 'stroke-dasharray': (C * z.ok / z.n).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 ' + px + ' ' + py + ')' })); }
+      const tx = s('text', { x: px, y: py + 4.5, 'text-anchor': 'middle' }); tx.textContent = i + 1; a.appendChild(tx);
+      svg.appendChild(a);
+    });
+  });
+  return h('div', { class: 'gwrap lmapwrap' }, h('div', { class: 'ghint' }, 'Lernlandkarte · Thema antippen'), svg,
+    h('div', { class: 'small muted lmaplegend' }, [['ms', 'beherrscht'], ['mu', 'schwierig'], ['mx', 'gelesen'], ['mn', 'neu'], ['mr', 'Ring = Anteil Aufgaben richtig']].map(([c, l]) => h('span', { class: 'lgi' }, h('span', { class: 'lg ' + c }), ' ' + l))));
+}

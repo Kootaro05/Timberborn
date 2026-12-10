@@ -40,6 +40,7 @@ route(/^\/$/, main => {
     h('div', { class: 'kpi' }, h('b', { class: 'bad' }, c.bad), h('span', null, 'Aufgaben falsch')),
     h('div', { class: 'kpi' }, h('b', null, c.open), h('span', null, 'noch offen'))));
   if (c.bad) main.appendChild(h('div', { class: 'row', style: { marginTop: '12px' } }, h('a', { class: 'btn primary', href: '#/runde/fehler' }, '↺ Fehler wiederholen (' + c.bad + ')')));
+  main.appendChild(learnMap());
 
   main.appendChild(h('div', { class: 'teilgrid' }, DATA.teile.map(t => {
     const z = teilStats(t.id);
@@ -79,6 +80,7 @@ route(/^\/lernen$/, main => {
   main.appendChild(h('h1', null, 'Lernen'));
   main.appendChild(h('p', { class: 'tag' }, 'Jedes Thema in kleinen Abschnitten: kurz erklärt, das Wichtigste, Beispiel, Merksatz und typische Prüfungsfalle. Danach direkt üben.'));
   main.appendChild(h('div', { class: 'row', style: { marginTop: '14px' } }, h('a', { class: 'btn', href: '#/spick' }, '☰ Spickzettel – alles kompakt')));
+  main.appendChild(learnMap());
   DATA.teile.forEach(t => {
     const z = teilStats(t.id);
     main.appendChild(h('h2', { id: t.id }, h('span', { class: 'teilkick' }, 'Teil ' + t.nr), t.title));
