@@ -165,7 +165,18 @@ X({ id: 'p_ersetz', type: 'slots', st: 't2-ersetz', title: 'Seitenersetzungsalgo
 X({ id: 'p_pte', type: 'slots', st: 't2-ersetz', also: ['t2-paging'], title: 'Bits in der Seitentabelle', pairs: [['Present/Absent-Bit', 'Seite liegt im RAM?'], ['Protection Bits', 'Lesen/Schreiben/Ausführen (RWX)'], ['R-Bit (referenced)', 'Seite wurde seit dem letzten Reset benutzt'], ['M-Bit (modified, dirty)', 'Seite muss vor dem Ersetzen zurückgeschrieben werden'], ['Caching-Bit', 'Caching erlaubt/verboten']] });
 X({ id: 'v_t2_clock', type: 'cloze', st: 't2-ersetz', title: 'Fachverben: Clock', text: ['Hat die Seite am Zeiger R = 1, {{erhält}} sie eine zweite Chance: R wird auf 0 {{gesetzt}} und der Zeiger {{wandert}} weiter.', 'Bei R = 0 wird die Seite {{ersetzt}}.', 'Anders als bei Second Chance muss die Liste nicht {{umsortiert}} werden.'], extra: ['spiegelt', 'gemountet'] });
 X({ id: 'c_aging', type: 'calc', st: 't2-ersetz', gen: 'aging', title: 'Aging-Zähler berechnen' });
-X({ id: 'm_clock', type: 'mc', st: 't2-ersetz', title: 'Clock-Beispiel', prompt: 'Ring: A (R=1), B (R=0), C (R=1), D (R=1), Zeiger auf A. Page Fault für E. Welche Seite wird ersetzt?', o: ['B', 'A', 'C', 'D'], c: 0, ex: 'A hat R = 1 → zweite Chance, R := 0, Zeiger auf B. B hat R = 0 → ersetzt durch E. FIFO hätte A ersetzt.' });
+G('g_clockex', { w: 320, h: 250, title: 'Clock: Ausgangslage', hint: 'Ring der Seitenrahmen mit R-Bit, Zeiger auf A.',
+  nodes: [
+    { id: 'ca', x: 120, y: 12, w: 80, h: 40, t: 'A · R=1', k: 'accent', tip: 'Seite A, R-Bit 1 (kürzlich benutzt). Hier steht der Zeiger.' },
+    { id: 'cb', x: 228, y: 104, w: 80, h: 40, t: 'B · R=0', tip: 'Seite B, R-Bit 0.' },
+    { id: 'cc', x: 120, y: 196, w: 80, h: 40, t: 'C · R=1', tip: 'Seite C, R-Bit 1.' },
+    { id: 'cd', x: 12, y: 104, w: 80, h: 40, t: 'D · R=1', tip: 'Seite D, R-Bit 1.' },
+    { id: 'pf', x: 112, y: 104, w: 96, h: 40, t: 'Page Fault: E', k: 'label', tip: 'E soll eingelagert werden – ein Rahmen muss frei werden.' }
+  ],
+  lines: [{ d: 'M200,40 Q260,50 268,100', a: 'e' }, { d: 'M268,146 Q260,200 202,214', a: 'e' }, { d: 'M118,214 Q60,200 52,148', a: 'e' }, { d: 'M52,102 Q60,50 118,38', a: 'e' }, { d: 'M160,100 L160,56', c: 'ind', a: 'e' }],
+  texts: [{ x: 160, y: 248, t: 'Zeiger läuft im Uhrzeigersinn', c: 'sm' }]
+});
+X({ id: 'm_clock', fig: 'g_clockex', type: 'mc', st: 't2-ersetz', title: 'Clock-Beispiel', prompt: 'Ring: A (R=1), B (R=0), C (R=1), D (R=1), Zeiger auf A. Page Fault für E. Welche Seite wird ersetzt?', o: ['B', 'A', 'C', 'D'], c: 0, ex: 'A hat R = 1 → zweite Chance, R := 0, Zeiger auf B. B hat R = 0 → ersetzt durch E. FIFO hätte A ersetzt.' });
 X({ id: 's_gpt', type: 'slots', st: 't2-fs', g: 'g_disk', title: 'GPT-Aufbau einsetzen', prompt: 'Fülle die mittlere Zeile (UEFI-PC) von links nach rechts.' });
 X({ id: 'o_journal', type: 'order', st: 't2-fs', title: 'Journaling', items: ['Änderung zuerst im Journal vermerken', 'Änderung im Dateisystem ausführen', 'Eintrag im Journal löschen'] });
 X({ id: 'o_cow', type: 'order', st: 't2-fs', title: 'Copy-on-Write (ZFS, ReFS)', items: ['Geänderte Datei neu in freie Blöcke schreiben, alte nicht überschreiben', 'Verzeichniseintrag auf die neuen Blöcke umbiegen', 'Alte Datei bleibt bis zur Verifikation erhalten', 'Danach alte Blöcke freigeben'] });

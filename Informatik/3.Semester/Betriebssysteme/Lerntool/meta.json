@@ -1,4 +1,4 @@
 {
   "titel": "Lerntool (interaktiv)",
-  "beschreibung": "Karteikarten zum Wischen, Paare-Spiel, Lernlandkarte, 33 Diagramme zum Bestücken, Ablauf-Sortierer, Fachverben-Trainer, Scheduling-/Clock-Simulatoren, 9 Ursache-Wirkung-Simulatoren (Memory Wall, Flaschenhals, Race Condition, Deadlock, Prioritätsinversion …), Auflösung mit Begründung bei falschen Antworten und Klausursimulator 120 + 30 min"
+  "beschreibung": "Vier Bereiche: Lernen (Themen mit Merksatz und Prüfungsfalle), Karteikarten (Gewusst/Unsicher/Nicht gewusst), Üben (195 interaktive Aufgaben: Richtig/Falsch, Fehler finden, Bausteine, Diagramme, Abläufe, Szenarien – alle mit Begründung) und Probeklausur 120 + 30 min mit Note und Schwachstellen; Simulatoren für Scheduling, Prozesszustände, Paging und Ursache → Wirkung"
 }

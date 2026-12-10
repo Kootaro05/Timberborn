@@ -6,10 +6,13 @@ const SIMS = [
   { id: 'btree', t: 'B-Baum-Simulator', d: 'Einfügen mit Split, Löschen mit Ausgleichen/Vereinigung – Schritt für Schritt. Abfragemodus: Baum nach jeder Operation selbst notieren. Mit allen Folgen aus 07-01/07-02.', ex: ['c_bbaum', 'c_bdel'] },
   { id: 'ra', t: 'Relationenalgebra-Labor', d: 'Ausdrücke wie π[B](R1 ⋈ σ[F=f1](R2 ⋈ R3)) eintippen, Ergebnis und alle Zwischenergebnisse sehen. Tabellen aus 03-02 und der Weindatenbank.', ex: ['r_0302_1', 'r_rand'] },
   { id: 'fd', t: 'FD- & Normalform-Werkstatt', d: 'Attributhülle, Schlüssel, Primattribute, 2NF/3NF/BCNF-Check und Zerlegung per Klick (Dekompositionsverfahren) – inkl. Abhängigkeitstreue.', ex: ['c_huelle', 'c_schluessel', 'c_nf'] },
+  { id: 'join', t: 'JOIN-Visualisierer', d: 'Natürlicher, linker, rechter und voller Verbund sowie Produkt an zwei kleinen Tabellen: Welche Zeilen finden einen Partner, wo entsteht NULL? Erst Zeilenzahl schätzen, dann auflösen.', ex: ['bd_left', 'tf_join'] },
+  { id: 'ta', t: 'Transaktionen Schritt für Schritt', d: 'Lost Update, Dirty Read, Nonrepeatable Read und Phantom als Ablauf zweier Transaktionen – durchsteppen, Problem erkennen, Gegenmittel wählen.', ex: ['tf_ta', 'sz_lost'] },
   { id: 'er', t: 'ER → Relationen: Abbildungsregeln', d: 'Intervalle an einer Beziehung wählen und sehen, welche Relationenschemata, Schlüssel und Fremdschlüssel entstehen – und wann man verschmelzen darf.', ex: [] }
 ];
 function simIntro(main, title, lead) {
-  main.appendChild(h('p', { class: 'eyebrow' }, 'Simulator'));
+  crumb(['Üben', '#/ueben'], ['Abläufe', '#/sim'], title);
+  main.appendChild(h('p', { class: 'eyebrow' }, 'Interaktiver Ablauf'));
   main.appendChild(h('h1', null, title));
   if (lead) main.appendChild(h('p', { class: 'tag', html: fmt(lead) }));
 }
@@ -20,8 +23,9 @@ function simExLinks(ids) {
 function safeBox(items) { return h('div', { class: 'ref' }, h('h4', null, 'Klausur-Safe'), h('div', { html: ul(items) })); }
 
 route(/^\/sim$/, main => {
-  main.appendChild(h('p', { class: 'eyebrow' }, 'Interaktive Werkzeuge'));
-  main.appendChild(h('h1', null, 'Simulatoren'));
+  crumb(['Üben', '#/ueben'], 'Interaktive Abläufe');
+  main.appendChild(h('p', { class: 'eyebrow' }, 'Üben · Schritt für Schritt'));
+  main.appendChild(h('h1', null, 'Interaktive Abläufe'));
   main.appendChild(h('p', { class: 'tag' }, 'Selbst rechnen lassen, Schritt für Schritt nachvollziehen, dann im Abfragemodus selbst entscheiden. Jede Klausuraufgabe hat hier ihr Werkzeug.'));
   main.appendChild(h('div', { class: 'simgrid', style: { marginTop: '22px' } }, SIMS.map(sm => h('a', { class: 'card link', href: '#/sim/' + sm.id }, h('h3', null, sm.t), h('p', { class: 'muted small', html: fmt(sm.d) })))));
 });

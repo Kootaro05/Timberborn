@@ -10,27 +10,28 @@ TEIL({ id: 't1', nr: 1, title: 'Grundlagen & ER-Modell', short: 'ER-Modell', lea
 function erAutoGraphic(id, v) {
   // v: Beschriftungen der Kardinalitäten + Varianten (Lösung 02-01 vs. Folie 04-04)
   const L = (lid, x, y, t, tip) => ({ id: lid, x, y, w: 44, h: 20, t, k: 'label', ans: v.slots ? t : undefined, tip });
-  G(id, { w: 660, h: 440, title: v.title, hint: v.hint,
+  const N = (o, where) => v.names ? Object.assign(o, { ans: o.t, where }) : o;
+  G(id, { w: 660, h: 440, minW: v.slots || v.names ? 880 : 720, title: v.title, hint: v.hint,
     nodes: [
-      { id: 'av', x: 20, y: 40, w: 140, h: 40, t: 'Autovermietung', sh: 'ent', tip: 'Entity-Typ. Satz 1: hat **mindestens eine** Niederlassung.' },
+      N({ id: 'av', x: 20, y: 40, w: 140, h: 40, t: 'Autovermietung', sh: 'ent', tip: 'Entity-Typ. Satz 1: hat **mindestens eine** Niederlassung.' }, 'Entity-Typ oben links'),
       { id: 'av_id', x: 65, y: 2, w: 50, h: 26, t: 'ID', sh: 'ell', ul: 's', tip: 'Schlüsselattribut (unterstrichen).' },
-      { id: 'hat', x: 200, y: 35, w: 100, h: 50, t: 'hat', sh: 'dia', tip: v.hatTip },
-      { id: 'nl', x: 345, y: 40, w: 150, h: 40, t: 'Niederlassung', sh: 'ent', k: 'accent', tip: 'Zentraler Entity-Typ. Identifiziert über **ID**, Adresse als Straße, PLZ, ' + v.stadt + '.' },
+      N({ id: 'hat', x: 200, y: 35, w: 100, h: 50, t: 'hat', sh: 'dia', tip: v.hatTip }, 'Beziehung oben'),
+      N({ id: 'nl', x: 345, y: 40, w: 150, h: 40, t: 'Niederlassung', sh: 'ent', k: 'accent', tip: 'Zentraler Entity-Typ. Identifiziert über **ID**, Adresse als Straße, PLZ, ' + v.stadt + '.' }, 'Entity-Typ oben Mitte'),
       { id: 'nl_id', x: 330, y: 2, w: 44, h: 26, t: 'ID', sh: 'ell', ul: 's', tip: 'Schlüssel der Niederlassung.' },
       { id: 'nl_str', x: 380, y: 2, w: 62, h: 26, t: 'Straße', sh: 'ell', tip: 'Teil der Adresse (Satz 2). Zusammengesetzte Adresse → einzelne atomare Attribute.' },
       { id: 'nl_plz', x: 450, y: 2, w: 46, h: 26, t: 'PLZ', sh: 'ell', tip: 'Postleitzahl.' },
       { id: 'nl_ort', x: 505, y: 2, w: 56, h: 26, t: v.stadt, sh: 'ell', tip: 'Stadt/Ort.' },
-      { id: 'ku', x: 20, y: 200, w: 110, h: 40, t: 'Kunde', sh: 'ent', tip: 'Entity-Typ nur wegen Satz 9 (Präferenzen).' },
+      N({ id: 'ku', x: 20, y: 200, w: 110, h: 40, t: 'Kunde', sh: 'ent', tip: 'Entity-Typ nur wegen Satz 9 (Präferenzen).' }, 'Entity-Typ links'),
       { id: 'ku_id', x: 45, y: 150, w: 50, h: 28, t: 'ID', sh: 'ell', ul: 's', tip: 'Schlüssel des Kunden (im Text nicht genannt – sinnvoll ergänzt).' },
-      { id: 'bev', x: 175, y: 195, w: 110, h: 50, t: 'bevorzugt', sh: 'dia', tip: '**Dreistellige** Beziehung Kunde–Niederlassung–Fahrzeugtyp: „Kunde K bevorzugt **an** Niederlassung N den Typ T“. Optional → überall `[0,*]`.' },
-      { id: 'ft', x: 150, y: 330, w: 120, h: 40, t: 'Fahrzeugtyp', sh: 'ent', tip: 'Entity-Typ (Satz 7), nicht bloß Attribut von Auto – er nimmt an **bevorzugt** teil.' },
+      N({ id: 'bev', x: 175, y: 195, w: 110, h: 50, t: 'bevorzugt', sh: 'dia', tip: '**Dreistellige** Beziehung Kunde–Niederlassung–Fahrzeugtyp: „Kunde K bevorzugt **an** Niederlassung N den Typ T“. Optional → überall `[0,*]`.' }, 'dreistellige Beziehung'),
+      N({ id: 'ft', x: 150, y: 330, w: 120, h: 40, t: 'Fahrzeugtyp', sh: 'ent', tip: 'Entity-Typ (Satz 7), nicht bloß Attribut von Auto – er nimmt an **bevorzugt** teil.' }, 'Entity-Typ unten links'),
       { id: 'ft_bez', x: 150, y: 392, w: 120, h: 30, t: 'Bezeichnung', sh: 'ell', ul: 's', tip: 'Einziges Attribut – zugleich Schlüssel.' },
-      { id: 'izu', x: 300, y: 322, w: 100, h: 56, t: 'ist zugeordnet', sh: 'dia', tip: 'Jedes Auto genau einem Typ (`[1,1]`), ein Typ beliebig vielen Autos (`[0,*]`) → 1:n.' },
-      { id: 'au', x: 440, y: 330, w: 100, h: 40, t: 'Auto', sh: 'ent', dbl: true, tip: '**Schwacher (abhängiger) Entity-Typ** (doppelte Linie): seine ID ist nur **pro Niederlassung** eindeutig (Satz 6).' },
+      N({ id: 'izu', x: 300, y: 322, w: 100, h: 56, t: 'ist zugeordnet', sh: 'dia', tip: 'Jedes Auto genau einem Typ (`[1,1]`), ein Typ beliebig vielen Autos (`[0,*]`) → 1:n.' }, 'Beziehung unten'),
+      N({ id: 'au', x: 440, y: 330, w: 100, h: 40, t: 'Auto', sh: 'ent', dbl: true, tip: '**Schwacher (abhängiger) Entity-Typ** (doppelte Linie): seine ID ist nur **pro Niederlassung** eindeutig (Satz 6).' }, 'schwacher Entity-Typ'),
       { id: 'au_id', x: 460, y: 392, w: 60, h: 30, t: 'ID', sh: 'ell', ul: 'd', tip: '**Partieller Schlüssel** – gestrichelt unterstrichen. Voller Schlüssel = Niederlassungs-ID + Auto-ID.' },
-      { id: 'vf', x: 420, y: 180, w: 120, h: 60, t: 'verfügt über', sh: 'dia', dbl: true, tip: '**Identifizierende** Beziehung (doppelte Raute) des schwachen Entity-Typs Auto.' },
-      { id: 'bs', x: 560, y: 95, w: 90, h: 50, t: 'besitzt', sh: 'dia', tip: '1:1 – jede Niederlassung genau eine Lizenz, jede Lizenz für genau eine Niederlassung (Sätze 4, 5).' },
-      { id: 'lz', x: 555, y: 330, w: 100, h: 40, t: 'Lizenz', sh: 'ent', tip: 'Entity-Typ mit Nummer und Anzahl zulässiger Autos.' },
+      N({ id: 'vf', x: 420, y: 180, w: 120, h: 60, t: 'verfügt über', sh: 'dia', dbl: true, tip: '**Identifizierende** Beziehung (doppelte Raute) des schwachen Entity-Typs Auto.' }, 'identifizierende Beziehung'),
+      N({ id: 'bs', x: 560, y: 95, w: 90, h: 50, t: 'besitzt', sh: 'dia', tip: '1:1 – jede Niederlassung genau eine Lizenz, jede Lizenz für genau eine Niederlassung (Sätze 4, 5).' }, 'Beziehung rechts'),
+      N({ id: 'lz', x: 555, y: 330, w: 100, h: 40, t: 'Lizenz', sh: 'ent', tip: 'Entity-Typ mit Nummer und Anzahl zulässiger Autos.' }, 'Entity-Typ unten rechts'),
       { id: 'lz_nr', x: 544, y: 392, w: 60, h: 30, t: 'Nummer', sh: 'ell', ul: v.lzKey ? 's' : undefined, tip: v.lzKey ? 'Lizenznummer – identifiziert die Lizenz.' : 'Auf der Folie nicht unterstrichen; für das Schema trotzdem als Schlüssel nutzbar.' },
       { id: 'lz_anz', x: 606, y: 392, w: 52, h: 30, t: 'Anzahl', sh: 'ell', tip: 'Anzahl zulässiger Autos.' },
       L('c_av', 158, 66, v.av, 'Autovermietung → hat'), L('c_nlh', 300, 66, v.nlh, 'Niederlassung → hat'),
@@ -48,6 +49,7 @@ function erAutoGraphic(id, v) {
     texts: [{ x: 10, y: 436, t: v.foot, c: 'sm', a: 'start' }]
   });
 }
+erAutoGraphic('g_er_bau', { title: 'ER-Baukasten Autovermietung (02-01)', hint: 'Namen und Intervalle in die leeren Formen ziehen.', slots: true, names: true, av: '[1,*]', nlh: '[1,1]', stadt: 'Stadt', lzKey: true, hatTip: '', foot: 'Rechteck = Entity-Typ · Raute = Beziehung · doppelt = schwach/identifizierend · Intervall [min,max] am Entity-Typ' });
 erAutoGraphic('g_er_av', { title: 'ER-Diagramm Autovermietung (Lösung 02-01)', hint: 'Tippe auf Entity- und Beziehungstypen, Attribute und Intervalle.', slots: true, av: '[1,*]', nlh: '[1,1]', stadt: 'Stadt', lzKey: true,
   hatTip: 'Satz 1: Autovermietung **mindestens eine** Niederlassung → `[1,*]`. Annahme: jede Niederlassung gehört zu genau einer Autovermietung → `[1,1]` (im Text offen).',
   foot: 'Intervall [min,max] an der Linie des Entity-Typs = an wie vielen Beziehungen nimmt EIN Entity teil?' });
@@ -100,6 +102,29 @@ G('g_not', { w: 560, h: 300, title: 'Eine 1:n-Beziehung in vier Notationen', hin
   ]
 });
 
+G('g_er_bank', { w: 700, h: 250, minW: 880, title: 'ER-Baukasten Bank (nach 02-02)', hint: 'Namen und Intervalle einsetzen.',
+  nodes: [
+    { id: 'bk', x: 10, y: 110, w: 110, h: 44, t: 'Bank', sh: 'ent', ans: 'Bank', where: 'Entity-Typ links', tip: 'Starker Entity-Typ, identifiziert über die BLZ.' },
+    { id: 'bk_blz', x: 6, y: 34, w: 56, h: 28, t: 'BLZ', sh: 'ell', ul: 's', tip: 'Schlüssel der Bank.' },
+    { id: 'bk_nm', x: 70, y: 34, w: 60, h: 28, t: 'Name', sh: 'ell', tip: 'Attribut.' },
+    { id: 'fu', x: 150, y: 100, w: 110, h: 64, t: 'führt', sh: 'dia', dbl: true, ans: 'führt', where: 'identifizierende Beziehung', tip: 'Identifizierende Beziehung: Ohne die Bank ist die Kontonummer nicht eindeutig.' },
+    { id: 'ko', x: 290, y: 110, w: 110, h: 44, t: 'Konto', sh: 'ent', dbl: true, ans: 'Konto', where: 'schwacher Entity-Typ', tip: 'Schwacher Entity-Typ: Kontonummer nur je Bank eindeutig.' },
+    { id: 'ko_nr', x: 262, y: 200, w: 120, h: 30, t: 'Kontonummer', sh: 'ell', ul: 'd', tip: 'Partieller Schlüssel (gestrichelt).' },
+    { id: 'ko_st', x: 392, y: 200, w: 104, h: 30, t: 'Kontostand', sh: 'ell', tip: 'Attribut.' },
+    { id: 'be', x: 430, y: 100, w: 100, h: 64, t: 'besitzt', sh: 'dia', ans: 'besitzt', where: 'Beziehung rechts', tip: 'Kunde besitzt Konto, n:m – ein Konto kann mehrere Inhaber haben.' },
+    { id: 'ku', x: 560, y: 110, w: 120, h: 44, t: 'Kunde', sh: 'ent', ans: 'Kunde', where: 'Entity-Typ rechts', tip: 'Entity-Typ mit Kundennummer.' },
+    { id: 'ku_nr', x: 556, y: 34, w: 60, h: 28, t: 'KNr', sh: 'ell', ul: 's', tip: 'Schlüssel des Kunden.' },
+    { id: 'ku_nm', x: 624, y: 34, w: 60, h: 28, t: 'Name', sh: 'ell', tip: 'Attribut.' },
+    { id: 'c1', x: 118, y: 104, w: 44, h: 20, t: '[0,*]', k: 'label', ans: '[0,*]', where: 'Bank → führt', tip: 'Eine Bank führt beliebig viele Konten.' },
+    { id: 'c2', x: 248, y: 104, w: 44, h: 20, t: '[1,1]', k: 'label', ans: '[1,1]', where: 'Konto → führt', tip: 'Jedes Konto wird von genau einer Bank geführt.' },
+    { id: 'c3', x: 398, y: 104, w: 44, h: 20, t: '[1,*]', k: 'label', ans: '[1,*]', where: 'Konto → besitzt', tip: 'Jedes Konto hat mindestens einen Inhaber.' },
+    { id: 'c4', x: 518, y: 104, w: 44, h: 20, t: '[0,*]', k: 'label', ans: '[0,*]', where: 'Kunde → besitzt', tip: 'Ein Kunde besitzt beliebig viele Konten (auch keins).' }
+  ],
+  lines: [{ d: 'M34,62 L50,110' }, { d: 'M100,62 L80,110' }, { d: 'M120,132 L150,132' }, { d: 'M260,132 L290,132' }, { d: 'M400,132 L430,132' }, { d: 'M530,132 L560,132' }, { d: 'M322,200 L335,154' }, { d: 'M444,200 L370,154' }, { d: 'M586,62 L605,110' }, { d: 'M654,62 L640,110' }],
+  texts: [{ x: 10, y: 246, t: 'Intervall [min,max] steht am Entity-Typ: an wie vielen Beziehungen nimmt EIN Entity teil?', c: 'sm', a: 'start' }]
+});
+const TXT_BANK = '<b>Sachverhalt Bank</b><ol><li>Eine Bank wird über ihre BLZ identifiziert und hat einen Namen.</li><li>Eine Bank führt beliebig viele Konten; jedes Konto wird von genau einer Bank geführt.</li><li>Eine Kontonummer ist nur innerhalb ihrer Bank eindeutig; ein Konto hat einen Kontostand.</li><li>Ein Kunde (Kundennummer, Name) besitzt beliebig viele Konten; jedes Konto hat mindestens einen Inhaber.</li></ol>';
+
 /* ======================= Stationen ======================= */
 S({ id: 't1-dbms', teil: 't1', title: 'Datenbank, DBMS, Datenbanksystem', ref: 'VL 01 · Folien 12–26',
   worum: ['Warum nicht einfach CSV-Dateien oder Excel? Weil dann jede Anwendung ihre Daten **selbst** und **mehrfach** speichert (Redundanz), keiner gleichzeitig arbeiten kann, ohne den anderen zu stören, und jede Änderung an der Speicherung alle Programme kaputtmacht.', 'Die Lösung ist **Datenintegration**: ein zentraler Datenbestand, auf den alle nur über ein Verwaltungsprogramm zugreifen – das DBMS. Codd hat aufgeschrieben, was dieses Programm leisten muss.'],
@@ -143,9 +168,10 @@ S({ id: 't1-a1', teil: 't1', title: 'Klausuraufgabe 1: ER-Diagramm Autovermietun
   blocks: [{ k: 'warn', h: 'Kleine Unsauberkeit auf Folie 62 (04-04)', t: 'Dort steht bei **hat** `[0,*]` an Autovermietung und `[1,*]` an Niederlassung. Nach der Intervall-Definition müsste wegen Satz 1 die Autovermietung `[1,*]` bekommen. Für die Umwandlung in Tabellen ist das egal (beides n:m bzw. eigene Relation). In der Klausur: Intervall **an die Seite des Entity-Typs, dessen Teilnahmen es zählt** – und die Notation kurz dazuschreiben.' }]
 });
 
+const TXT_0201 = '<b>Sachverhalt 02-01 (Autovermietung)</b><ol><li>Eine Autovermietung hat mindestens eine Niederlassung.</li><li>Eine Niederlassung wird über eine ID identifiziert und hat eine Adresse mit Straße, Postleitzahl und Stadt.</li><li>Eine Niederlassung verfügt über beliebig viele Autos, die genau einer Niederlassung zugeordnet sind.</li><li>Jede Niederlassung besitzt genau eine Lizenz mit einer Nummer und der Anzahl zulässiger Autos.</li><li>Lizenzen werden individuell ausgestellt und sind für genau eine Niederlassung gültig.</li><li>Ein Auto wird über eine ID, die für die jeweilige Niederlassung eindeutig ist, identifiziert.</li><li>Ein Fahrzeugtyp hat eine Bezeichnung.</li><li>Ein Auto wird genau einem Fahrzeugtyp zugeordnet.</li><li>Optional: Kunden bevorzugen an verschiedenen Niederlassungen jeweils einen bestimmten Fahrzeugtyp.</li></ol>';
 /* ======================= Übungen ======================= */
-X({ id: 'e_er_av', type: 'slots', st: 't1-a1', also: ['t1-not'], g: 'g_er_av', title: 'Intervalle ins Autovermietungs-Diagramm', prompt: 'Setze an jede Linie das richtige Intervall [min,max] (Intervallnotation: wie oft nimmt **ein** Entity teil?).' });
-X({ id: 'b_er_elem', type: 'buckets', st: 't1-a1', also: ['t1-er'], title: 'Aus dem Text 02-01: Was wird was?', prompt: 'Ordne die Begriffe aus dem Sachverhalt dem ER-Element zu.',
+X({ id: 'e_er_av', ctx: TXT_0201, type: 'slots', st: 't1-a1', also: ['t1-not'], g: 'g_er_av', title: 'Intervalle ins Autovermietungs-Diagramm', prompt: 'Setze an jede Linie das richtige Intervall [min,max] (Intervallnotation: wie oft nimmt **ein** Entity teil?).' });
+X({ id: 'b_er_elem', ctx: TXT_0201, type: 'buckets', st: 't1-a1', also: ['t1-er'], title: 'Aus dem Text 02-01: Was wird was?', prompt: 'Ordne die Begriffe aus dem Sachverhalt dem ER-Element zu.',
   buckets: [{ n: 'Entity-Typ', items: ['Niederlassung', 'Lizenz', 'Fahrzeugtyp', 'Kunde', 'Autovermietung'] }, { n: 'schwacher Entity-Typ', items: ['Auto'] }, { n: 'Beziehungstyp', items: ['verfügt über', 'besitzt', 'ist zugeordnet', 'bevorzugt (dreistellig)'] }, { n: 'Attribut', items: ['Straße', 'Postleitzahl', 'Anzahl zulässiger Autos', 'Bezeichnung'] }] });
 X({ id: 'p_signal', type: 'slots', st: 't1-a1', also: ['t1-not'], title: 'Signalwörter im Aufgabentext', prompt: 'Welches Intervall bzw. Element folgt aus der Formulierung?',
   pairs: [['„… genau einer Niederlassung zugeordnet“', '`[1,1]`'], ['„… beliebig viele Autos“', '`[0,*]`'], ['„… hat mindestens eine Niederlassung“', '`[1,*]`'], ['„… höchstens eine …“ (optional)', '`[0,1]`'], ['„ID, die für die jeweilige Niederlassung eindeutig ist“', 'schwacher Entity-Typ mit partiellem Schlüssel'], ['„Kunden bevorzugen an Niederlassungen einen Typ“', 'dreistellige Beziehung']] });
@@ -170,8 +196,12 @@ X({ id: 'm_codd', type: 'mc', st: 't1-dbms', title: 'Aufgaben eines DBMS nach Co
 X({ id: 'p_dbbegr', type: 'slots', st: 't1-dbms', title: 'DB, DBMS, DBS', pairs: [['DB', 'strukturierter, vom DBMS verwalteter Datenbestand'], ['DBMS', 'Software zur Verwaltung von Datenbanken'], ['DBS', 'DBMS + DB'], ['Datenschutz', 'kein unbefugter Zugriff'], ['Datensicherheit', 'kein ungewollter Datenverlust']] });
 X({ id: 'f_dbfs', type: 'free', st: 't1-dbms', title: '01-01 DBMS vs. Dateisystem', q: 'Vergleiche die Dateiverwaltung eines Betriebssystems mit einem DBMS: Was stimmt überein, wo liegen die Unterschiede?',
   a: ['Gemeinsam: persistente Speicherung, Zugriffsrechte, Verzeichnis/Katalog der gespeicherten Objekte, Puffer/Cache.', 'DBMS zusätzlich: **Datenmodell + Schema** (Struktur der Daten bekannt), **deklarative Anfragesprache** (SQL) mit Optimierer, **Integritätsbedingungen** (Schlüssel, Fremdschlüssel).', '**Transaktionen** (ACID), Mehrbenutzer-Synchronisation, Recovery nach Fehlern.', '**Datenunabhängigkeit** (3-Ebenen-Architektur), Sichten, effiziente Zugriffspfade (Indexe, B-Bäume).', 'Dateisystem kennt nur Bytefolgen/Dateien – Struktur und Konsistenz liegen in jeder Anwendung → Redundanz, Inkonsistenz.'] });
-X({ id: 'f_er_av', type: 'free', st: 't1-a1', title: 'ER-Diagramm Autovermietung in Worten', q: 'Beschreibe dein ER-Diagramm zu 02-01 in Stichpunkten: Entity-Typen mit Schlüssel, Beziehungen mit Intervallen, Besonderheiten.',
-  a: ['Entity-Typen: Autovermietung(<u>ID</u>), Niederlassung(<u>ID</u>, Straße, PLZ, Stadt), Lizenz(<u>Nummer</u>, Anzahl), Fahrzeugtyp(<u>Bezeichnung</u>), Kunde(<u>ID</u>).', 'Schwacher Entity-Typ **Auto**(ID gestrichelt) über identifizierende Beziehung **verfügt über** zu Niederlassung: Niederlassung `[0,*]`, Auto `[1,1]`.', 'hat: Autovermietung `[1,*]` – Niederlassung `[1,1]` (Annahme).', 'besitzt: Niederlassung `[1,1]` – Lizenz `[1,1]`.', 'ist zugeordnet: Auto `[1,1]` – Fahrzeugtyp `[0,*]`.', 'bevorzugt (dreistellig): Kunde, Niederlassung, Fahrzeugtyp jeweils `[0,*]`.', 'Notation: Intervall [min,max] am jeweiligen Entity-Typ.'] });
+X({ id: 'e_er_bau', ctx: TXT_0201, type: 'slots', st: 't1-a1', also: ['t1-not', 't1-weak'], g: 'g_er_bau', title: 'ER-Baukasten: Autovermietung komplett', prompt: 'Wie in der Klausur: Ziehe Entity-Typen, Beziehungen und Intervalle in das leere Diagramm. Die Formen verraten den Typ (Rechteck, Raute, doppelt = schwach).', extra: ['Adresse', 'Mietvertrag'] });
+X({ id: 'e_er_bank', ctx: TXT_BANK, type: 'slots', st: 't1-weak', also: ['t1-a1', 't1-not'], g: 'g_er_bank', title: 'ER-Baukasten: Bank und Konto', prompt: 'Kleineres Übungsszenario: Namen und Intervalle aus dem Text ins Diagramm ziehen.', extra: ['Kontoinhaber', '[0,1]'] });
+X({ id: 'b_er_lesen', fig: 'g_er_0404', type: 'buckets', st: 't1-not', also: ['t1-a1', 't1-weak'], title: 'Diagramm lesen: Was sagt es aus?', prompt: 'Lies das ER-Diagramm aus 04-04. Stimmt die Aussage laut Diagramm?',
+  buckets: [{ n: 'stimmt laut Diagramm', items: ['Jedes Auto gehört zu genau einer Niederlassung', 'Eine Auto-ID ist nur innerhalb einer Niederlassung eindeutig', 'Ein Fahrzeugtyp kann existieren, ohne dass ein Auto zugeordnet ist', 'Jede Lizenz gehört zu genau einer Niederlassung', 'Zur Beziehung „hat“ gehört ein eigenes Attribut'] }, { n: 'stimmt nicht', items: ['Eine Niederlassung kann mehrere Lizenzen haben', 'Ein Auto kann mehreren Fahrzeugtypen zugeordnet sein', 'Jeder Kunde muss mindestens einen Fahrzeugtyp bevorzugen', 'Kunden bevorzugen Fahrzeugtypen unabhängig von der Niederlassung'] }],
+  why: { 'Jedes Auto gehört zu genau einer Niederlassung': 'Auto hat `[1,1]` an „verfügt über“.', 'Eine Auto-ID ist nur innerhalb einer Niederlassung eindeutig': 'Auto ist schwach (Doppelrechteck), ID gestrichelt = partieller Schlüssel.', 'Ein Fahrzeugtyp kann existieren, ohne dass ein Auto zugeordnet ist': 'Fahrzeugtyp hat `[0,*]` an „ist zugeordnet“ – Minimum 0.', 'Jede Lizenz gehört zu genau einer Niederlassung': 'Lizenz hat `[1,1]` an „besitzt“.', 'Zur Beziehung „hat“ gehört ein eigenes Attribut': 'Das Oval Franchise hängt an der Raute hat.', 'Eine Niederlassung kann mehrere Lizenzen haben': 'Niederlassung hat `[1,1]` an „besitzt“ – genau eine.', 'Ein Auto kann mehreren Fahrzeugtypen zugeordnet sein': 'Auto hat `[1,1]` an „ist zugeordnet“.', 'Jeder Kunde muss mindestens einen Fahrzeugtyp bevorzugen': 'Kunde hat `[0,*]` – optional.', 'Kunden bevorzugen Fahrzeugtypen unabhängig von der Niederlassung': 'bevorzugt ist dreistellig – die Niederlassung gehört zur Präferenz dazu.' } });
+X({ id: 'f_er_lesen', fig: 'g_er_0404', type: 'free', st: 't1-not', also: ['t1-a1'], title: 'Vom Diagramm zum Text', q: 'Schreibe zum gegebenen ER-Diagramm (04-04) einen kurzen Sachverhalt wie in einer Klausuraufgabe: ein Satz pro Beziehung, mit den Kardinalitäten in Worten.', a: ['Eine Autovermietung kann mehrere Niederlassungen haben; jede Niederlassung gehört zu mindestens einer Autovermietung (Beziehung hat mit Attribut Franchise).', 'Eine Niederlassung (ID, Straße, PLZ, Ort) besitzt genau eine Lizenz (Nummer, Anzahl); jede Lizenz gehört zu genau einer Niederlassung.', 'Eine Niederlassung verfügt über beliebig viele Autos; jedes Auto gehört zu genau einer Niederlassung und ist nur über seine ID innerhalb dieser Niederlassung eindeutig.', 'Jedes Auto ist genau einem Fahrzeugtyp (Bezeichnung) zugeordnet; ein Fahrzeugtyp kann beliebig vielen Autos zugeordnet sein.', 'Optional kann ein Kunde an einer Niederlassung einen Fahrzeugtyp bevorzugen (dreistellig, alles beliebig oft).'] });
 
 DATA.spick.t1 = [
   { h: 'Grundlagen', items: ['DB = Datenbestand, DBMS = Software, DBS = DBMS + DB.', 'Codd: Integration, Operationen, Katalog, Sichten, Konsistenz, Zugriffskontrolle, Transaktionen, Synchronisation, Datensicherung.', '3 Ebenen: extern (Sichten) – konzeptuell (Gesamtschema) – intern (Dateien, Zugriffspfade). Physische + logische Datenunabhängigkeit.', 'Phasen: Anforderungsanalyse → konzeptionell → Verteilung → logisch → Datendefinition → physisch → Implementierung/Wartung.'] },
