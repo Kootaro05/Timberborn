@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastik Cheatsheet</title>
+<meta name="claude:search" content="Ein druckbarer Spickzettel für die Stochastik-Klausur, Teil 1 mit Kapitel 0 bis 9: erkennen, welches Verfahren eine Aufgabe braucht, dazu Kombinatorik, Bayes, diskrete und stetige Verteilungen, Normalverteilung, Approximationen, n-gesucht-Aufgaben, Konfidenzintervalle und Casio-Tastenwege. Mit Signalwort-Tabelle, zwei Entscheidungsbäumen, Formeln für Binomial-, hypergeometrische und Poisson-Verteilung und einer Liste typischer Fallen. Farbcodiert: Signalwörter blau, Fallen rot, Merkregeln gelb markiert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#16181d,#e8eaee);--mute:light-dark(#5b6270,#9aa2b1);--line:light-dark(#dfe3ea,#2c323c);--blue:light-dark(#1f5fd1,#86b0ff);--bbg:light-dark(#eaf1ff,#1a2640);--red:light-dark(#c8261c,#ff8a80);--rbg:light-dark(#fff1ef,#3a1e1c);--mark:light-dark(#ffe86b,#665612);--key:light-dark(#2a2f38,#dde1e8);--keyink:light-dark(#fff,#16181d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(16px,4vw)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+h3{font-size:clamp(22px,3vw,28px);margin:48px 0 6px;display:flex;gap:12px;align-items:baseline;break-after:avoid}
+h3 b{background:var(--blue);color:var(--bg);border-radius:6px;padding:2px 9px;font-size:.8em}
+h4{font-size:19px;margin:28px 0 8px;break-after:avoid}
+p{margin:8px 0}.lead{color:var(--mute);margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}td .katex{white-space:nowrap}
+.sig{background:var(--bbg);color:var(--blue);font-weight:600;border-radius:4px;padding:1px 6px;white-space:nowrap;line-height:1.9}
+mark{background:var(--mark);color:inherit;padding:1px 4px;border-radius:3px}
+kbd{background:var(--key);color:var(--keyink);font:600 12.5px Inter,sans-serif;border-radius:5px;padding:2px 7px;white-space:nowrap;box-shadow:0 2px 0 var(--mute)}
+.trap{border:1.5px solid var(--red);background:var(--rbg);border-radius:10px;padding:10px 14px;margin:12px 0;break-inside:avoid}
+.trap>strong:first-child{color:var(--red)}
+.f{background:var(--bbg);border-radius:10px;padding:6px 14px;margin:10px 0;overflow-x:auto;break-inside:avoid}
+.ex{color:var(--mute);font-size:14px}
+figure{margin:12px 0;overflow-x:auto;break-inside:avoid}figure svg{width:100%;min-width:560px;height:auto;display:block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media print{:root{color-scheme:light}body{font-size:10.5pt}.wrap{max-width:none;padding:0}h3{margin-top:22px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:A4;margin:14mm 14mm 16mm;@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:9pt Inter,sans-serif;color:#5b6270}@bottom-left{content:"Stochastik · Klausur-Guide";font:9pt Inter,sans-serif;color:#5b6270}}html,body{background:#fff}.toolbar{display:none!important}p,li{orphans:3;widows:3}a{color:inherit;text-decoration:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.toolbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,4vw)}
+.toolbar a{color:var(--blue);text-decoration:none;font-weight:600;font-size:14px}
+.toolbar .brand{color:var(--mute);font-size:13px}
+.printbtn{font:600 13px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:36px}
+a:focus-visible,.printbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+<div class="toolbar">
+  <a class="back" href="../../../../">&larr; Archiv</a>
+  <span class="brand">Stochastik &middot; Klausur-Guide</span>
+  <button class="printbtn" onclick="window.print()">Als PDF speichern / drucken</button>
+</div>
+
+<style>
+header{border-bottom:3px solid var(--ink);padding:36px 0 18px}
+header h1{font-size:clamp(32px,5vw,46px)}
+header .sub{font-size:18px;color:var(--mute);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:16px;font-size:14px;align-items:center}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:2px 28px;margin-top:14px;font-size:14.5px}
+.toc a{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.toc a:hover{color:var(--blue)}.toc .pg{margin-left:auto;font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}.toc b{color:var(--blue);min-width:1.4em}
+.toc .now{font-weight:600}
+</style>
+<div class="wrap">
+<header>
+  <h1>Stochastik Cheatsheet</h1>
+  <div class="sub">Teil 1 · Werkzeuge, Formeln, Fallen</div>
+  <div class="legend">
+    <span><span class="sig">Signalwort</span> steht so in der Aufgabe</span>
+    <span class="trap" style="margin:0;padding:1px 8px"><strong>Falle</strong></span>
+    <span><mark>Merkregel</mark></span>
+    <span><kbd>SHIFT</kbd> Casio-Taste</span>
+  </div>
+  <div class="toc">
+    <a href="#k0"><b>0</b>Was ist das für eine Aufgabe?<i class="pg" data-k="k0">S. 1</i></a>
+    <a href="#k1"><b>1</b>Kombinatorik &amp; Laplace<i class="pg" data-k="k1">S. 10</i></a>
+    <a href="#k2"><b>2</b>Bedingte Wahrscheinlichkeit, Bayes<i class="pg" data-k="k2">S. 13</i></a>
+    <a href="#k3"><b>3</b>Diskrete Zufallsvariablen<i class="pg" data-k="k3">S. 16</i></a>
+    <a href="#k4"><b>4</b>Stetige Zufallsvariablen (f ↔ F)<i class="pg" data-k="k4">S. 21</i></a>
+    <a href="#k5"><b>5</b>Normalverteilung<i class="pg" data-k="k5">S. 28</i></a>
+    <a href="#k6"><b>6</b>Approximationen<i class="pg" data-k="k6">S. 31</i></a>
+    <a href="#k7"><b>7</b>n gesucht (MiMiMi, Überbuchung)<i class="pg" data-k="k7">S. 34</i></a>
+    <a href="#k8"><b>8</b>Konfidenzintervalle<i class="pg" data-k="k8">S. 39</i></a>
+    <a href="#k9"><b>9</b>Casio fx-991DE X<i class="pg" data-k="k9">S. 43</i></a><a href="#anhang"><b>A</b>Anhang: Tabellen<i class="pg" data-k="anhang">S. 45</i></a>
+  </div>
+  <p class="ex" style="margin-top:10px">Teil 2: Altklausuren mit Lösungswegen. <a href="#anhang">Anhang: Quantiltabellen</a> (Standardnormal-, t-, χ²- und F-Verteilung) mit „Welche Tabelle wann?“.</p>
+</header>
+
+<h2 class="kap" id="k0" style="margin-top:40px"><span>Kapitel 0</span> · Was ist das für eine Aufgabe?</h2>
+<p><mark><b>So benutzt du das Blatt:</b> Aufgabe lesen → in 0.1 die Signalwörter suchen (oder 0.2 / 0.5 durchgehen) → in der Spalte „Kap.“ steht, wo es weitergeht.</mark> Jedes Kapitel beginnt mit einer Tabelle, die alle Zeichen des Kapitels erklärt, und sagt unter „Brauchst du auch“, welches andere Kapitel man dazu noch braucht.</p>
+<h3><b>0.1</b>Signalwörter verraten das Verfahren</h3>
+<p class="lead">Aufgabe nach diesen Wörtern absuchen, dann das Verfahren wählen. Eine Aufgabe hat oft mehrere Teile mit verschiedenen Signalen.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Steht im Text …</th><th>Dann …</th><th>Kap.</th></tr></thead>
+<tbody>
+<tr><td><span class="sig">ohne Zurücklegen</span> <span class="sig">Urne</span> <span class="sig">zieht n Kugeln</span></td><td>Hypergeometrisch oder Laplace (günstige / alle)</td><td>1, 3</td></tr>
+<tr><td><span class="sig">mit Zurücklegen</span> <span class="sig">n-mal</span> <span class="sig">Anteil p</span> <span class="sig">x % sind defekt</span></td><td>Binomial</td><td>3</td></tr>
+<tr><td><span class="sig">im Durchschnitt … pro Stunde</span> <span class="sig">seltene Ereignisse</span></td><td>Poisson, λ auf das gefragte Intervall umrechnen</td><td>3</td></tr>
+<tr><td><span class="sig">mindestens einmal</span> <span class="sig">mindestens eine</span></td><td>Gegenereignis: 1 − P(keins)</td><td>1</td></tr>
+<tr><td><span class="sig">Wie viele mindestens, damit mit ≥ x % …?</span></td><td>n gesucht (MiMiMi): Tabellen-Modus oder ln</td><td>7</td></tr>
+<tr><td><span class="sig">positiv getestet</span> <span class="sig">stammt aus Urne …?</span></td><td>Bayes: Pfad / Summe aller passenden Pfade</td><td>2</td></tr>
+<tr><td><span class="sig">Dichtefunktion</span> <span class="sig">Verteilungsfunktion</span> <span class="sig">Median</span> <span class="sig">p-Quantil</span></td><td>f ↔ F, integrieren / ableiten</td><td>4</td></tr>
+<tr><td><span class="sig">normalverteilt mit μ und σ</span> <span class="sig">Toleranzgrenzen</span></td><td>Normalverteilung, standardisieren</td><td>5</td></tr>
+<tr><td><span class="sig">Approximieren Sie … Begründen Sie</span></td><td>Approximation + fertiger Begründungssatz</td><td>6</td></tr>
+<tr><td><span class="sig">Überbuchung</span> <span class="sig">No-Show</span> <span class="sig">Stornierung</span></td><td>Bin→NV rückwärts, n gesucht</td><td>6, 7</td></tr>
+<tr><td><span class="sig">Stichprobe … folgende Werte</span> <span class="sig">Konfidenzniveau</span></td><td>Konfidenzintervall</td><td>8</td></tr>
+<tr><td><span class="sig">größte Augenzahl</span> <span class="sig">kleinste Augenzahl</span> <span class="sig">Maximum</span> <span class="sig">Minimum</span> <span class="sig">höchster Wert von n Würfen</span></td><td>Max/Min-Trick: erst P(X ≤ k), dann Differenz → Verteilungstabelle</td><td>1, 3</td></tr>
+<tr><td><span class="sig">B größer als A</span> <span class="sig">Unterschied zweier normalverteilter Größen</span></td><td>Differenz zweier Normalverteilungen</td><td>5</td></tr>
+<tr><td><span class="sig">Konstante c so bestimmen, dass … Dichte ist</span></td><td>$\int f(x)\,dx=1$ nach c auflösen</td><td>4</td></tr>
+<tr><td><span class="sig">wahrscheinlichste Anzahl</span> <span class="sig">Modus</span></td><td>Poisson: $\lfloor\lambda\rfloor$; sonst größtes P(X = k)</td><td>3</td></tr>
+<tr><td><span class="sig">gerade Anzahl</span> <span class="sig">ungerade Anzahl</span></td><td>Poisson-Trick mit $e^{-2\lambda}$</td><td>3</td></tr>
+<tr><td><span class="sig">wie viele verschiedene … im Mittel</span></td><td>Indikator-Trick: Summe der Einzelwahrscheinlichkeiten</td><td>1</td></tr>
+<tr><td><span class="sig">zwei Stichproben</span> <span class="sig">unterscheiden sich signifikant?</span></td><td>Konfidenzintervall für μ₁ − μ₂</td><td>8</td></tr>
+<tr><td><span class="sig">Standardabweichung</span> <span class="sig">Varianz</span> (diskret)</td><td>Verteilungstabelle, dann $E(X^2)-E(X)^2$</td><td>3</td></tr>
+<tr><td><span class="sig">Welchen Umfang muss die Stichprobe haben?</span> <span class="sig">Länge des Intervalls höchstens …</span></td><td>Stichprobenumfang: $n\ge\bigl(\frac{2z\sigma}{L_0}\bigr)^2$, aufrunden</td><td>7.2, 8</td></tr>
+<tr><td><span class="sig">Erwartungswert</span> <span class="sig">im Mittel</span> <span class="sig">Einsatz</span></td><td>E(X) = Σ x · P(X = x) bzw. ∫ x · f(x) dx</td><td>3, 4</td></tr>
+</tbody></table></div>
+<p><mark>Messwerte (Gewicht, Zeit, Umsatz, Füllmenge) sind <b>stetig</b>, Anzahlen („wie viele …“) sind <b>diskret</b>.</mark></p>
+
+<style>
+.dg .q{fill:none;stroke:var(--mute);stroke-width:1.25}
+.dg .r{fill:var(--bbg);stroke:var(--blue);stroke-width:2}
+.dg text{fill:var(--ink);font-family:Inter,sans-serif;font-size:13px;text-anchor:middle}
+.dg .n{font-weight:600}.dg .k{fill:var(--blue);font-size:11.5px;font-weight:600}.dg .s{fill:var(--mute);font-size:11.5px}.dg .b{font-size:11.5px}
+.dg .ln{fill:none;stroke:var(--mute);stroke-width:1.25}.dg .ah{fill:var(--mute)}
+.dg .t{font-family:"Inter Tight",sans-serif;font-size:16px;font-weight:700;text-anchor:start}
+.dg .fm{font-weight:600;font-size:14px}.dg .ink{fill:none;stroke:var(--ink);stroke-width:1.25}
+</style>
+<h3><b>0.2</b>Drei Fragen führen zur Verteilung</h3>
+<figure><svg class="dg" viewBox="0 0 760 476" role="img" aria-label="Entscheidungsbaum welche Verteilung">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<g class="ln" marker-end="url(#a1)"><path d="M300 102V123H150V144" marker-end="url(#a1)"/><path d="M300 123H442V152" marker-end="url(#a1)"/><path d="M442 208V233H310V254" marker-end="url(#a1)"/><path d="M442 233H575V262" marker-end="url(#a1)"/><path d="M575 318V341H490V364" marker-end="url(#a1)"/><path d="M575 341H660V364" marker-end="url(#a1)"/></g>
+<rect class="q" x="120" y="46" width="360" height="56" rx="8"/><text class="n" x="300" y="70">Zählen oder messen?</text><text class="s" x="300" y="87">Anzahl (wie viele …) oder Messwert (Gewicht, Zeit, €)</text>
+<rect class="r" x="20" y="144" width="260" height="72" rx="8"/><text class="n" x="150" y="168">Stetig: Normalverteilung</text><text class="b" x="150" y="184">oder die gegebene Dichte f(x)</text><text class="k" x="150" y="202">→ Kapitel 4 und 5</text>
+<rect class="q" x="317" y="152" width="250" height="56" rx="8"/><text class="n" x="442" y="176">Festes n?</text><text class="s" x="442" y="192">Gibt es eine feste Anzahl Versuche?</text>
+<rect class="r" x="200" y="254" width="220" height="90" rx="8"/><text class="n" x="310" y="278">Poisson Po(λ)</text><text class="b" x="310" y="294">nur Mittelwert λ pro Intervall</text><text class="s" x="310" y="310">z. B. Notrufe pro Stunde</text><text class="k" x="310" y="330">→ Kapitel 3 und 6</text>
+<rect class="q" x="445" y="262" width="260" height="56" rx="8"/><text class="n" x="575" y="286">Bleibt p gleich?</text><text class="s" x="575" y="302">mit Zurücklegen oder sehr große Menge</text>
+<rect class="r" x="415" y="364" width="150" height="90" rx="8"/><text class="n" x="490" y="388">Binomial</text><text class="b" x="490" y="404">B(n; p)</text><text class="s" x="490" y="420">Münzwurf-Prinzip</text><text class="k" x="490" y="440">→ Kapitel 3 und 6</text>
+<rect class="r" x="585" y="364" width="150" height="90" rx="8"/><text class="n" x="660" y="388">Hypergeometrisch</text><text class="b" x="660" y="404">H(N; M; n)</text><text class="s" x="660" y="420">Lotto-Prinzip</text><text class="k" x="660" y="440">→ Kapitel 0.6 und 3</text>
+<text class="s" x="225" y="117">messen</text><text class="s" x="371" y="117">zählen</text><text class="s" x="376" y="227">nein</text><text class="s" x="508" y="227">ja</text><text class="s" x="532" y="335">ja</text><text class="s" x="617" y="335">nein</text>
+</svg></figure>
+<p>Bei „Bleibt p gleich?“ zählt auch eine sehr große Grundgesamtheit (<span class="sig">aus der Produktion</span>) als ja, weil ein einzelner Zug p praktisch nicht verändert.</p>
+
+<style>
+.dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:14px 0}
+.dist section{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;break-inside:avoid}
+.dist h4{margin:0 0 2px;color:var(--blue)}
+.dist .tag{font-size:13.5px;color:var(--mute);margin:0 0 8px}
+.dist dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:14px}.dist dt{color:var(--mute)}.dist dd{margin:0}
+</style>
+<h3><b>0.3</b>Binomial, hypergeometrisch, Poisson im Vergleich</h3>
+<p class="lead">Alle drei zählen Treffer, also ganze Zahlen k = 0, 1, 2, … Der Unterschied: gibt es ein festes n, und bleibt p gleich?</p>
+<div class="dist">
+<section><h4>Binomial B(n; p)</h4><p class="tag">Münzwurf: mit Zurücklegen</p>
+<div class="f">$$P(X=k)=\binom{n}{k}\,p^k\,(1-p)^{n-k}$$</div>
+<div class="f">$$E(X)=n\cdot p\qquad \operatorname{Var}(X)=n\cdot p\cdot(1-p)$$</div>
+<dl><dt>Festes n?</dt><dd>ja</dd><dt>p gleich?</dt><dd>ja</dd><dt>Parameter</dt><dd>n Versuche, p Trefferwahrscheinlichkeit</dd><dt>Casio</dt><dd>Binomial-VD / -KD</dd></dl></section>
+<section><h4>Hypergeometrisch H(N; M; n)</h4><p class="tag">Lotto: ohne Zurücklegen</p>
+<div class="f">$$P(X=k)=\frac{\binom{M}{k}\binom{N-M}{n-k}}{\binom{N}{n}}$$</div>
+<div class="f">$$\begin{gathered}E(X)=n\cdot\frac{M}{N}\\[6pt] \operatorname{Var}(X)=n\cdot\frac{M}{N}\cdot\Bigl(1-\frac{M}{N}\Bigr)\cdot\frac{N-n}{N-1}\end{gathered}$$</div>
+<dl><dt>Festes n?</dt><dd>ja</dd><dt>p gleich?</dt><dd>nein, ändert sich mit jedem Zug</dd><dt>Parameter</dt><dd>N gesamt, davon M Treffer, n gezogen</dd><dt>Casio</dt><dd>keine Taste, Formel eintippen</dd></dl></section>
+<section><h4>Poisson Po(λ)</h4><p class="tag">Notrufe pro Stunde</p>
+<div class="f">$$P(X=k)=\frac{\lambda^k}{k!}\,e^{-\lambda}$$</div>
+<div class="f">$$E(X)=\operatorname{Var}(X)=\lambda$$</div>
+<dl><dt>Festes n?</dt><dd>nein, nur Mittelwert λ</dd><dt>p gleich?</dt><dd>—</dd><dt>Parameter</dt><dd>λ = mittlere Anzahl im Intervall</dd><dt>Casio</dt><dd>Poisson-VD / -KD</dd></dl></section>
+</div>
+<div class="trap"><strong>Falle Poisson:</strong> λ gilt nur für das angegebene Intervall. 6,9 Notrufe pro Stunde bedeuten 6,9 : 4 = 1,725 pro Viertelstunde.</div>
+<p><mark><b>Faustregel:</b> Ist N sehr groß gegenüber n (etwa n/N ≤ 5 %), rechnet man hypergeometrisch fast dasselbe wie binomial.</mark> Darum gilt bei „aus der Produktion“ immer binomial.</p>
+
+<style>
+.steps{margin:10px 0;padding-left:1.3em}.steps li{margin:5px 0}
+.exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:12px 0}
+.exs section{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;break-inside:avoid}
+.exs h4{font-size:15.5px;margin:0 0 4px}.exs p{font-size:14px;color:var(--mute);margin:0 0 6px}
+</style>
+<h3><b>0.4</b>Laplace: günstige durch alle Fälle</h3>
+<p class="lead">Bei Würfeln, Urnen, Lotto und Zahlen ist das Ziel fast immer dieser Bruch. Zähler und Nenner zählt man mit den Formeln aus 0.5: einmal für alle, einmal für die günstigen Fälle.</p>
+<div class="f">$$P(A)=\frac{|\text{günstige Fälle}|}{|\text{alle Fälle}|}$$</div>
+<ol class="steps">
+<li><b>Alle (Nenner):</b> Was kann insgesamt passieren? Einmal durch den Baum, ohne jede Bedingung.</li>
+<li><b>Günstige (Zähler):</b> Ereignis in Schritte zerlegen, jeden Schritt zählen, Schritte multiplizieren. Schließen sich Fälle aus („oder“), addieren.</li>
+<li><mark><b>Gleiche Zählweise:</b> Zählt der Nenner mit Reihenfolge, muss es der Zähler auch.</mark></li>
+<li><b>Gleich wahrscheinlich?</b> Laplace gilt nur, wenn alle Ergebnisse gleich wahrscheinlich sind. Die Augensumme zweier Würfel ist es nicht, die 36 geordneten Paare schon.</li>
+</ol>
+
+<h3><b>0.5</b>Kombinatorik: so zählt man die Fälle</h3>
+<p class="lead">Den Baum für den Nenner (alle Fälle) und für den Zähler (günstige Fälle) je einmal durchgehen. Die Formel zählt nur, sie weiß nicht, ob es günstige oder alle Fälle sind.</p>
+<figure><svg class="dg" viewBox="0 0 820 486" role="img" aria-label="Entscheidungsbaum Kombinatorik">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<g class="ln"><path d="M342 102V123H147V254" marker-end="url(#a2)"/><path d="M342 123H537V152" marker-end="url(#a2)"/><path d="M537 208V231H407V254" marker-end="url(#a2)"/><path d="M537 231H667V254" marker-end="url(#a2)"/><path d="M147 326V356H82V390" marker-end="url(#a2)"/><path d="M147 356H212V390" marker-end="url(#a2)"/><path d="M407 326V356H342V390" marker-end="url(#a2)"/><path d="M407 356H472V390" marker-end="url(#a2)"/><path d="M667 326V356H602V390" marker-end="url(#a2)"/><path d="M667 356H732V390" marker-end="url(#a2)"/></g>
+<rect class="q" x="172" y="46" width="340" height="56" rx="8"/><text class="n" x="342" y="70">Wird eine Auswahl getroffen?</text><text class="s" x="342" y="87">k aus n auswählen – oder alle n anordnen?</text>
+<rect class="q" x="387" y="152" width="300" height="56" rx="8"/><text class="n" x="537" y="176">Reihenfolge wichtig?</text><text class="s" x="537" y="192">Ist 1-2-3 etwas anderes als 3-2-1?</text>
+<rect class="q" x="32" y="254" width="230" height="72" rx="8"/><text class="n" x="147" y="278">Permutation</text><text class="b" x="147" y="294">alle n Elemente anordnen</text><text class="s" x="147" y="310">Elemente mehrfach vorhanden?</text>
+<rect class="q" x="292" y="254" width="230" height="72" rx="8"/><text class="n" x="407" y="278">Kombination</text><text class="b" x="407" y="294">k aus n, Reihenfolge egal</text><text class="s" x="407" y="310">mit Wiederholung?</text>
+<rect class="q" x="552" y="254" width="230" height="72" rx="8"/><text class="n" x="667" y="278">Variation</text><text class="b" x="667" y="294">k aus n, Reihenfolge zählt</text><text class="s" x="667" y="310">mit Wiederholung?</text>
+<rect class="r" x="24" y="390" width="116" height="72" rx="8"/><text class="fm" x="82" y="432" style="font-size:17px">n!</text>
+<rect class="r" x="154" y="390" width="116" height="72" rx="8"/><text class="fm" x="212" y="420">n!</text><line class="ink" x1="168" x2="256" y1="426" y2="426"/><text class="fm" x="212" y="443" style="font-size:12.5px">k₁! · … · kᵣ!</text>
+<rect class="r" x="284" y="390" width="116" height="72" rx="8"/><path class="ink" d="M328 404Q319 426 328 448M356 404Q365 426 356 448"/><text class="fm" x="342" y="421">n</text><text class="fm" x="342" y="442">k</text>
+<rect class="r" x="414" y="390" width="116" height="72" rx="8"/><path class="ink" d="M436 404Q427 426 436 448M508 404Q517 426 508 448"/><text class="fm" x="472" y="421">n+k−1</text><text class="fm" x="472" y="442">k</text>
+<rect class="r" x="544" y="390" width="116" height="72" rx="8"/><text class="fm" x="602" y="420">n!</text><line class="ink" x1="572" x2="632" y1="426" y2="426"/><text class="fm" x="602" y="443">(n−k)!</text>
+<rect class="r" x="674" y="390" width="116" height="72" rx="8"/><text class="fm" x="728" y="433" style="font-size:17px">n</text><text class="fm" x="738" y="421" style="font-size:12px;text-anchor:start">k</text>
+<text class="s" x="244" y="117">nein</text><text class="s" x="440" y="117">ja</text><text class="s" x="472" y="225">nein</text><text class="s" x="602" y="225">ja</text>
+<g class="s"><text class="s" x="139" y="350" style="text-anchor:end">ohne Wdh.</text><text class="s" x="155" y="350" style="text-anchor:start">mit Wdh.</text><text class="s" x="399" y="350" style="text-anchor:end">ohne Wdh.</text><text class="s" x="415" y="350" style="text-anchor:start">mit Wdh.</text><text class="s" x="659" y="350" style="text-anchor:end">ohne Wdh.</text><text class="s" x="675" y="350" style="text-anchor:start">mit Wdh.</text></g>
+</svg></figure>
+<p><mark>„Mit Wiederholung“ = „mit Zurücklegen“: ein Element darf mehrmals vorkommen.</mark> Der Binomialkoeffizient „n über k“ zählt die Möglichkeiten, k Elemente aus n auszuwählen:</p>
+<div class="f">$$\binom{n}{k}=\frac{n!}{k!\cdot(n-k)!}$$</div>
+<p><b>n</b> = wie viele Elemente zur Auswahl stehen (Kugeln, Ziffern, Personen) · <b>k</b> = wie viele davon gezogen werden bzw. wie viele Plätze belegt werden · <b>k₁, …, kᵣ</b> = wie oft jedes gleiche Element vorkommt (nur bei Permutation mit Wdh.).</p>
+
+<style>.ftab td:nth-child(2){text-align:center;white-space:nowrap}.ftab .w{color:var(--mute);font-size:13px;display:block}</style>
+<div class="scroll"><table class="ftab stack">
+<thead><tr><th>Fall</th><th>Formel</th><th>Beispiel</th></tr></thead>
+<tbody>
+<tr><td>Permutation<span class="w">ohne Wdh.</span></td><td>$n!$</td><td>5 Bücher ins Regal: $5!=120$</td></tr>
+<tr><td>Permutation<span class="w">mit Wdh.</span></td><td>$\dfrac{n!}{k_1!\cdot\ldots\cdot k_r!}$</td><td>ANNA umstellen: $\dfrac{4!}{2!\cdot 2!}=6$</td></tr>
+<tr><td>Kombination<span class="w">ohne Wdh.</span></td><td>$\dbinom{n}{k}$</td><td>Lotto 6 aus 49: $\dbinom{49}{6}=13\,983\,816$</td></tr>
+<tr><td>Kombination<span class="w">mit Wdh.</span></td><td>$\dbinom{n+k-1}{k}$</td><td>3 Kugeln Eis, 5 Sorten: $\dbinom{7}{3}=35$</td></tr>
+<tr><td>Variation<span class="w">ohne Wdh.</span></td><td>$\dfrac{n!}{(n-k)!}$</td><td>Podium 3 aus 10: $10\cdot 9\cdot 8=720$</td></tr>
+<tr><td>Variation<span class="w">mit Wdh.</span></td><td>$n^k$</td><td>5-stellige Zahl, 0 vorne erlaubt: $10^5$</td></tr>
+</tbody></table></div>
+<p>Casio fx-991DE X: <kbd>SHIFT</kbd> <kbd>÷</kbd> = nCr („n über k“) · <kbd>SHIFT</kbd> <kbd>×</kbd> = nPr (Variation ohne Wdh.) · <kbd>SHIFT</kbd> <kbd>x⁻¹</kbd> = x!</p>
+
+<style>
+.traps td:first-child{width:34%}.traps td:last-child{white-space:nowrap}
+.traps tr{break-inside:avoid}
+</style>
+<h4 style="color:var(--red)">Fallen erkennen</h4>
+<p class="lead">Die Falle steckt fast immer in einem Wort der Aufgabe. Diese Wörter beim Lesen markieren.</p>
+<div class="trap trapbox" style="padding:4px 10px"><div class="scroll"><table class="traps stack">
+<thead><tr><th>Steht im Text …</th><th>Falle</th><th>So zählen</th></tr></thead>
+<tbody>
+<tr><td><span class="sig">aufsteigend</span> <span class="sig">absteigend</span> <span class="sig">sortiert</span> <span class="sig">der Größe nach</span></td><td>Klingt nach Reihenfolge, aber die Bedingung legt sie schon fest. Jede Auswahl hat genau eine passende Reihenfolge.</td><td>nur auswählen: $\dbinom{n}{k}$</td></tr>
+<tr><td><span class="sig">genau einmal</span> <span class="sig">genau zweimal</span></td><td>Vergessen, wo das Element steht. Erst wählen, an welchen k der n Stellen es steht. Dann die übrigen n − k Stellen füllen.</td><td>$\dbinom{n}{k}\cdot m^{\,n-k}$<span class="ex" style="display:block;white-space:normal;max-width:16em">n = Stellen insgesamt<br>k = wie oft es genau vorkommt<br>m = Möglichkeiten je übrige Stelle<br>25_1a: $\binom{5}{1}\cdot 9^4$</span></td></tr>
+<tr><td><span class="sig">mindestens einmal</span></td><td>Alle Fälle einzeln addieren.</td><td>$1-P(\text{keinmal})$</td></tr>
+<tr><td><span class="sig">höchstens</span> <span class="sig">keine Farbe mehr als zweimal</span></td><td>Es gibt mehrere Muster.</td><td>Muster auflisten (2-2-1-1),<br>einzeln zählen, addieren</td></tr>
+<tr><td><span class="sig">alle verschieden</span> <span class="sig">keine Ziffer doppelt</span></td><td>Wiederholung ist verboten.</td><td>$\dfrac{n!}{(n-k)!}$</td></tr>
+<tr><td><span class="sig">gleiche Buchstaben</span> <span class="sig">gleiche Kugeln anordnen</span></td><td>Gleiche Elemente würden doppelt gezählt. Durch die Fakultät jeder Gruppe teilen.</td><td>$\dfrac{n!}{k_1!\cdot k_2!\cdot\ldots}$</td></tr>
+<tr><td><span class="sig">führende Nullen erlaubt</span></td><td>Nicht jede Stelle hat automatisch 10 Möglichkeiten.</td><td>mit: $10^n$, ohne: $9\cdot 10^{n-1}$</td></tr>
+<tr><td><span class="sig">Summe</span> <span class="sig">Maximum mehrerer Würfel</span></td><td>Die Werte sind nicht gleich wahrscheinlich.</td><td>geordnet zählen:<br>36 Paare, $6^3=216$ Tripel</td></tr>
+</tbody></table></div></div>
+<p><mark><b>Bedingung zuerst, Rest danach:</b> Erst zählen, was die Bedingung erzwingt (Wo steht die 7? Welche Farben kommen doppelt?). Dann den freien Rest zählen und alle Schritte multiplizieren.</mark></p>
+<p><b>Mini-Test:</b> Bei Unsicherheit dieselbe Aufgabe im Kleinen von Hand abzählen. Genau eine 7 in einer 2-stelligen Zahl: 07, 17, …, 97 ohne 77 sind 9, dazu 70 bis 79 ohne 77 sind 9, zusammen 18. Formel: $\binom{2}{1}\cdot 9=18\ \checkmark$. Stimmt beides, passt die Formel auch für 5 Stellen.</p>
+
+<h3><b>0.6</b>Durchgerechnet: günstige / alle</h3>
+<div class="exs">
+<section><h4>25_1a · genau eine 7 (5-stellig)</h4><p>Position der 7 wählen, übrige 4 Stellen ohne 7.</p>$$P=\frac{\overbrace{\binom{5}{1}\cdot 9^4}^{\text{günstig}}}{\underbrace{10^5}_{\text{alle}}}\approx 0{,}328$$</section>
+<section><h4>25_1c · streng aufsteigend</h4><p>Jede Auswahl von 5 Ziffern hat genau eine aufsteigende Reihenfolge.</p>$$P=\frac{\binom{10}{5}}{10^5}=\frac{252}{100\,000}\approx 0{,}0025$$</section>
+<section><h4>25_2a · mind. eine grüne (36 Kugeln, 6 grün, 4 ziehen)</h4><p>Gegenereignis: nur aus den 30 nicht-grünen ziehen.</p>$$P=1-\frac{\binom{30}{4}}{\binom{36}{4}}\approx 0{,}535$$</section>
+</div>
+
+<h4>Hypergeometrisch ist nichts anderes als Laplace</h4>
+<p><mark><b>Großbuchstaben beschreiben die Urne, Kleinbuchstaben die Ziehung.</b></mark> Beispiel 25_2: 36 Kugeln, davon 6 grün, 4 werden gezogen, gefragt ist genau 1 grüne.</p>
+<div class="scroll"><table>
+<thead><tr><th>Buchstabe</th><th>Bedeutung</th><th>Im Beispiel</th></tr></thead>
+<tbody>
+<tr><td><b>N</b></td><td>alle Kugeln in der Urne</td><td>36</td></tr>
+<tr><td><b>M</b></td><td>davon Treffer (die gesuchte Sorte)</td><td>6 grüne</td></tr>
+<tr><td><b>N − M</b></td><td>davon Nieten</td><td>30 andere</td></tr>
+<tr><td><b>n</b></td><td>so viele werden gezogen</td><td>4</td></tr>
+<tr><td><b>k</b></td><td>so viele Treffer sollen dabei sein</td><td>1 grüne</td></tr>
+<tr><td><b>n − k</b></td><td>der Rest der Ziehung sind Nieten</td><td>3 andere</td></tr>
+</tbody></table></div>
+<p>Zähler (günstig): k aus den M Treffern <b>und</b> n − k aus den N − M Nieten, deshalb multipliziert. Nenner (alle): irgendwelche n aus N.</p>
+<div class="f">$$\frac{\overbrace{\binom{M}{k}\binom{N-M}{n-k}}^{\text{günstig}}}{\underbrace{\binom{N}{n}}_{\text{alle}}}\qquad\text{im Beispiel:}\quad P(X=1)=\frac{\binom{6}{1}\binom{30}{3}}{\binom{36}{4}}=\frac{6\cdot 4060}{58\,905}\approx 0{,}414$$</div>
+
+<style>
+.dg .ar{fill:var(--bbg);stroke:none}.dg .ar2{fill:var(--rbg);stroke:none}.dg .tl{fill:var(--rbg);stroke:none}
+.dg .cv{fill:none;stroke:var(--ink);stroke-width:2}.dg .ax{stroke:var(--mute);stroke-width:1}
+.dg .dash{stroke:var(--mute);stroke-dasharray:4 4}.dg .hi{stroke:var(--blue);stroke-width:3}.dg .pt{fill:var(--blue)}
+.dg .nd{fill:var(--bg);stroke:var(--mute);stroke-width:1.25}.dg .fm2{font-size:12px;font-weight:600}
+.dg .bar1{fill:var(--bbg);stroke:var(--blue)}.dg .bar0{fill:none;stroke:var(--line)}.dg .hot{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.kap{font-weight:400;margin:72px 0 0;padding:14px 0 10px;border-top:3px solid var(--ink);font-family:"Inter Tight",sans-serif;font-size:clamp(28px,4vw,38px);line-height:1.1}
+.kap span{color:var(--blue)}
+.say{border:1.5px dashed var(--blue);border-radius:10px;padding:10px 14px;margin:10px 0;break-inside:avoid}
+.say>b:first-child{color:var(--blue);display:block;font-size:13px;margin-bottom:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:12px 0}
+.two section{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;break-inside:avoid}
+.when{font-size:14px;background:var(--bbg);border-radius:6px;padding:4px 8px;margin:2px 0 8px}.when b{color:var(--blue)}
+.two h4{margin:0 0 6px;font-size:17px;color:var(--blue)}
+.two p{font-size:15px}.two .katex-display{overflow-x:auto;overflow-y:hidden}
+.q td:first-child{white-space:nowrap;font-weight:600}
+.th{font-size:14px;border:1.5px solid var(--blue);border-radius:8px;padding:4px 10px;margin:8px 0}.th b{color:var(--blue)}
+.tb{color:var(--blue);font-weight:600;white-space:nowrap}
+.sym td:first-child{white-space:nowrap;width:9em}
+.from{font-size:15px;margin:12px 0 4px}.from b{color:var(--blue)}
+</style>
+
+<!-- ===================== KAPITEL 1 ===================== -->
+<h2 class="kap" id="k1"><span>Kapitel 1</span> · Kombinatorik &amp; Laplace</h2>
+<p class="lead">Formeln, Fallen und „günstige / alle“ stehen in Kapitel 0. Hier: Baumdiagramm, Pfadregeln und die Standardtricks aus den Altklausuren.</p>
+<h4>Die Zeichen in Kapitel 1</h4>
+<div class="scroll"><table class="stack sym">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>$A,\ B$</td><td>Ereignisse, z. B. A = „erste Kugel grün“</td></tr>
+<tr><td>$\bar A$</td><td>Gegenereignis: „nicht A“</td></tr>
+<tr><td>$P(A)$</td><td>Wahrscheinlichkeit von A, eine Zahl zwischen 0 und 1</td></tr>
+<tr><td>$P(B\mid A)$</td><td>bedingte Wahrscheinlichkeit: B, <b>wenn</b> A schon eingetreten ist (der Strich heißt „unter der Bedingung“)</td></tr>
+<tr><td>$A\cap B$</td><td>A <b>und</b> B treten beide ein</td></tr>
+<tr><td>g, ¬g</td><td>im Baum: grün, nicht grün</td></tr>
+<tr><td>$n$</td><td>Anzahl der Würfe bzw. Ziehungen</td></tr>
+<tr><td>$k$</td><td>eine Augenzahl bzw. ein Wert, z. B. k = 4</td></tr>
+<tr><td>$X_{\max},\ X_{\min}$</td><td>größte bzw. kleinste Augenzahl unter den n Würfen</td></tr>
+<tr><td>$K,\ Z$</td><td>Anzahl Kopf bzw. Zahl beim Münzwurf</td></tr>
+<tr><td>$E(\ldots)$</td><td>Erwartungswert: der Mittelwert auf lange Sicht</td></tr>
+<tr><td>$\sum_i$</td><td>Summe über alle i</td></tr>
+<tr><td>$\binom{n}{k}$</td><td>„n über k“: Anzahl Möglichkeiten, k aus n auszuwählen (Formel in 0.5)</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> Kapitel 0 für Formeln und Fallen beim Zählen (0.4 Laplace, 0.5 Kombinatorik).</p>
+
+
+<h3><b>1.1</b>Pfadregeln: Ast = „wenn“, Pfad = „und“, Ereignis = „oder“</h3>
+<p><mark>Steht man an einem Knoten, ist das Ereignis davor schon eingetreten. Alles am nächsten Ast ist deshalb eine bedingte Wahrscheinlichkeit.</mark></p>
+<figure><svg class="dg" viewBox="0 0 760 270" role="img" aria-label="Baumdiagramm zwei Züge ohne Zurücklegen"><defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs><line class="ln" x1="58" y1="135" x2="222" y2="70" marker-end="url(#a3)"/><text class="fm2" x="140.0" y="82.5">6</text><line class="ink" x1="130.0" x2="150.0" y1="86.5" y2="86.5"/><text class="fm2" x="140.0" y="99.5">36</text><line class="ln" x1="58" y1="135" x2="222" y2="200" marker-end="url(#a3)"/><text class="fm2" x="140.0" y="175.5">30</text><line class="ink" x1="130.0" x2="150.0" y1="179.5" y2="179.5"/><text class="fm2" x="140.0" y="192.5">36</text><line class="ln" x1="258" y1="70" x2="422" y2="38" marker-end="url(#a3)"/><text class="fm2" x="340.0" y="34.0">5</text><line class="ink" x1="330.0" x2="350.0" y1="38.0" y2="38.0"/><text class="fm2" x="340.0" y="51.0">35</text><line class="ln" x1="258" y1="70" x2="422" y2="102" marker-end="url(#a3)"/><text class="fm2" x="340.0" y="94.0">30</text><line class="ink" x1="330.0" x2="350.0" y1="98.0" y2="98.0"/><text class="fm2" x="340.0" y="111.0">35</text><line class="ln" x1="258" y1="200" x2="422" y2="168" marker-end="url(#a3)"/><text class="fm2" x="340.0" y="164.0">6</text><line class="ink" x1="330.0" x2="350.0" y1="168.0" y2="168.0"/><text class="fm2" x="340.0" y="181.0">35</text><line class="ln" x1="258" y1="200" x2="422" y2="232" marker-end="url(#a3)"/><text class="fm2" x="340.0" y="224.0">29</text><line class="ink" x1="330.0" x2="350.0" y1="228.0" y2="228.0"/><text class="fm2" x="340.0" y="241.0">35</text><circle class="nd" cx="40" cy="135" r="16"/><text class="n" x="40" y="139">•</text><circle class="nd" cx="240" cy="70" r="16"/><text class="n" x="240" y="74">g</text><circle class="nd" cx="240" cy="200" r="16"/><text class="n" x="240" y="204">¬g</text><circle class="nd" cx="440" cy="38" r="16"/><text class="n" x="440" y="42">g</text><circle class="nd" cx="440" cy="102" r="16"/><text class="n" x="440" y="106">¬g</text><circle class="nd" cx="440" cy="168" r="16"/><text class="n" x="440" y="172">g</text><circle class="nd" cx="440" cy="232" r="16"/><text class="n" x="440" y="236">¬g</text><text class="b" x="470" y="42" style="text-anchor:start">(g, g)</text><text class="fm2" x="590" y="35">6 · 5</text><line class="ink" x1="562.5" x2="617.5" y1="39" y2="39"/><text class="fm2" x="590" y="52">36 · 35</text><text class="b" x="470" y="106" style="text-anchor:start">(g, ¬g)</text><text class="fm2" x="590" y="99">6 · 30</text><line class="ink" x1="562.5" x2="617.5" y1="103" y2="103"/><text class="fm2" x="590" y="116">36 · 35</text><text class="b" x="470" y="172" style="text-anchor:start">(¬g, g)</text><text class="fm2" x="590" y="165">30 · 6</text><line class="ink" x1="562.5" x2="617.5" y1="169" y2="169"/><text class="fm2" x="590" y="182">36 · 35</text><text class="b" x="470" y="236" style="text-anchor:start">(¬g, ¬g)</text><text class="fm2" x="590" y="229">30 · 29</text><line class="ink" x1="562.5" x2="617.5" y1="233" y2="233"/><text class="fm2" x="590" y="246">36 · 35</text><text class="s" x="140" y="262">1. Stufe: P(A)</text><text class="s" x="340" y="262">ab Stufe 2: P(B | A) · „wenn“</text><text class="s" x="590" y="262">Pfadende: P(A ∩ B) · „und“</text></svg></figure>
+<p class="ex">Urne aus 25_2: 36 Kugeln, davon 6 grün (g), 2 Züge ohne Zurücklegen. Am Knoten „g“ ist schon eine grüne draußen, darum 5 von 35.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Wo im Baum?</th><th>Was steht da?</th><th>Bedeutung</th><th>Rechnung</th></tr></thead>
+<tbody>
+<tr><td>1. Stufe</td><td>$P(A)$</td><td>einfache Wahrscheinlichkeit</td><td>ablesen</td></tr>
+<tr><td>Ast ab Stufe 2</td><td>$P(B \mid A)$</td><td>„<b>wenn</b> A schon passiert ist …“</td><td>ablesen</td></tr>
+<tr><td>Pfadende</td><td>$P(A \cap B)$</td><td>A <b>und</b> B passieren</td><td><b>1. Pfadregel:</b> entlang des Pfades multiplizieren</td></tr>
+<tr><td>Ereignis</td><td>$P(E)$</td><td>einer der passenden Pfade (<b>oder</b>)</td><td><b>2. Pfadregel:</b> passende Pfadenden addieren</td></tr>
+</tbody></table></div>
+<p><b>Kontrolle:</b> Die Äste aus einem Knoten ergeben zusammen 1. Alle Pfadenden zusammen ergeben auch 1.</p>
+<div class="trap"><strong>Falle:</strong> Mit Zurücklegen bleiben die Äste in jeder Stufe gleich. Ohne Zurücklegen ändern sich Zähler <b>und</b> Nenner von Stufe zu Stufe.</div>
+
+<h3><b>1.2</b>Zählen oder Baum? Beides gibt dasselbe</h3>
+<p><mark>Wenige Stufen oder unterschiedliche Wahrscheinlichkeiten → Baum. Viele gleich wahrscheinliche Ergebnisse → zählen (Kapitel 0).</mark></p>
+<div class="f">$$P(g,g)=\underbrace{\frac{6}{36}\cdot\frac{5}{35}}_{\text{Baum}}=\underbrace{\frac{\binom{6}{2}}{\binom{36}{2}}}_{\text{Zählen}}=\frac{1}{42}$$</div>
+
+<h3><b>1.3</b>Standardtricks aus den Altklausuren</h3>
+<div class="two">
+<section><h4>Gegenereignis</h4><p>Signal <span class="sig">mindestens einmal</span>. Fast immer schneller als alle Fälle zu addieren.</p>
+$$P(\text{mind. 1})=1-P(\text{keins})$$</section>
+<section><h4>Maximum / Minimum von n Würfen</h4><p>Erst „höchstens k“, dann die Differenz nehmen (25_3 A1, Probeklausur).</p>
+$$P(X_{\max}\le k)=\Bigl(\frac{k}{6}\Bigr)^{n}\qquad P(X_{\max}=k)=\Bigl(\frac{k}{6}\Bigr)^{n}-\Bigl(\frac{k-1}{6}\Bigr)^{n}$$
+$$P(X_{\min}\ge k)=\Bigl(\frac{7-k}{6}\Bigr)^{n}$$</section>
+<section><h4>Indikator-Trick für E</h4><p>„Wie viele verschiedene … im Mittel?“ (25_3 A4c): Erwartungswert einer Anzahl = Summe der Einzelwahrscheinlichkeiten.</p>
+$$E(\text{Anzahl})=\sum_{i} P(\text{Ereignis } i \text{ tritt ein})$$</section>
+<section><h4>Symmetrie</h4><p>Bei fairen Münzen sind „mehr Kopf“ und „mehr Zahl“ gleich wahrscheinlich (26_2 A1a).</p>
+$$P(K>Z)=\frac{1-P(K=Z)}{2}$$</section>
+<section><h4>Muster zerlegen</h4><p>Bedingungen wie „jede Farbe, keine mehr als zweimal“ (25_2 A1c): erst die möglichen Muster auflisten (z. B. 2-2-1-1), dann jedes Muster einzeln zählen und addieren.</p></section>
+<section><h4>Positionen statt Werte</h4><p>Bei Rekorden und Sichtbarkeit (24_1 A4) zählt nur, <b>wo</b> der größte Wert steht. Beispiel: Der höchste Baum steht an jeder der 7 Stellen mit Wahrscheinlichkeit 1/7.</p></section>
+</div>
+
+<!-- ===================== KAPITEL 2 ===================== -->
+<h2 class="kap" id="k2"><span>Kapitel 2</span> · Bedingte Wahrscheinlichkeit, Bayes</h2>
+<p class="lead">Signal: <span class="sig">positiv getestet, wirklich krank?</span> <span class="sig">stammt aus Urne …?</span> <span class="sig">Ein zufällig gewählter … ist fehlerfrei</span></p>
+<h4>Die Zeichen in Kapitel 2</h4>
+<div class="scroll"><table class="stack sym">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>$A,\ B$</td><td>Ereignisse, z. B. A = „krank“, B = „Test positiv“</td></tr>
+<tr><td>$\bar A,\ \bar B$</td><td>Gegenereignisse: „nicht A“ (gesund), „nicht B“ (Test negativ)</td></tr>
+<tr><td>$P(A\cap B)$</td><td>Wahrscheinlichkeit, dass A <b>und</b> B eintreten</td></tr>
+<tr><td>$P(A\mid B)$</td><td>Wahrscheinlichkeit von A, <b>wenn</b> B schon feststeht. Vor dem Strich: was gefragt ist, hinter dem Strich: was man weiß</td></tr>
+<tr><td>$A_1,\ A_2,\ \ldots$</td><td>mehrere sich ausschließende Ursachen, z. B. Urne 1, 2, 3 oder Maschine A, B, C</td></tr>
+<tr><td>$\sum_i$</td><td>Summe über alle Ursachen i</td></tr>
+<tr><td>FP, FN</td><td>Falsch-positiv-Rate $P(+\mid\text{gesund})$, Falsch-negativ-Rate $P(-\mid\text{krank})$</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> 1.1 für das Baumdiagramm und die Pfadregeln.</p>
+
+
+<h3><b>2.1</b>Drei Formeln, ein Baum</h3>
+<div class="f">$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}$$</div>
+<p><b>Bayes, Kurzform:</b> die Bedingung umdrehen. Gesucht ist $P(A\mid B)$, gegeben ist meist $P(B\mid A)$.</p>
+<div class="f">$$\underbrace{P(A\mid B)}_{\text{gesucht}}=\frac{\overbrace{P(B\mid A)}^{\text{aus der Aufgabe}}\cdot\overbrace{P(A)}^{\text{vorher bekannt}}}{\underbrace{P(B)}_{\text{totale Wahrsch.}}}$$</div>
+<p><mark>Rechts steht nur, was man kennt oder ausrechnen kann: $P(A)$ ist das, was wir schon vorher wissen (z. B. 1 % sind krank), $P(B\mid A)$ steht in der Aufgabe (z. B. Test erkennt 90 %), $P(B)$ kommt aus der totalen Wahrscheinlichkeit.</mark></p>
+<p><b>Totale Wahrscheinlichkeit</b> („Wie wahrscheinlich ist B insgesamt?“): alle Pfade, die in B enden, addieren.</p>
+<div class="f">$$P(B)=\sum_i P(A_i)\cdot P(B\mid A_i)$$</div>
+<p><b>Bayes, ausführlich</b> (Kurzform mit eingesetztem P(B)). Bayes fragt rückwärts: „B ist passiert. Woher kam es?“</p>
+<div class="f">$$P(A_j\mid B)=\frac{P(A_j)\cdot P(B\mid A_j)}{\sum_i P(A_i)\cdot P(B\mid A_i)}$$</div>
+<p><mark><b>Bayes = ein Pfad geteilt durch alle Pfade, die in B enden.</b> Denselben Baum wie in 1.1 zeichnen, nur rückwärts lesen.</mark></p>
+
+<h3><b>2.2</b>Vierfeldertafel: was steht wo, und wie rechnet man es aus?</h3>
+<p>A und B sind zwei Ereignisse, z. B. A = „krank“, B = „Test positiv“. Der Strich oben heißt „nicht“: $\bar A$ = gesund, $\bar B$ = Test negativ.</p>
+<style>.vft td,.vft th{text-align:center;vertical-align:middle}.vft td:first-child,.vft th:first-child{text-align:left}.vft .rand{background:var(--bbg)}.vft .f2{display:block;color:var(--mute);font-size:13px;margin-top:2px}</style>
+<div class="scroll"><table class="vft">
+<thead><tr><th></th><th>$B$</th><th>$\bar B$</th><th>Summe</th></tr></thead>
+<tbody>
+<tr><td><b>$A$</b></td><td>$P(A\cap B)$<span class="f2">$=P(A)\cdot P(B\mid A)$</span></td><td>$P(A\cap\bar B)$<span class="f2">$=P(A)\cdot P(\bar B\mid A)$</span></td><td class="rand">$P(A)$</td></tr>
+<tr><td><b>$\bar A$</b></td><td>$P(\bar A\cap B)$<span class="f2">$=P(\bar A)\cdot P(B\mid\bar A)$</span></td><td>$P(\bar A\cap\bar B)$<span class="f2">$=P(\bar A)\cdot P(\bar B\mid\bar A)$</span></td><td class="rand">$P(\bar A)=1-P(A)$</td></tr>
+<tr><td><b>Summe</b></td><td class="rand">$P(B)$<span class="f2">Spalte addieren</span></td><td class="rand">$P(\bar B)=1-P(B)$</td><td class="rand">$1$</td></tr>
+</tbody></table></div>
+<p><mark>Innen stehen die „und“-Wahrscheinlichkeiten, am Rand (blau) die einfachen. Jede Zeile und jede Spalte geht auf: innen + innen = Rand, Rand + Rand = 1.</mark> Bedingte Wahrscheinlichkeiten stehen <b>nicht</b> in der Tafel, man rechnet sie aus Feld und Rand aus.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Gesucht</th><th>So ausrechnen</th><th>Woher</th></tr></thead>
+<tbody>
+<tr><td>Innenfeld $P(A\cap B)$</td><td>$P(A)\cdot P(B\mid A)$</td><td>1. Pfadregel (1.1)</td></tr>
+<tr><td>Rand $P(B)$</td><td>$P(A\cap B)+P(\bar A\cap B)$<br>$=P(A)\,P(B\mid A)+P(\bar A)\,P(B\mid\bar A)$</td><td>Spalte addieren = totale Wahrscheinlichkeit</td></tr>
+<tr><td>$P(A\mid B)$</td><td>$\dfrac{P(A\cap B)}{P(B)}$</td><td>Feld durch Spaltensumme = Bayes</td></tr>
+<tr><td>$P(B\mid A)$</td><td>$\dfrac{P(A\cap B)}{P(A)}$</td><td>Feld durch Zeilensumme</td></tr>
+<tr><td>Gegenteil</td><td>$P(\bar A)=1-P(A)$<br>$P(\bar B\mid A)=1-P(B\mid A)$<br>$P(\bar A\mid B)=1-P(A\mid B)$</td><td>Gegenereignis: nur <b>vor</b> dem Strich umdrehen</td></tr>
+<tr><td>$P(A\mid\bar B)$</td><td>$\dfrac{P(A\cap\bar B)}{P(\bar B)}$</td><td>Feld durch Spaltensumme von $\bar B$</td></tr>
+<tr><td>ein fehlendes Feld</td><td>Rand minus das andere Feld der Zeile bzw. Spalte</td><td>Zeile / Spalte geht auf</td></tr>
+</tbody></table></div>
+
+<div class="trap"><strong>Falle Gegenwahrscheinlichkeit:</strong> $P(A\mid\bar B)\ne 1-P(A\mid B)$. Umdrehen darf man nur das Ereignis <b>vor</b> dem Strich: $P(\bar A\mid B)=1-P(A\mid B)$. Ändert sich die Bedingung (hinter dem Strich), ist es eine andere Spalte der Tafel und muss neu ausgerechnet werden. Im Test-Beispiel: $P(\text{krank}\mid +)\approx 0{,}083$, aber $P(\text{krank}\mid -)\approx 0{,}001$, nicht $0{,}917$.</div>
+<div class="trap"><strong>Falle Begriffe:</strong> Die Falsch-positiv-Rate ist $P(+\mid\text{gesund})$, nicht $P(\text{gesund}\mid +)$. Die Falsch-negativ-Rate ist $P(-\mid\text{krank})$. Sensitivität $=P(+\mid\text{krank})=1-\text{FN}$, Spezifität $=P(-\mid\text{gesund})=1-\text{FP}$.</div>
+<div class="trap"><strong>Falle Urnen:</strong> „Wählt zufällig eine der drei Urnen“ heißt: jede Urne mit $\tfrac13$, egal wie viele Kugeln darin sind (26_2 A4).</div>
+<p><b>Unabhängig</b> sind A und B genau dann, wenn $P(A\cap B)=P(A)\cdot P(B)$, also $P(A\mid B)=P(A)$.</p>
+
+<!-- ===================== KAPITEL 3 ===================== -->
+<h2 class="kap" id="k3"><span>Kapitel 3</span> · Diskrete Zufallsvariablen</h2>
+<p class="lead">X nimmt einzelne Werte an (Anzahl, Augensumme, Gewinn). Bin, Hyper und Poisson stehen in 0.3.</p>
+<h4>Die Zeichen in Kapitel 3</h4>
+<div class="scroll"><table class="stack sym">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>$X$</td><td>die Zufallsvariable: die Größe, die gezählt wird (Augensumme, Anzahl, Gewinn)</td></tr>
+<tr><td>$x,\ k$</td><td>ein konkreter Wert von X, z. B. x = 7</td></tr>
+<tr><td>$P(X=x)$</td><td>Wahrscheinlichkeit, dass X genau den Wert x annimmt</td></tr>
+<tr><td>$E(X)$</td><td>Erwartungswert: Mittelwert auf lange Sicht</td></tr>
+<tr><td>$\operatorname{Var}(X)$</td><td>Varianz: wie stark X um E(X) streut</td></tr>
+<tr><td>$\sigma$</td><td>Standardabweichung $=\sqrt{\operatorname{Var}(X)}$, in derselben Einheit wie X</td></tr>
+<tr><td>$F(k)$</td><td>Verteilungsfunktion: $P(X\le k)$</td></tr>
+<tr><td>$n,\ p$</td><td>Anzahl Versuche, Trefferwahrscheinlichkeit pro Versuch</td></tr>
+<tr><td>$\lambda$</td><td>Poisson: mittlere Anzahl im Intervall</td></tr>
+<tr><td>$\lfloor\lambda\rfloor$</td><td>λ abgerundet auf die nächste ganze Zahl</td></tr>
+<tr><td>$\sum_x$</td><td>Summe über alle möglichen Werte x</td></tr>
+<tr><td>$e$</td><td>Eulersche Zahl ≈ 2,718</td></tr>
+<tr><td>$S$</td><td>Augensumme zweier Würfel (3.1)</td></tr>
+<tr><td>$k^{*}$</td><td>Modus: die wahrscheinlichste Anzahl (3.4)</td></tr>
+<tr><td>$Z$ in 3.5</td><td>eine Poisson-verteilte Anzahl, deren „gerade/ungerade“ gefragt ist</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> 0.3 für Binomial-, hypergeometrische und Poisson-Verteilung.</p>
+
+
+<h3><b>3.1</b>Verteilungstabelle aufstellen</h3>
+<p><mark>Erst alle Werte von X mit ihren Wahrscheinlichkeiten in eine Tabelle, dann E und Var daraus (3.2).</mark> Beispiel Augensumme S zweier Würfel (24_1 A1):</p>
+<div class="f">$$P(S=s)=\frac{6-|s-7|}{36}\qquad s=2,\dots,12$$</div>
+<p>Ist der Gewinn eine Funktion von S (z. B. $S^2$), rechnet man $E(S^2)=\sum s^2\cdot P(S=s)$ mit derselben Tabelle.</p>
+
+<h3><b>3.2</b>Erwartungswert, Varianz, Standardabweichung</h3>
+<div class="f">$$E(X)=\sum_x x\cdot P(X=x)\qquad \operatorname{Var}(X)=E(X^2)-E(X)^2\qquad \sigma=\sqrt{\operatorname{Var}(X)}$$</div>
+<p class="ex">mit $E(X^2)=\sum_x x^2\cdot P(X=x)$</p>
+<p><b>Mit dem Casio summieren:</b> Σ-Funktion (<kbd>SHIFT</kbd> + Taste mit Σ darüber). Beispiel Augensumme zweier Würfel: $E(S^2)=\sum_{x=2}^{12}x^2\cdot\frac{6-|x-7|}{36}$ direkt so eintippen (Betragsstriche mit der Abs-Funktion), die Laufvariable heißt x. Unendliche Summen (Poisson, geometrisch) gehen nicht; mit großem Endwert (z. B. 100) kann man ein Ergebnis aber <b>kontrollieren</b>. Alternative: Statistik-Modus mit Häufigkeiten (Kapitel 9) liefert E(X) und σ auf einmal.</p>
+<div class="scroll"><table>
+<thead><tr><th>Rechenregel</th><th>gilt</th></tr></thead>
+<tbody>
+<tr><td>$E(aX+b)=a\,E(X)+b$</td><td>immer</td></tr>
+<tr><td>$\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$</td><td>immer (b fällt weg)</td></tr>
+<tr><td>$E(X\pm Y)=E(X)\pm E(Y)$</td><td>immer</td></tr>
+<tr><td>$\operatorname{Var}(X\pm Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$</td><td>nur wenn X, Y unabhängig</td></tr>
+</tbody></table></div>
+<div class="trap"><strong>Falle:</strong> Auch bei der Differenz X − Y werden die Varianzen <b>addiert</b>.</div>
+
+<h3><b>3.3</b>F(k), ≤ und &lt;: genau hinschauen</h3>
+<div class="scroll"><table>
+<thead><tr><th>Gesucht</th><th>diskret umschreiben</th><th>Casio (Binomial-KD / Poisson-KD gibt P(X ≤ x))</th></tr></thead>
+<tbody>
+<tr><td>$P(X\le k)$</td><td>$F(k)$</td><td>KD mit x = k</td></tr>
+<tr><td>$P(X\lt k)$</td><td>$F(k-1)$</td><td>KD mit x = k − 1</td></tr>
+<tr><td>$P(X\ge k)$</td><td>$1-F(k-1)$</td><td>1 − KD mit x = k − 1</td></tr>
+<tr><td>$P(X\gt k)$</td><td>$1-F(k)$</td><td>1 − KD mit x = k</td></tr>
+<tr><td>$P(a\le X\le b)$</td><td>$F(b)-F(a-1)$</td><td>KD(b) − KD(a − 1)</td></tr>
+</tbody></table></div>
+<p><b>Diskretes p-Quantil:</b> das kleinste x mit $F(x)\ge p$ (24_1 A1b).</p>
+
+<h3><b>3.4</b>Bernoulli-Formel und weitere Verteilungen</h3>
+<p><b>Bernoulli-Experiment:</b> ein Versuch mit nur zwei Ausgängen, Treffer mit Wahrscheinlichkeit p, Niete mit 1 − p. Wird es <b>n-mal unabhängig</b> wiederholt (Bernoulli-Kette) und p bleibt gleich, ist die Anzahl der Treffer X binomialverteilt. Die <b>Bernoulli-Formel</b>:</p>
+<div class="f">$$P(X=k)=\underbrace{\binom{n}{k}}_{\text{wo stehen die k Treffer?}}\cdot\underbrace{p^{k}}_{\text{k Treffer}}\cdot\underbrace{(1-p)^{\,n-k}}_{\text{n − k Nieten}}$$</div><div class="f">$$E(X)=n\,p\qquad \operatorname{Var}(X)=n\,p\,(1-p)$$</div>
+<p><mark>Voraussetzungen prüfen: nur zwei Ausgänge, n unabhängige Versuche, p bleibt gleich.</mark> Casio: Binomial-VD für P(X = k), Binomial-KD für P(X ≤ k).</p>
+<div class="two">
+<section><h4>Einzelner Versuch (Bernoulli-Verteilung)</h4><p>X = 1 bei Treffer, X = 0 bei Niete.</p>
+$$\begin{gathered}P(X=1)=p\\[4pt] E(X)=p\qquad \operatorname{Var}(X)=p\,(1-p)\end{gathered}$$</section>
+<section><h4>Geometrisch</h4><p>Anzahl Versuche bis zum ersten Treffer.</p>
+$$\begin{gathered}P(X=k)=(1-p)^{k-1}\,p\\[4pt] E(X)=\frac1p\qquad \operatorname{Var}(X)=\frac{1-p}{p^2}\end{gathered}$$</section>
+<section><h4>Poisson: Modus</h4><p>„Welche Anzahl ist am wahrscheinlichsten?“ (24_1 A2b)</p>
+<p>Zwei Nachbarn durcheinander teilen:</p>$$\frac{P(X=k)}{P(X=k-1)}=\frac{\frac{\lambda^k}{k!}e^{-\lambda}}{\frac{\lambda^{k-1}}{(k-1)!}e^{-\lambda}}=\frac{\lambda}{k}$$<p><mark>$\frac{\lambda}{k}\gt 1$ (also $k\lt\lambda$): es geht bergauf. $\frac{\lambda}{k}\lt 1$: es geht bergab.</mark> Das Maximum liegt deshalb beim größten k mit $k\le\lambda$:</p>$$k^{*}=\lfloor\lambda\rfloor$$<p class="ex">Ist λ ganzzahlig, sind λ und λ − 1 gleich wahrscheinlich. Danach $P(X=k^{*})$ mit der Poisson-Formel ausrechnen.</p></section>
+</div>
+
+<h3><b>3.5</b>Werkzeug: Reihen</h3>
+<p><mark>Fast alle Reihen der Klausur sind <b>eine</b> Reihe, die geometrische, in Varianten.</mark></p>
+<div class="f">$$\begin{aligned}S&=1+p+p^2+p^3+\dots\\ p\,S&=\phantom{1+{}}p+p^2+p^3+\dots\\ S-p\,S&=1\quad\Rightarrow\quad S=\frac{1}{1-p}\qquad(|p|\lt 1)\end{aligned}$$</div>
+<p class="ex">Probe: $1+\tfrac12+\tfrac14+\tfrac18+\dots=2=\frac{1}{1-\frac12}$</p>
+<div class="scroll"><table>
+<thead><tr><th>Was man mit der Reihe macht</th><th>Ergebnis</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td>Original, ab k = 0</td><td>$\displaystyle\sum_{k=0}^{\infty}p^k=\frac{1}{1-p}$</td><td>Grundform</td></tr>
+<tr><td>Start bei k = 1</td><td>$\displaystyle\sum_{k=1}^{\infty}p^k=\frac{p}{1-p}$</td><td><b style="color:var(--red)">Falle:</b> Startindex prüfen. Steht $k\in\mathbb{N}$ („positive natürliche Zahlen“, z. B. 25_1 A4), beginnt die Summe bei k = 1. Steht k = 0, 1, 2, … (Poisson, Binomial), beginnt sie bei k = 0. Das erste Glied fehlt dann: $\sum_{k=1}^{\infty}p^k=\frac{1}{1-p}-1$</td></tr>
+<tr><td>nach p ableiten</td><td>$\displaystyle\sum_{k=1}^{\infty}k\,p^{k-1}=\frac{1}{(1-p)^2}$</td><td>E bei geometrischer und logarithmischer Verteilung</td></tr>
+<tr><td>integrieren</td><td>$\displaystyle\sum_{k=1}^{\infty}\frac{p^k}{k}=-\ln(1-p)$</td><td>Log-Verteilung (25_1 A4)</td></tr>
+</tbody></table></div>
+<p><b>Die e-Reihe</b> ist eigenständig und muss gemerkt werden. Daraus folgt, dass sich Poisson zu 1 aufsummiert:</p>
+<div class="f">$$\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}=e^{\lambda}\qquad\Rightarrow\qquad \sum_{k=0}^{\infty}\frac{\lambda^k}{k!}e^{-\lambda}=1$$</div>
+<p><b>Trick „gerade Zahlen“</b> (26_1 A3c): Dieselbe Reihe mit −λ liefert $P(\text{gerade})-P(\text{ungerade})=e^{-2\lambda}$, also</p>
+<div class="f">$$P(Z\text{ gerade})=\frac{1+e^{-2\lambda}}{2}$$</div>
+
+<!-- ===================== KAPITEL 4 ===================== -->
+<h2 class="kap" id="k4"><span>Kapitel 4</span> · Stetige Zufallsvariablen</h2>
+<p class="lead">Signal: <span class="sig">Dichtefunktion</span> <span class="sig">Verteilungsfunktion</span> <span class="sig">Median</span> <span class="sig">p-Quantil</span>. Meist eine „exotische“ Verteilung (Pareto, logistisch, Rayleigh).</p>
+<h4>Die Zeichen in Kapitel 4</h4>
+<div class="scroll"><table class="stack sym">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>$X,\ x$</td><td>stetige Zufallsvariable (Messwert) bzw. ein konkreter Wert</td></tr>
+<tr><td>$f(x)$</td><td>Dichte: Höhe der Kurve. Keine Wahrscheinlichkeit, erst die Fläche darunter</td></tr>
+<tr><td>$F(x)$</td><td>Verteilungsfunktion $=P(X\le x)$ = Fläche unter f bis x</td></tr>
+<tr><td>$t$</td><td>Integrationsvariable, wenn x schon die Grenze ist</td></tr>
+<tr><td>$a,\ b$</td><td>untere und obere Grenze eines Intervalls bzw. Integrals</td></tr>
+<tr><td>$m$</td><td>Median: $F(m)=0{,}5$</td></tr>
+<tr><td>$z_p$</td><td>p-Quantil: der Wert mit $F(z_p)=p$</td></tr>
+<tr><td>$\alpha,\ \beta,\ \sigma,\ k$</td><td>Parameter der jeweiligen Dichte, stehen in der Aufgabe</td></tr>
+<tr><td>$E(X),\ \operatorname{Var}(X)$</td><td>Erwartungswert und Varianz</td></tr>
+<tr><td>$u,\ v$</td><td>die zwei Teile bei der partiellen Integration (4.4)</td></tr>
+<tr><td>$z$</td><td>neue Variable bei der Substitution (4.4), nicht verwechseln mit $z_p$</td></tr>
+<tr><td>$C$</td><td>Integrationskonstante bei unbestimmten Integralen</td></tr>
+<tr><td>$Y=g(X)$</td><td>neue Größe, die aus X berechnet wird, z. B. $Y=X^2+X$ (4.2)</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> 4.3 und 4.4 für Ableiten und Integrieren.</p>
+
+
+<h3><b>4.1</b>Dichte f und Verteilungsfunktion F</h3>
+<div class="say" style="border-style:solid;border-width:2px"><b>Der wichtigste Zusammenhang</b>
+<div class="f" style="margin:6px 0">$$\underbrace{f(x)=F'(x)}_{F\text{ ableiten}}\qquad\qquad \underbrace{F(x)=\int_{-\infty}^{x}f(t)\,dt}_{f\text{ integrieren}}$$</div>
+<mark>Groß-<b>F</b> = <b>F</b>läche unter f bis x. Klein-f = Höhe der Kurve.</mark></div>
+<div class="bsp"><b>Welche untere Grenze? Woher weiß ich das?</b>
+<p style="margin:4px 0">$F(x)=P(X\le x)$ sammelt <b>alle</b> Wahrscheinlichkeit links von x ein. Die untere Grenze ist deshalb immer der <b>kleinste mögliche Wert von X</b>, also die Stelle, ab der f nicht mehr 0 ist. Das steht im Definitionsbereich der Dichte:</p>
+<ul class="steps" style="margin:4px 0">
+<li>Steht keine Einschränkung dabei oder „für alle $x\in\mathbb{R}$“ (z. B. logistische Verteilung 25_2 A4): untere Grenze $-\infty$.</li>
+<li>Steht „für $x\ge 0$“ (Rayleigh, Exponential): untere Grenze 0, denn links davon ist $f=0$ und trägt nichts bei.</li>
+<li>Steht „für $x\ge k$“ (Pareto): untere Grenze k.</li>
+</ul>
+<p class="ex" style="margin:4px 0">Weil x schon die obere Grenze ist, heißt die Integrationsvariable t: $F(x)=\int_{\text{Start}}^{x}f(t)\,dt$.</p></div>
+<figure><svg class="dg" viewBox="0 0 760 250" role="img" aria-label="Dichte f und Verteilungsfunktion F"><path class="ar" d="M40.0,200.0 L41.2,190.9 L42.5,182.2 L43.8,173.9 L45.0,166.1 L46.2,158.6 L47.5,151.6 L48.8,144.9 L50.0,138.6 L51.2,132.6 L52.5,127.0 L53.8,121.7 L55.0,116.7 L56.2,111.9 L57.5,107.5 L58.8,103.3 L60.0,99.5 L61.2,95.8 L62.5,92.4 L63.8,89.2 L65.0,86.3 L66.2,83.5 L67.5,81.0 L68.8,78.7 L70.0,76.5 L71.2,74.5 L72.5,72.8 L73.8,71.1 L75.0,69.6 L76.2,68.3 L77.5,67.1 L78.8,66.1 L80.0,65.2 L81.2,64.4 L82.5,63.8 L83.8,63.2 L85.0,62.8 L86.2,62.5 L87.5,62.2 L88.8,62.1 L90.0,62.0 L91.2,62.1 L92.5,62.2 L93.8,62.4 L95.0,62.7 L96.2,63.0 L97.5,63.5 L98.8,63.9 L100.0,64.5 L101.2,65.1 L102.5,65.7 L103.8,66.4 L105.0,67.1 L106.2,67.9 L107.5,68.8 L108.8,69.6 L110.0,70.5 L111.2,71.5 L112.5,72.5 L113.8,73.5 L115.0,74.5 L116.2,75.5 L117.5,76.6 L118.8,77.7 L120.0,78.9 L121.2,80.0 L122.5,81.2 L123.8,82.3 L125.0,83.5 L126.3,84.7 L127.5,86.0 L128.8,87.2 L130.0,88.4 L131.2,89.7 L132.5,90.9 L133.8,92.2 L135.0,93.4 L136.2,94.7 L137.5,96.0 L138.8,97.2 L140.0,98.5 L140.0,200.0 L40.0,200.0 Z"/><path class="cv" d="M40.0,200.0 L42.5,182.2 L45.0,166.1 L47.5,151.6 L50.0,138.6 L52.5,127.0 L55.0,116.7 L57.5,107.5 L60.0,99.5 L62.5,92.4 L65.0,86.3 L67.5,81.0 L70.0,76.5 L72.5,72.8 L75.0,69.6 L77.5,67.1 L80.0,65.2 L82.5,63.8 L85.0,62.8 L87.5,62.2 L90.0,62.0 L92.5,62.2 L95.0,62.7 L97.5,63.5 L100.0,64.5 L102.5,65.7 L105.0,67.1 L107.5,68.8 L110.0,70.5 L112.5,72.5 L115.0,74.5 L117.5,76.6 L120.0,78.9 L122.5,81.2 L125.0,83.5 L127.5,86.0 L130.0,88.4 L132.5,90.9 L135.0,93.4 L137.5,96.0 L140.0,98.5 L142.5,101.0 L145.0,103.6 L147.5,106.1 L150.0,108.6 L152.5,111.1 L155.0,113.5 L157.5,116.0 L160.0,118.4 L162.5,120.7 L165.0,123.0 L167.5,125.3 L170.0,127.6 L172.5,129.8 L175.0,132.0 L177.5,134.1 L180.0,136.1 L182.5,138.2 L185.0,140.2 L187.5,142.1 L190.0,144.0 L192.5,145.8 L195.0,147.6 L197.5,149.4 L200.0,151.1 L202.5,152.7 L205.0,154.4 L207.5,155.9 L210.0,157.4 L212.5,158.9 L215.0,160.4 L217.5,161.8 L220.0,163.1 L222.5,164.4 L225.0,165.7 L227.5,166.9 L230.0,168.1 L232.5,169.3 L235.0,170.4 L237.5,171.5 L240.0,172.5 L242.5,173.5 L245.0,174.5 L247.5,175.5 L250.0,176.4 L252.5,177.3 L255.0,178.1 L257.5,178.9 L260.0,179.7 L262.5,180.5 L265.0,181.3 L267.5,182.0 L270.0,182.7 L272.5,183.3 L275.0,184.0 L277.5,184.6 L280.0,185.2 L282.5,185.8 L285.0,186.3 L287.5,186.9 L290.0,187.4 L292.5,187.9 L295.0,188.3 L297.5,188.8 L300.0,189.2 L302.5,189.7 L305.0,190.1 L307.5,190.5 L310.0,190.9 L312.5,191.2 L315.0,191.6 L317.5,191.9 L320.0,192.2 L322.5,192.5 L325.0,192.8 L327.5,193.1 L330.0,193.4 L332.5,193.7 L335.0,193.9 L337.5,194.2 L340.0,194.4"/><line class="ax" x1="40" x2="350" y1="200" y2="200"/><line class="ax" x1="40" x2="40" y1="40" y2="200"/><line class="dash" x1="140.0" x2="140.0" y1="98.49853757254047" y2="205"/><text class="b" x="140.0" y="220">x</text><text class="n" x="95.0" y="185">F(x)</text><text class="b" x="95.0" y="170" style="font-size:11px">Fläche</text><text class="t" x="40" y="26">Dichte f: Fläche bis x = F(x)</text><text class="s" x="300" y="169.7423891599371">f(x)</text><line class="ax" x1="430" x2="740" y1="200" y2="200"/><line class="ax" x1="430" x2="430" y1="40" y2="200"/><line class="dash" x1="430" x2="730" y1="50" y2="50"/><text class="s" x="420" y="54" style="text-anchor:end">1</text><path class="cv" d="M430.0,200.0 L432.5,199.8 L435.0,199.3 L437.5,198.5 L440.0,197.4 L442.5,196.0 L445.0,194.5 L447.5,192.7 L450.0,190.8 L452.5,188.7 L455.0,186.5 L457.5,184.1 L460.0,181.7 L462.5,179.2 L465.0,176.6 L467.5,174.0 L470.0,171.3 L472.5,168.6 L475.0,165.9 L477.5,163.1 L480.0,160.4 L482.5,157.6 L485.0,154.9 L487.5,152.1 L490.0,149.4 L492.5,146.7 L495.0,144.0 L497.5,141.4 L500.0,138.8 L502.5,136.2 L505.0,133.7 L507.5,131.2 L510.0,128.7 L512.5,126.3 L515.0,124.0 L517.5,121.7 L520.0,119.4 L522.5,117.2 L525.0,115.1 L527.5,113.0 L530.0,110.9 L532.5,108.9 L535.0,106.9 L537.5,105.0 L540.0,103.2 L542.5,101.4 L545.0,99.6 L547.5,97.9 L550.0,96.3 L552.5,94.7 L555.0,93.1 L557.5,91.6 L560.0,90.1 L562.5,88.7 L565.0,87.3 L567.5,86.0 L570.0,84.7 L572.5,83.4 L575.0,82.2 L577.5,81.0 L580.0,79.9 L582.5,78.8 L585.0,77.7 L587.5,76.7 L590.0,75.7 L592.5,74.7 L595.0,73.8 L597.5,72.9 L600.0,72.0 L602.5,71.2 L605.0,70.4 L607.5,69.6 L610.0,68.9 L612.5,68.1 L615.0,67.4 L617.5,66.8 L620.0,66.1 L622.5,65.5 L625.0,64.9 L627.5,64.3 L630.0,63.7 L632.5,63.2 L635.0,62.7 L637.5,62.2 L640.0,61.7 L642.5,61.2 L645.0,60.8 L647.5,60.4 L650.0,59.9 L652.5,59.5 L655.0,59.2 L657.5,58.8 L660.0,58.4 L662.5,58.1 L665.0,57.8 L667.5,57.5 L670.0,57.2 L672.5,56.9 L675.0,56.6 L677.5,56.3 L680.0,56.1 L682.5,55.8 L685.0,55.6 L687.5,55.3 L690.0,55.1 L692.5,54.9 L695.0,54.7 L697.5,54.5 L700.0,54.3 L702.5,54.2 L705.0,54.0 L707.5,53.8 L710.0,53.7 L712.5,53.5 L715.0,53.4 L717.5,53.2 L720.0,53.1 L722.5,53.0 L725.0,52.8 L727.5,52.7 L730.0,52.6"/><line class="hi" x1="530.0" x2="530.0" y1="200" y2="110.9"/><circle class="pt" cx="530.0" cy="110.9" r="4.5"/><text class="n" x="540.0" y="130.9" style="text-anchor:start">Höhe = F(x)</text><text class="b" x="530.0" y="220">x</text><text class="t" x="430" y="26">Verteilungsfunktion F: steigt von 0 auf 1</text><text class="s" x="690.0" y="73.1">F(x)</text><text class="s" x="390" y="244">Beispiel 25_1: f(x) = 4x·e⁻²ˣ, F(x) = 1 − e⁻²ˣ(2x + 1)</text></svg></figure>
+<div class="scroll"><table>
+<thead><tr><th>Gesucht</th><th>mit F</th><th>mit f</th></tr></thead>
+<tbody>
+<tr><td>$P(X\le b)$</td><td>$F(b)$</td><td>$\int_{-\infty}^{b}f(x)\,dx$</td></tr>
+<tr><td>$P(X\gt a)$</td><td>$1-F(a)$</td><td>$\int_{a}^{\infty}f(x)\,dx$</td></tr>
+<tr><td>$P(a\lt X\le b)$</td><td>$F(b)-F(a)$</td><td>$\int_{a}^{b}f(x)\,dx$</td></tr>
+<tr><td>Median m</td><td>$F(m)=0{,}5$ nach m auflösen</td><td>—</td></tr>
+<tr><td>p-Quantil $z_p$</td><td>$F(z_p)=p$ nach $z_p$ auflösen</td><td>—</td></tr>
+<tr><td>p bei gegebenem Quantil</td><td>$p=F(z_p)$ einsetzen (25_1 A2b)</td><td>—</td></tr>
+</tbody></table></div>
+<p><b>Kontrolle:</b> $F(-\infty)=0$, $F(\infty)=1$, F steigt monoton, $f\ge 0$, $\int f=1$.</p>
+<div class="trap"><strong>Falle stetig vs. diskret:</strong> Stetig ist $P(X=a)=0$, also ist &lt; oder ≤ egal. Diskret ist es <b>nicht</b> egal (siehe 3.3).</div>
+<div class="trap"><strong>Falle stückweise:</strong> Die Zeile „0 für x &lt; …“ mit hinschreiben. Beim Integrieren die Konstante so wählen, dass F am Startwert 0 ist (ab x = 0 bei Rayleigh, ab x = k bei Pareto).</div>
+
+<h3><b>4.2</b>Erwartungswert, Varianz, Transformation</h3>
+<div class="f">$$E(X)=\int_{-\infty}^{\infty}x\,f(x)\,dx\qquad E(X^2)=\int_{-\infty}^{\infty}x^2 f(x)\,dx\qquad \operatorname{Var}(X)=E(X^2)-E(X)^2$$</div>
+<div class="two">
+<section><h4>Symmetrie nutzen</h4><p>Ist f symmetrisch um α, dann ist $E(X)=\alpha$, ohne Integral (logistische Verteilung).</p></section>
+<section><h4>E existiert nicht immer</h4><p>Das Integral kann unendlich sein. Pareto: E nur für α &gt; 1, Var nur für α &gt; 2. Das gehört in die Lösung.</p></section>
+<section><h4>Transformation Y = g(X)</h4><p>Ungleichung nach X umstellen und den Wertebereich beachten (25_1 A2c):</p>
+$$X^2+X\gt 2\iff (X+2)(X-1)\gt 0\overset{X\ge 0}{\iff} X\gt 1$$<p class="ex">also $P(Y\gt 2)=1-F(1)$</p></section>
+</div>
+
+<style>
+.bsp{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;break-inside:avoid}
+.bsp>b:first-child{display:block;color:var(--blue);margin-bottom:4px}
+.bsp .st{font-weight:600;font-size:14px;margin:12px 0 2px}
+.rg td:first-child{white-space:nowrap;font-weight:600}
+</style>
+<h3><b>4.3</b>Werkzeug: Ableiten</h3>
+<p><b>Wann muss ich ableiten?</b> Wenn die Verteilungsfunktion F gegeben ist und die Dichte gesucht wird ($f=F'$). Außerdem zur Kontrolle: Eine Stammfunktion ist richtig, wenn ihre Ableitung wieder die Funktion im Integral ergibt.</p>
+<p class="ex">Steht $\log(x)$ ohne Basis da, ist der natürliche Logarithmus $\ln(x)$ gemeint.</p>
+<div class="scroll"><table class="rg">
+<thead><tr><th>Regel</th><th>Formel</th></tr></thead>
+<tbody>
+<tr><td>Konstantenregel</td><td>$f(x)=c\ \Rightarrow\ f'(x)=0$</td></tr>
+<tr><td>Potenzregel</td><td>$f(x)=x^n\ \Rightarrow\ f'(x)=n\cdot x^{\,n-1}$</td></tr>
+<tr><td>Faktorregel</td><td>$f(x)=c\cdot g(x)\ \Rightarrow\ f'(x)=c\cdot g'(x)$</td></tr>
+<tr><td>Summenregel</td><td>$f(x)=g(x)\pm h(x)\ \Rightarrow\ f'(x)=g'(x)\pm h'(x)$</td></tr>
+<tr><td>Produktregel</td><td>$f(x)=u(x)\cdot v(x)\ \Rightarrow\ f'(x)=u'(x)\,v(x)+u(x)\,v'(x)$</td></tr>
+<tr><td>Quotientenregel</td><td>$f(x)=\dfrac{u(x)}{v(x)}\ \Rightarrow\ f'(x)=\dfrac{u'(x)\,v(x)-u(x)\,v'(x)}{v(x)^2}$</td></tr>
+<tr><td>Kettenregel</td><td>$f(x)=u\bigl(v(x)\bigr)\ \Rightarrow\ f'(x)=u'\bigl(v(x)\bigr)\cdot v'(x)$</td></tr>
+</tbody></table></div>
+<p><b>Standard-Ableitungen und Umschreibe-Hilfen</b></p>
+<div class="f">$$(\ln x)'=\frac1x\qquad (e^x)'=e^x\qquad (e^{ax})'=a\,e^{ax}\qquad \frac1x=x^{-1}\qquad \frac{1}{x^2}=x^{-2}\qquad \sqrt x=x^{0{,}5}$$</div>
+<p><mark><b>e hoch etwas:</b> Für $f(x)=e^{g(x)}$ gilt nach der Kettenregel immer $f'(x)=e^{g(x)}\cdot g'(x)$.</mark> Das kommt in Dichten ständig vor, z. B. $\bigl(e^{-2x}\bigr)'=-2\,e^{-2x}$.</p>
+<p><b>Sauber aufschreiben:</b> die benutzte Regel beim Namen nennen („mit Produktregel:“), Zwischenschritte als Nebenrechnung (NR) daneben, das Ergebnis unterstreichen.</p>
+<div class="bsp"><b>Beispiel: Dichte aus der Verteilungsfunktion (25_1 A2a)</b>
+<p>Gegeben $F(x)=1-e^{-2x}(2x+1)$ für $x\ge 0$. Gesucht $f(x)=F'(x)$.</p>
+<div class="st">NR mit Produktregel für $e^{-2x}\cdot(2x+1)$:</div>
+<p>$u=e^{-2x}\Rightarrow u'=-2e^{-2x}$, $\quad v=2x+1\Rightarrow v'=2$</p>
+<div class="st">Einsetzen (die 1 fällt als Konstante weg, das Minus bleibt davor):</div>
+$$f(x)=-\bigl(-2e^{-2x}(2x+1)+e^{-2x}\cdot 2\bigr)=e^{-2x}\bigl(4x+2-2\bigr)=4x\,e^{-2x}$$
+</div>
+
+<h3><b>4.4</b>Werkzeug: Integrieren</h3>
+<p><b>Wann muss ich integrieren?</b></p>
+<ul class="steps">
+<li><b>Wahrscheinlichkeit aus der Dichte:</b> $P(a\lt X\le b)=\int_a^b f(x)\,dx$</li>
+<li><b>Verteilungsfunktion aus der Dichte:</b> F ist die Stammfunktion von f, also aufleiten (4.1)</li>
+<li><b>Erwartungswert und Varianz:</b> $E(X)=\int x\,f(x)\,dx$, $E(X^2)=\int x^2 f(x)\,dx$ (4.2)</li>
+<li><b>Konstante in der Dichte bestimmen:</b> c so wählen, dass $\int f(x)\,dx=1$ ist</li>
+</ul>
+<p>Dafür gibt es drei Werkzeuge: die <b>Standard-Aufleitung</b> (braucht man immer, auch am Ende der anderen beiden), die <b>partielle Integration</b> und die <b>Integration durch Substitution</b>.</p>
+<div class="say" style="border-style:solid"><b>Welches Verfahren?</b>
+<p style="margin:4px 0"><b>Substitution</b>, wenn ein Faktor im Integral (fast) die Ableitung eines anderen Teils ist. Faustregel: „Ist das eine die Ableitung vom anderen?“ Typisch: $x\cdot e^{-x^2/(2\sigma^2)}$.</p>
+<p style="margin:4px 0"><b>Partielle Integration</b> bei einem Produkt aus zwei völlig unterschiedlichen Funktionen. Faustregel: „Zwei Fremde treffen sich, und einen davon will ich durch Ableiten loswerden.“ Typisch: $E(X)=\int x\cdot e^{-\lambda x}\,dx$.</p>
+<p style="margin:4px 0"><b>Standard-Aufleitung</b>, wenn nur eine Potenz oder eine e-Funktion dasteht.</p></div>
+
+<h4>1 · Standard-Stammfunktionen (Aufleitungsregeln)</h4>
+<p>Integrieren heißt: die Stammfunktion F suchen, die abgeleitet wieder f ergibt, also $F'(x)=f(x)$.</p>
+<div class="scroll"><table class="rg">
+<thead><tr><th>Regel</th><th>Formel</th></tr></thead>
+<tbody>
+<tr><td>Potenzregel ($n\ne-1$)</td><td>$\int x^n\,dx=\dfrac{1}{n+1}\,x^{n+1}$ <span class="ex">(Exponent um 1 erhöhen, durch den <b>neuen</b> Exponenten teilen)</span></td></tr>
+<tr><td>Sonderfall $n=-1$</td><td>$\int\dfrac1x\,dx=\ln|x|$</td></tr>
+<tr><td>e-Funktion</td><td>$\int e^x\,dx=e^x\qquad \int e^{ax}\,dx=\dfrac1a\,e^{ax}$</td></tr>
+<tr><td>Konstanten</td><td>$\int c\cdot f(x)\,dx=c\int f(x)\,dx$ <span class="ex">(vor das Integral ziehen)</span></td></tr>
+</tbody></table></div>
+<div class="two">
+<section><h4>Unbestimmtes Integral (ohne Grenzen)</h4><p>Ergebnis ist eine Funktion. Das $+C$ nicht vergessen:</p>$$\int f(x)\,dx=F(x)+C$$<p class="ex">Für eine Verteilungsfunktion wird C so gewählt, dass F am Startwert 0 ist (4.1).</p></section>
+<section><h4>Bestimmtes Integral (mit Grenzen)</h4><p>Ergebnis ist eine Zahl: obere Grenze minus untere Grenze.</p>$$\int_a^b f(x)\,dx=\Bigl[F(x)\Bigr]_a^b=F(b)-F(a)$$<p class="ex">Das Minus gilt für den ganzen Term F(a): Klammern setzen.</p></section>
+</div>
+<p><b>Häufige Integrale in Dichten:</b></p>
+<div class="f">$$\int x\,e^{-ax}\,dx=-\Bigl(\frac{x}{a}+\frac{1}{a^2}\Bigr)e^{-ax}\qquad \int x\,e^{-\frac{x^2}{2\sigma^2}}\,dx=-\sigma^2 e^{-\frac{x^2}{2\sigma^2}}\qquad \int_0^{\infty}e^{-\frac{x^2}{2\sigma^2}}\,dx=\sigma\sqrt{\frac{\pi}{2}}$$</div>
+
+<h4>2 · Partielle Integration</h4>
+<p>Die Funktion besteht aus zwei Teilen einer Multiplikation. Auch ein Bruch ist eine Multiplikation: $\frac ab=a\cdot\frac1b$. Man spaltet genau an diesem Malzeichen auf. Konstanten wie $2\cdot\ldots$ vor das Integral ziehen.</p>
+<p>Einen Teil nennt man $u'$ (der wird <b>aufgeleitet</b>), den anderen $v$ (der wird <b>abgeleitet</b>). <mark><b>Faustregel:</b> v wird das, was beim Ableiten einfacher wird (meist x); u′ das, was sich leicht aufleiten lässt (meist die e-Funktion).</mark> In einer NR alle vier Bausteine $u,\ u',\ v,\ v'$ aufschreiben und einsetzen.</p>
+<div class="f">$$\int u'(x)\,v(x)\,dx=u(x)\,v(x)-\int u(x)\,v'(x)\,dx\qquad \int_a^b u'\,v\,dx=\Bigl[u\,v\Bigr]_a^b-\int_a^b u\,v'\,dx$$</div>
+<div class="trap"><strong>Achtung:</strong> Rechts steht hinten noch ein Integral. Das muss noch mit der Standard-Aufleitung ausgerechnet werden. Bei $x^2$ (z. B. für $E(X^2)$) muss man den hinteren Teil ein zweites Mal partiell integrieren.</div>
+<div class="bsp"><b>Beispiel: Erwartungswert der Dichte $f(x)=2e^{-2x}$, $x\ge 0$</b>
+<div class="st">Schritt 1 · Vorbereiten (NR)</div>
+<p>Produkt aus x und $2e^{-2x}$. x verschwindet beim Ableiten, also wird es v:</p>
+<p>$v=x\Rightarrow v'=1\qquad u'=2e^{-2x}\Rightarrow u=-e^{-2x}$</p>
+<div class="st">Schritt 2 · In die Formel einsetzen</div>
+$$E(X)=\int_0^{\infty}2e^{-2x}\cdot x\,dx=\Bigl[-e^{-2x}\cdot x\Bigr]_0^{\infty}-\int_0^{\infty}\bigl(-e^{-2x}\bigr)\cdot 1\,dx$$
+<div class="st">Schritt 3 · Restintegral auflösen (Minus mal Minus wird Plus)</div>
+$$=\Bigl[-x\,e^{-2x}\Bigr]_0^{\infty}+\int_0^{\infty}e^{-2x}\,dx=\Bigl[-x\,e^{-2x}-\tfrac12 e^{-2x}\Bigr]_0^{\infty}$$
+<div class="st">Schritt 4 · Grenzen einsetzen</div>
+<p>Bei ∞ geht alles gegen 0, weil die e-Funktion schneller fällt, als x wächst. Bei 0: $-0-\frac12\cdot 1$.</p>
+$$E(X)=0-\bigl(0-\tfrac12\bigr)=\tfrac12$$
+</div>
+
+<h4>3 · Integration durch Substitution</h4>
+<p>Man schreibt einen komplizierten Teil (meist das „Innere“) als neue Variable z, damit das Integral einfacher wird. Beispiel: In $e^{-x^2/2}$ wählt man $z=-\frac{x^2}{2}$, dann steht da nur noch $e^z$. Vorgehen strikt nach Rezept:</p>
+<ol class="steps">
+<li><b>z festlegen:</b> den „hässlichen“ inneren Teil wählen (Exponent, Ausdruck unter der Wurzel, Nenner).</li>
+<li><b>Ableiten:</b> z ableiten, als Bruch geschrieben: $\frac{dz}{dx}=z'(x)$.</li>
+<li><b>Nach dx umstellen:</b> $dx=\frac{dz}{z'(x)}$.</li>
+<li><b>Einsetzen und kürzen:</b> den gewählten Teil durch z ersetzen, dx durch den neuen Ausdruck.</li>
+<li><b>Aufleiten:</b> Jetzt steht ein einfaches Integral nur in z da, das mit den Standardregeln gelöst wird.</li>
+</ol>
+<div class="trap"><strong>Jetzt müssen sich alle restlichen x wegkürzen!</strong> Bleibt ein x übrig, wurde falsch gekürzt oder das falsche z gewählt, oder man muss doch partiell integrieren.</div>
+<div class="two">
+<section><h4>Unbestimmt</h4><p>Nach dem Aufleiten nicht bei z stehen bleiben: <b>resubstituieren</b>, also z wieder durch den x-Ausdruck ersetzen.</p></section>
+<section><h4>Bestimmt</h4><p>Neue Grenzen ausrechnen: die alten Grenzen in die z-Formel einsetzen. Dann ist keine Resubstitution nötig.</p>$$\int_{a}^{b}f\bigl(g(x)\bigr)\,g'(x)\,dx=\int_{g(a)}^{g(b)}f(z)\,dz$$</section>
+</div>
+<div class="bsp"><b>Beispiel: Normierung der Rayleigh-Dichte $f(x)=\frac{x}{\sigma^2}\,e^{-\frac{x^2}{2\sigma^2}}$, $x\ge 0$</b>
+<div class="st">Schritt 1 · z festlegen, ableiten, umstellen (NR)</div>
+<p>Verschachtelte Funktion $e^{\ldots}$, davor steht x, das ist fast die Ableitung des Exponenten. Also Substitution:</p>
+<p>$z=\frac{x^2}{2\sigma^2}\qquad \frac{dz}{dx}=\frac{x}{\sigma^2}\qquad dx=\frac{\sigma^2}{x}\,dz$</p>
+<div class="st">Schritt 2 · Grenzen anpassen</div>
+<p>$x=0\Rightarrow z=0\qquad x\to\infty\Rightarrow z\to\infty$</p>
+<div class="st">Schritt 3 · Einsetzen und x wegkürzen</div>
+$$\int_0^{\infty}\frac{x}{\sigma^2}\,e^{-z}\cdot\frac{\sigma^2}{x}\,dz=\int_0^{\infty}e^{-z}\,dz$$
+<div class="st">Schritt 4 · Aufleiten und ausrechnen</div>
+$$=\Bigl[-e^{-z}\Bigr]_0^{\infty}=0-(-1)=1\ \checkmark$$
+</div>
+
+<h4>4 · Uneigentliches Integral (Grenze ∞)</h4>
+<p>Für ∞ kann man nichts einsetzen. Man rechnet mit einer festen Grenze b und lässt dann b gegen ∞ laufen:</p>
+<div class="f">$$\int_a^{\infty}f(x)\,dx=\lim_{b\to\infty}\int_a^{b}f(x)\,dx\qquad\text{z. B. Pareto: }\int_1^{\infty}\alpha\,x^{-\alpha-1}\,dx=\lim_{b\to\infty}\Bigl[-x^{-\alpha}\Bigr]_1^{b}=1$$</div>
+<p><b>Grenzwerte:</b> $x^n e^{-x}\to 0$ für $x\to\infty$ (e gewinnt immer). Bei „0/0“ oder „∞/∞“ L'Hospital: Zähler und Nenner getrennt ableiten.</p>
+
+<!-- ===================== KAPITEL 5 ===================== -->
+<h2 class="kap" id="k5"><span>Kapitel 5</span> · Normalverteilung</h2>
+<p class="lead">Signal: <span class="sig">normalverteilt mit μ und σ</span> <span class="sig">Toleranzgrenzen</span> <span class="sig">Ausschuss</span></p>
+
+<h3><b>5.1</b>Die Zeichen: wer ist wer?</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th><th>Beispiel 25_2 A2 (Kaffee)</th></tr></thead>
+<tbody>
+<tr><td>$X$</td><td>die normalverteilte Zufallsvariable (groß = die Größe an sich)</td><td>Abfüllmenge einer Packung</td></tr>
+<tr><td>$x$</td><td>ein konkreter Wert von X (klein = eine Zahl)</td><td>992 g</td></tr>
+<tr><td>$\mu$ (mü)</td><td>Erwartungswert: die Mitte der Glocke</td><td>1000 g</td></tr>
+<tr><td>$\sigma$ (sigma)</td><td>Standardabweichung: wie breit die Glocke ist</td><td>5 g</td></tr>
+<tr><td>$Z$</td><td>die standardisierte Größe: $Z\sim N(0,1)$, Mitte 0, Breite 1</td><td>$Z=\frac{X-1000}{5}$</td></tr>
+<tr><td>$z$</td><td>ein konkreter Wert von Z: „wie viele σ liegt x neben μ?“</td><td>$z=\frac{992-1000}{5}=-1{,}6$</td></tr>
+<tr><td>$\Phi(z)$ (Phi)</td><td>Verteilungsfunktion von Z = Fläche links von z = $P(Z\le z)$, aus <a class="tb" href="#tA1">Tabelle A.1</a> oder vom Casio</td><td>$\Phi(-1{,}6)=1-\Phi(1{,}6)\approx 0{,}0548$</td></tr>
+<tr><td>$a,\ b,\ c$</td><td>Grenzen bzw. erlaubte Abweichung aus der Aufgabe</td><td>„höchstens 3 g Abweichung“: c = 3</td></tr>
+<tr><td>$\alpha$</td><td>erlaubter Anteil Ausschuss bzw. Irrtum</td><td>3 % Ausschuss: α = 0,03</td></tr>
+<tr><td>$z_p$</td><td>p-Quantil von Z: $\Phi(z_p)=p$ (<a class="tb" href="#tA2">Tabelle A.2</a>, sonst <a class="tb" href="#tA1">Tabelle A.1</a> rückwärts, oder Inverse Normal)</td><td>$z_{0{,}975}=1{,}96$</td></tr>
+<tr><td>$X,\ Y$ in 5.4</td><td>zwei verschiedene normalverteilte Größen</td><td>Lebensdauer A und B</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> Tabelle der Standardnormalverteilung im <a href="#anhang">Anhang</a> (A.1, A.2); Casio Normal-KD / Inverse Normal in Kapitel 9.</p>
+
+<p><mark><b>Wozu Z und z?</b> Es gibt nur <b>eine</b> Tabelle: die für die Standardnormalverteilung N(0, 1). Jede andere Normalverteilung rechnet man deshalb zuerst auf Z um.</mark></p>
+<ol class="steps">
+<li><b>z ausrechnen:</b> $z=\frac{x-\mu}{\sigma}$ („wie viele σ liegt x neben der Mitte?“)</li>
+<li><b>Φ(z) nachschlagen:</b> Φ heißt „in der Tabelle suchen“ (Standardnormalverteilung, <a href="#anhang">Anhang A.1</a>). Die Tabelle hat nur positive z: bei negativem z mit $\Phi(-z)=1-\Phi(z)$ umrechnen.</li>
+<li><b>Ergebnis:</b> Der Tabellenwert ist $P(X\le x)$.</li>
+</ol>
+<p class="ex">Mit dem Casio (Normal-KD) geht es auch direkt mit μ und σ, ohne z. Z braucht man dann für die Tabelle, für Quantile (Inverse Normal mit σ = 1, μ = 0) und für Formeln wie in 7.2 und 7.3.</p>
+<div class="trap"><strong>Falle Schreibweise:</strong> $X\sim N(\mu,\sigma^2)$: der zweite Wert ist die <b>Varianz</b> σ², nicht σ. „N(1000; 25)“ heißt σ = 5.</div>
+
+<h3><b>5.2</b>Standardisieren, dann Φ</h3>
+<div class="f">$$Z=\frac{X-\mu}{\sigma}\qquad P(X\le x)=\Phi\Bigl(\frac{x-\mu}{\sigma}\Bigr)\qquad \Phi(-z)=1-\Phi(z)$$</div>
+<figure><svg class="dg" viewBox="0 0 760 230" role="img" aria-label="Standardnormalverteilung mit Flächen"><path class="ar" d="M30.0,179.7 L32.7,179.7 L35.3,179.6 L38.0,179.5 L40.6,179.4 L43.3,179.3 L45.9,179.1 L48.6,179.0 L51.2,178.8 L53.9,178.5 L56.5,178.3 L59.2,178.0 L61.8,177.6 L64.5,177.2 L67.1,176.7 L69.8,176.2 L72.4,175.6 L75.1,174.9 L77.7,174.1 L80.4,173.3 L83.0,172.3 L85.7,171.2 L88.3,170.0 L91.0,168.6 L93.6,167.1 L96.3,165.5 L98.9,163.7 L101.6,161.8 L104.2,159.7 L106.9,157.4 L109.6,154.9 L112.2,152.3 L114.9,149.4 L117.5,146.4 L120.2,143.2 L122.8,139.9 L125.5,136.3 L128.1,132.6 L130.8,128.8 L133.4,124.8 L136.1,120.6 L138.7,116.4 L141.4,112.1 L144.0,107.7 L146.7,103.3 L149.3,98.9 L152.0,94.5 L154.6,90.1 L157.3,85.9 L159.9,81.7 L162.6,77.6 L165.2,73.8 L167.9,70.1 L170.5,66.7 L173.2,63.5 L175.8,60.6 L178.5,58.0 L181.2,55.8 L183.8,53.9 L186.5,52.5 L189.1,51.4 L191.8,50.6 L194.4,50.4 L197.1,50.5 L199.7,51.0 L202.4,51.9 L205.0,53.2 L207.7,54.9 L210.3,57.0 L213.0,59.4 L215.6,62.2 L218.3,65.2 L220.9,68.5 L223.6,72.1 L226.2,75.9 L228.9,79.9 L231.5,84.0 L234.2,88.2 L236.8,92.6 L239.5,96.9 L242.1,101.4 L242.1,180.0 L30.0,180.0 Z"/><text class="n" x="176.14285714285717" y="150">Φ(z)</text><text class="t" x="30" y="24">P(Z ≤ z) = Φ(z): Fläche links von z</text><path class="cv" d="M30.0,179.7 L32.7,179.7 L35.5,179.6 L38.2,179.5 L41.0,179.4 L43.7,179.2 L46.5,179.1 L49.2,178.9 L52.0,178.7 L54.7,178.4 L57.5,178.2 L60.2,177.8 L63.0,177.4 L65.8,177.0 L68.5,176.5 L71.2,175.9 L74.0,175.2 L76.8,174.4 L79.5,173.6 L82.2,172.6 L85.0,171.5 L87.8,170.3 L90.5,168.9 L93.2,167.4 L96.0,165.7 L98.7,163.9 L101.5,161.9 L104.2,159.7 L107.0,157.3 L109.8,154.7 L112.5,152.0 L115.3,149.0 L118.0,145.8 L120.8,142.5 L123.5,139.0 L126.2,135.2 L129.0,131.3 L131.8,127.3 L134.5,123.1 L137.2,118.8 L140.0,114.4 L142.8,109.8 L145.5,105.3 L148.2,100.7 L151.0,96.1 L153.8,91.6 L156.5,87.1 L159.2,82.7 L162.0,78.5 L164.8,74.5 L167.5,70.6 L170.2,67.0 L173.0,63.7 L175.8,60.7 L178.5,58.0 L181.2,55.7 L184.0,53.8 L186.8,52.3 L189.5,51.2 L192.2,50.6 L195.0,50.3 L197.8,50.6 L200.5,51.2 L203.2,52.3 L206.0,53.8 L208.8,55.7 L211.5,58.0 L214.2,60.7 L217.0,63.7 L219.8,67.0 L222.5,70.6 L225.2,74.5 L228.0,78.5 L230.8,82.7 L233.5,87.1 L236.2,91.6 L239.0,96.1 L241.7,100.7 L244.5,105.3 L247.2,109.8 L250.0,114.4 L252.7,118.8 L255.5,123.1 L258.2,127.3 L261.0,131.3 L263.8,135.2 L266.5,139.0 L269.2,142.5 L272.0,145.8 L274.8,149.0 L277.5,152.0 L280.2,154.7 L283.0,157.3 L285.8,159.7 L288.5,161.9 L291.2,163.9 L294.0,165.7 L296.8,167.4 L299.5,168.9 L302.2,170.3 L305.0,171.5 L307.8,172.6 L310.5,173.6 L313.2,174.4 L316.0,175.2 L318.8,175.9 L321.5,176.5 L324.2,177.0 L327.0,177.4 L329.8,177.8 L332.5,178.2 L335.2,178.4 L338.0,178.7 L340.8,178.9 L343.5,179.1 L346.2,179.2 L349.0,179.4 L351.8,179.5 L354.5,179.6 L357.2,179.7 L360.0,179.7"/><line class="ax" x1="30" x2="360" y1="180" y2="180"/><line class="dash" x1="242.14285714285717" x2="242.14285714285717" y1="101.3595145312784" y2="186"/><text class="b" x="242.14285714285717" y="200">z</text><text class="s" x="195.0" y="200">0</text><path class="ar" d="M400.0,179.7 L401.5,179.7 L402.9,179.6 L404.4,179.6 L405.9,179.6 L407.4,179.5 L408.8,179.5 L410.3,179.4 L411.8,179.3 L413.3,179.3 L414.7,179.2 L416.2,179.1 L417.7,179.0 L419.2,178.9 L420.6,178.8 L422.1,178.7 L423.6,178.6 L425.0,178.4 L426.5,178.3 L428.0,178.1 L429.5,177.9 L430.9,177.7 L432.4,177.5 L433.9,177.3 L435.4,177.0 L436.8,176.8 L438.3,176.5 L439.8,176.2 L441.2,175.9 L442.7,175.5 L444.2,175.1 L445.7,174.7 L447.1,174.3 L448.6,173.8 L450.1,173.4 L451.6,172.8 L453.0,172.3 L454.5,171.7 L456.0,171.1 L457.5,170.4 L458.9,169.7 L460.4,168.9 L461.9,168.2 L463.3,167.3 L464.8,166.4 L466.3,165.5 L467.8,164.5 L469.2,163.5 L470.7,162.5 L472.2,161.3 L473.7,160.2 L475.1,158.9 L476.6,157.6 L478.1,156.3 L479.6,154.9 L481.0,153.5 L482.5,152.0 L484.0,150.4 L485.4,148.8 L486.9,147.1 L488.4,145.4 L489.9,143.6 L491.3,141.7 L492.8,139.9 L494.3,137.9 L495.8,135.9 L497.2,133.9 L498.7,131.8 L500.2,129.6 L501.7,127.4 L503.1,125.2 L504.6,122.9 L506.1,120.6 L507.5,118.3 L509.0,115.9 L510.5,113.6 L512.0,111.1 L513.4,108.7 L514.9,106.3 L516.4,103.8 L517.9,101.4 L517.9,180.0 L400.0,180.0 Z"/><path class="ar2" d="M612.1,101.4 L613.6,103.8 L615.1,106.3 L616.6,108.7 L618.0,111.1 L619.5,113.6 L621.0,115.9 L622.5,118.3 L623.9,120.6 L625.4,122.9 L626.9,125.2 L628.3,127.4 L629.8,129.6 L631.3,131.8 L632.8,133.9 L634.2,135.9 L635.7,137.9 L637.2,139.9 L638.7,141.7 L640.1,143.6 L641.6,145.4 L643.1,147.1 L644.6,148.8 L646.0,150.4 L647.5,152.0 L649.0,153.5 L650.4,154.9 L651.9,156.3 L653.4,157.6 L654.9,158.9 L656.3,160.2 L657.8,161.3 L659.3,162.5 L660.8,163.5 L662.2,164.5 L663.7,165.5 L665.2,166.4 L666.7,167.3 L668.1,168.2 L669.6,168.9 L671.1,169.7 L672.5,170.4 L674.0,171.1 L675.5,171.7 L677.0,172.3 L678.4,172.8 L679.9,173.4 L681.4,173.8 L682.9,174.3 L684.3,174.7 L685.8,175.1 L687.3,175.5 L688.8,175.9 L690.2,176.2 L691.7,176.5 L693.2,176.8 L694.6,177.0 L696.1,177.3 L697.6,177.5 L699.1,177.7 L700.5,177.9 L702.0,178.1 L703.5,178.3 L705.0,178.4 L706.4,178.6 L707.9,178.7 L709.4,178.8 L710.8,178.9 L712.3,179.0 L713.8,179.1 L715.3,179.2 L716.7,179.3 L718.2,179.3 L719.7,179.4 L721.2,179.5 L722.6,179.5 L724.1,179.6 L725.6,179.6 L727.1,179.6 L728.5,179.7 L730.0,179.7 L730.0,180.0 L612.1,180.0 Z"/><text class="n" x="475.42857142857144" y="150" style="font-size:12px">Φ(−z)</text><text class="n" x="654.5714285714286" y="150" style="font-size:12px">1 − Φ(z)</text><text class="t" x="400" y="24">Symmetrie: Φ(−z) = 1 − Φ(z)</text><line class="dash" x1="517.8571428571429" x2="517.8571428571429" y1="101.3595145312784" y2="186"/><text class="b" x="517.8571428571429" y="200">−z</text><path class="cv" d="M400.0,179.7 L402.8,179.7 L405.5,179.6 L408.2,179.5 L411.0,179.4 L413.8,179.2 L416.5,179.1 L419.2,178.9 L422.0,178.7 L424.8,178.4 L427.5,178.2 L430.2,177.8 L433.0,177.4 L435.8,177.0 L438.5,176.5 L441.2,175.9 L444.0,175.2 L446.8,174.4 L449.5,173.6 L452.2,172.6 L455.0,171.5 L457.8,170.3 L460.5,168.9 L463.2,167.4 L466.0,165.7 L468.8,163.9 L471.5,161.9 L474.2,159.7 L477.0,157.3 L479.8,154.7 L482.5,152.0 L485.2,149.0 L488.0,145.8 L490.8,142.5 L493.5,139.0 L496.2,135.2 L499.0,131.3 L501.8,127.3 L504.5,123.1 L507.2,118.8 L510.0,114.4 L512.8,109.8 L515.5,105.3 L518.2,100.7 L521.0,96.1 L523.8,91.6 L526.5,87.1 L529.2,82.7 L532.0,78.5 L534.8,74.5 L537.5,70.6 L540.2,67.0 L543.0,63.7 L545.8,60.7 L548.5,58.0 L551.2,55.7 L554.0,53.8 L556.8,52.3 L559.5,51.2 L562.2,50.6 L565.0,50.3 L567.8,50.6 L570.5,51.2 L573.2,52.3 L576.0,53.8 L578.8,55.7 L581.5,58.0 L584.2,60.7 L587.0,63.7 L589.8,67.0 L592.5,70.6 L595.2,74.5 L598.0,78.5 L600.8,82.7 L603.5,87.1 L606.2,91.6 L609.0,96.1 L611.8,100.7 L614.5,105.3 L617.2,109.8 L620.0,114.4 L622.8,118.8 L625.5,123.1 L628.2,127.3 L631.0,131.3 L633.8,135.2 L636.5,139.0 L639.2,142.5 L642.0,145.8 L644.8,149.0 L647.5,152.0 L650.2,154.7 L653.0,157.3 L655.8,159.7 L658.5,161.9 L661.2,163.9 L664.0,165.7 L666.8,167.4 L669.5,168.9 L672.2,170.3 L675.0,171.5 L677.8,172.6 L680.5,173.6 L683.2,174.4 L686.0,175.2 L688.8,175.9 L691.5,176.5 L694.2,177.0 L697.0,177.4 L699.8,177.8 L702.5,178.2 L705.2,178.4 L708.0,178.7 L710.8,178.9 L713.5,179.1 L716.2,179.2 L719.0,179.4 L721.8,179.5 L724.5,179.6 L727.2,179.7 L730.0,179.7"/><line class="ax" x1="400" x2="730" y1="180" y2="180"/><line class="dash" x1="612.1428571428571" x2="612.1428571428571" y1="101.3595145312784" y2="186"/><text class="b" x="612.1428571428571" y="200">z</text><text class="s" x="565.0" y="200">0</text><text class="s" x="380" y="222">Gesamtfläche unter der Kurve = 1</text></svg></figure>
+<div class="f">$$P(a\le X\le b)=\Phi\Bigl(\frac{b-\mu}{\sigma}\Bigr)-\Phi\Bigl(\frac{a-\mu}{\sigma}\Bigr)$$</div>
+<p class="ex">Alle Φ-Werte aus <a class="tb" href="#tA1">Tabelle A.1</a> (negative z mit Φ(−z) = 1 − Φ(z)).</p>
+<p><b>Faustregeln:</b> In μ ± σ liegen 68,3 %, in μ ± 2σ 95,4 %, in μ ± 3σ 99,7 %.</p>
+
+<h3><b>5.3</b>Symmetrische Intervalle und Toleranzgrenzen</h3>
+<div class="two">
+<section><h4>„weicht höchstens c ab“</h4><p>25_2 A2b</p>$$P(|X-\mu|\le c)=2\,\Phi\Bigl(\frac{c}{\sigma}\Bigr)-1$$<p class="ex">Φ aus <a class="tb" href="#tA1">Tabelle A.1</a></p></section>
+<section><h4>Toleranzgrenzen bei α Ausschuss</h4><p>25_2 A2c: Ausschuss verteilt sich auf beide Seiten.</p>$$\mu\pm z_{1-\alpha/2}\cdot\sigma$$<p class="th"><b>Ablesen:</b> <a class="tb" href="#tA2">Tabelle A.2</a>, p = 1 − α/2. 3 % Ausschuss → $z_{0{,}985}=2{,}1701$</p></section>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>p</th><th>0,90</th><th>0,95</th><th>0,975</th><th>0,99</th><th>0,995</th></tr></thead>
+<tbody><tr><td><b>$z_p$</b></td><td>1,2816</td><td>1,6449</td><td>1,9600</td><td>2,3263</td><td>2,5758</td></tr></tbody></table></div>
+<p class="ex">Weitere Werte: <a class="tb" href="#tA2">Tabelle A.2</a> (bzw. <a class="tb" href="#tA1">Tabelle A.1</a> rückwärts) oder Inverse Normal.</p>
+
+<h3><b>5.4</b>Summe und Differenz unabhängiger Normalverteilungen</h3>
+<div class="f">$$X\pm Y\sim N\bigl(\mu_X\pm\mu_Y,\ \sigma_X^2+\sigma_Y^2\bigr)$$</div>
+<div class="trap"><strong>Falle:</strong> Die Varianzen werden auch bei der Differenz addiert, nicht die Standardabweichungen. „B größer als A“ ist $P(B-A\gt 0)$ (26_1 A1b).</div>
+<p>Casio: <kbd>MENU</kbd> Verteilungsfunktionen → <b>Normal-KD</b> (untere Grenze, obere Grenze, σ, μ) bzw. <b>Inverse Normal</b> (Fläche <b>links</b>, σ, μ). Für −∞ als untere Grenze −1 × 10⁹⁹ eingeben.</p>
+
+<!-- ===================== KAPITEL 6 ===================== -->
+<h2 class="kap" id="k6"><span>Kapitel 6</span> · Approximationen</h2>
+<p class="lead">Kam in <b>jeder</b> Klausur dran, fast immer mit „Begründen Sie, warum die Approximation zulässig ist“.</p>
+
+<h4>Die Zeichen in Kapitel 6</h4>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th><th>Beispiel</th></tr></thead>
+<tbody>
+<tr><td>$n$</td><td>Anzahl der Versuche bzw. Größe der Stichprobe</td><td>200 geprüfte Teile, 300 Reservierungen</td></tr>
+<tr><td>$p$</td><td>Wahrscheinlichkeit für einen „Treffer“ bei <b>einem</b> Versuch (das, was X zählt)</td><td>Anteil fehlerhafter Teile, Erscheinquote</td></tr>
+<tr><td>$X$</td><td>Anzahl der Treffer unter den n Versuchen, $X\sim B(n,p)$</td><td>Anzahl fehlerhafter Teile</td></tr>
+<tr><td>$k$</td><td>die konkrete Anzahl aus der Frage</td><td>„höchstens 6 fehlerhaft“: k = 6</td></tr>
+<tr><td>$\mu=n\,p$</td><td>Erwartungswert: so viele Treffer im Mittel</td><td>Mitte der Glocke</td></tr>
+<tr><td>$\sigma=\sqrt{n\,p\,(1-p)}$</td><td>Standardabweichung = Wurzel aus der Varianz</td><td>Breite der Glocke</td></tr>
+<tr><td>$\lambda$</td><td>Parameter der Poisson-Verteilung = mittlere Anzahl</td><td>bei Bin → Poisson: $\lambda=n\,p$</td></tr>
+<tr><td>$N,\ M$</td><td>nur bei Hypergeom. → Binomial: N alle in der Urne, M davon Treffer</td><td>$p=M/N$</td></tr>
+<tr><td>$\Phi(z)$</td><td>Tabellenwert der Standardnormalverteilung = Fläche links von z. Vorgehen: z ausrechnen, Φ(z) in <a class="tb" href="#tA1">Tabelle A.1</a> nachschlagen (5.1)</td><td>$\Phi(1{,}96)=0{,}975$</td></tr>
+<tr><td>$\pm 0{,}5$</td><td>Stetigkeitskorrektur (6.3)</td><td>$P(X\le 12)$ → bis 12,5</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> 5.1 und 5.2 zum Standardisieren und Nachschlagen von Φ.</p>
+
+<p class="ex">Zählt X die fehlerfreien statt der fehlerhaften Teile, ist p der Anteil fehlerfreier. Erst festlegen, was X zählt, dann p wählen (6.4).</p>
+
+<h3><b>6.1</b>Welche Approximation, wann zulässig?</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Von → nach</th><th>Bedingung</th><th>Parameter</th></tr></thead>
+<tbody>
+<tr><td><b>Binomial → Normal</b></td><td>$\sigma^2=n\,p\,(1-p)\gt 9$ (Laplace-Bedingung)</td><td>$\mu=n\,p,\ \sigma=\sqrt{n\,p\,(1-p)}$</td></tr>
+<tr><td><b>Binomial → Poisson</b></td><td>n groß, p klein (z. B. n ≥ 50, p ≤ 0,1)</td><td>$\lambda=n\,p$</td></tr>
+<tr><td><b>Poisson → Normal</b></td><td>λ groß (z. B. λ &gt; 9)</td><td>$\mu=\lambda,\ \sigma=\sqrt{\lambda}$</td></tr>
+<tr><td><b>Hypergeom. → Binomial</b></td><td>$n/N\le 0{,}05$</td><td>$p=M/N$</td></tr>
+</tbody></table></div>
+<p><mark><b>σ</b> ist die Standardabweichung, also die Wurzel aus der Varianz. Binomial: $\operatorname{Var}(X)=n\,p\,(1-p)$ (3.4), also $\sigma=\sqrt{n\,p\,(1-p)}$.</mark></p>
+<p class="ex">Die genauen Grenzen (n ≥ 50, p ≤ 0,1, λ &gt; 9) mit dem Skript abgleichen.</p>
+
+<h3><b>6.2</b>Begründungssätze zum Abschreiben</h3>
+<div class="say"><b>Binomial → Normal</b>X ist binomialverteilt mit n = …, p = … . Wegen $\sigma^2=n\,p\,(1-p)=\dots\gt 9$ ist die Laplace-Bedingung erfüllt, die Approximation durch $N(\mu=n\,p,\ \sigma^2=n\,p\,(1-p))$ ist zulässig.</div>
+<div class="say"><b>Binomial → Poisson</b>n = … ist groß und p = … ist klein, also ist die Approximation durch die Poisson-Verteilung mit $\lambda=n\,p=\dots$ zulässig.</div>
+<div class="say"><b>Poisson → Normal</b>λ = … ist groß genug (λ &gt; 9), also ist die Approximation durch $N(\mu=\lambda,\ \sigma^2=\lambda)$ zulässig.</div>
+
+<h3><b>6.3</b>Stetigkeitskorrektur: ± 0,5</h3>
+<figure><svg class="dg" viewBox="0 0 760 250" role="img" aria-label="Stetigkeitskorrektur"><rect class="bar1" x="60.0" y="196.1" width="48.2" height="3.9"/><text class="s" x="84.6" y="216">4</text><rect class="bar1" x="109.2" y="187.5" width="48.2" height="12.5"/><text class="s" x="133.8" y="216">5</text><rect class="bar1" x="158.5" y="168.9" width="48.2" height="31.1"/><text class="s" x="183.1" y="216">6</text><rect class="bar1" x="207.7" y="137.7" width="48.2" height="62.3"/><text class="s" x="232.3" y="216">7</text><rect class="bar1" x="256.9" y="98.8" width="48.2" height="101.2"/><text class="s" x="281.5" y="216">8</text><rect class="bar1" x="306.2" y="65.1" width="48.2" height="134.9"/><text class="s" x="330.8" y="216">9</text><rect class="bar1" x="355.4" y="51.6" width="48.2" height="148.4"/><text class="s" x="380.0" y="216">10</text><rect class="bar1" x="404.6" y="65.1" width="48.2" height="134.9"/><text class="s" x="429.2" y="216">11</text><rect class="bar1" x="453.8" y="98.8" width="48.2" height="101.2"/><text class="s" x="478.5" y="216">12</text><rect class="bar0" x="503.1" y="137.7" width="48.2" height="62.3"/><text class="s" x="527.7" y="216">13</text><rect class="bar0" x="552.3" y="168.9" width="48.2" height="31.1"/><text class="s" x="576.9" y="216">14</text><rect class="bar0" x="601.5" y="187.5" width="48.2" height="12.5"/><text class="s" x="626.2" y="216">15</text><rect class="bar0" x="650.8" y="196.1" width="48.2" height="3.9"/><text class="s" x="675.4" y="216">16</text><path class="cv" d="M60.0,197.8 L65.3,197.5 L70.7,197.1 L76.0,196.7 L81.3,196.2 L86.7,195.7 L92.0,195.1 L97.3,194.4 L102.7,193.7 L108.0,192.9 L113.3,192.0 L118.7,191.0 L124.0,189.9 L129.3,188.8 L134.7,187.5 L140.0,186.0 L145.3,184.5 L150.7,182.8 L156.0,181.0 L161.3,179.1 L166.7,177.0 L172.0,174.8 L177.3,172.4 L182.7,169.9 L188.0,167.2 L193.3,164.3 L198.7,161.3 L204.0,158.1 L209.3,154.8 L214.7,151.4 L220.0,147.8 L225.3,144.0 L230.7,140.1 L236.0,136.1 L241.3,132.0 L246.7,127.9 L252.0,123.6 L257.3,119.2 L262.7,114.9 L268.0,110.5 L273.3,106.0 L278.7,101.6 L284.0,97.3 L289.3,93.0 L294.7,88.7 L300.0,84.6 L305.3,80.6 L310.7,76.8 L316.0,73.1 L321.3,69.6 L326.7,66.4 L332.0,63.4 L337.3,60.6 L342.7,58.2 L348.0,56.0 L353.3,54.1 L358.7,52.6 L364.0,51.3 L369.3,50.5 L374.7,49.9 L380.0,49.8 L385.3,49.9 L390.7,50.5 L396.0,51.3 L401.3,52.6 L406.7,54.1 L412.0,56.0 L417.3,58.2 L422.7,60.6 L428.0,63.4 L433.3,66.4 L438.7,69.6 L444.0,73.1 L449.3,76.8 L454.7,80.6 L460.0,84.6 L465.3,88.7 L470.7,93.0 L476.0,97.3 L481.3,101.6 L486.7,106.0 L492.0,110.5 L497.3,114.9 L502.7,119.2 L508.0,123.6 L513.3,127.9 L518.7,132.0 L524.0,136.1 L529.3,140.1 L534.7,144.0 L540.0,147.8 L545.3,151.4 L550.7,154.8 L556.0,158.1 L561.3,161.3 L566.7,164.3 L572.0,167.2 L577.3,169.9 L582.7,172.4 L588.0,174.8 L593.3,177.0 L598.7,179.1 L604.0,181.0 L609.3,182.8 L614.7,184.5 L620.0,186.0 L625.3,187.5 L630.7,188.8 L636.0,189.9 L641.3,191.0 L646.7,192.0 L652.0,192.9 L657.3,193.7 L662.7,194.4 L668.0,195.1 L673.3,195.7 L678.7,196.2 L684.0,196.7 L689.3,197.1 L694.7,197.5 L700.0,197.8"/><line class="ax" x1="60.0" x2="700.0" y1="200" y2="200"/><line class="hot" x1="503.1" x2="503.1" y1="44" y2="206"/><text class="n" x="511.1" y="58" style="text-anchor:start;fill:var(--red)">Grenze 12,5</text><text class="t" x="60" y="26">P(X ≤ 12): der Balken bei 12 reicht bis 12,5, also bis 12,5 integrieren</text><text class="s" x="380" y="240">Binomial n = 20, p = 0,5 mit Normalverteilungs-Kurve darüber</text></svg></figure>
+<p><mark>Erst &lt; und &gt; in ≤ und ≥ umschreiben: $P(X\lt k)=P(X\le k-1)$. Dann ± 0,5 nach außen.</mark></p>
+<div class="scroll"><table>
+<thead><tr><th>Gesucht</th><th>Approximation</th></tr></thead>
+<tbody>
+<tr><td>$P(X\le k)$</td><td>$\Phi\Bigl(\dfrac{k+0{,}5-\mu}{\sigma}\Bigr)$</td></tr>
+<tr><td>$P(X\ge k)$</td><td>$1-\Phi\Bigl(\dfrac{k-0{,}5-\mu}{\sigma}\Bigr)$</td></tr>
+<tr><td>$P(a\le X\le b)$</td><td>$\Phi\Bigl(\dfrac{b+0{,}5-\mu}{\sigma}\Bigr)-\Phi\Bigl(\dfrac{a-0{,}5-\mu}{\sigma}\Bigr)$</td></tr>
+<tr><td>$P(X=k)$</td><td>$\Phi\Bigl(\dfrac{k+0{,}5-\mu}{\sigma}\Bigr)-\Phi\Bigl(\dfrac{k-0{,}5-\mu}{\sigma}\Bigr)$</td></tr>
+</tbody></table></div>
+<p class="ex">Alle Φ-Werte aus <a class="tb" href="#tA1">Tabelle A.1</a>.</p>
+<p class="ex">Steht „Sie können auf die Stetigkeitskorrektur verzichten“ (25_1 A3), darf das ± 0,5 wegfallen.</p>
+
+<h3><b>6.4</b>Fallen bei Approximations-Aufgaben</h3>
+<div class="trap"><strong>Umrechnen:</strong> Gefragt nach fehlerfreien, gegeben ist der Anteil fehlerhafter (26_2 A3). „Mindestens 194 fehlerfrei von 200“ = „höchstens 6 fehlerhaft“. Eine Seite wählen und konsequent rechnen.</div>
+<div class="trap"><strong>Zweistufig:</strong> Erst die Wahrscheinlichkeit p für <b>einen</b> Tag oder <b>eine</b> Tüte mit der NV bestimmen, dann darüber eine neue Binomialverteilung (24_1 A3: an mindestens 8 von 10 Tagen) oder $p^{m}$ für „alle m Tüten“ (25_1 A3).</div>
+
+<!-- ===================== KAPITEL 7 ===================== -->
+<h2 class="kap" id="k7"><span>Kapitel 7</span> · n gesucht</h2>
+<p class="lead">Signal: <span class="sig">Wie viele … mindestens, damit …?</span> <span class="sig">Wie viele Tickets / Reservierungen höchstens?</span> <span class="sig">Welchen Umfang muss die Stichprobe haben?</span></p>
+
+<h4>Die Zeichen in Kapitel 7</h4>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th><th>wo</th></tr></thead>
+<tbody>
+<tr><td>$n$</td><td>die <b>gesuchte</b> Anzahl: Versuche, Tickets, Bonbons pro Tüte, Stichprobenumfang</td><td>überall</td></tr>
+<tr><td>$p$</td><td>Trefferwahrscheinlichkeit pro Versuch (bei Überbuchung: Erscheinquote)</td><td>7.1–7.3</td></tr>
+<tr><td>$q=1-p$</td><td>Wahrscheinlichkeit für <b>keinen</b> Treffer pro Versuch</td><td>7.1</td></tr>
+<tr><td>$p_0$</td><td>geforderte Mindestwahrscheinlichkeit, z. B. 90 %</td><td>7.1</td></tr>
+<tr><td>$N$</td><td>alle Kugeln in der Urne (ohne Zurücklegen)</td><td>7.1</td></tr>
+<tr><td>$M$</td><td>davon Treffer (z. B. rote Kugeln); $N-M$ = Nieten</td><td>7.1</td></tr>
+<tr><td>$k$</td><td>vorhandene Plätze (Sitze, Zimmer)</td><td>7.2</td></tr>
+<tr><td>$\alpha$</td><td>erlaubtes Risiko, z. B. 2,5 % für „zu viele erscheinen“</td><td>7.2</td></tr>
+<tr><td>$z_{1-\alpha}$</td><td>Quantil der Standardnormalverteilung: <a class="tb" href="#tA2">Tabelle A.2</a> (bzw. <a class="tb" href="#tA1">Tabelle A.1</a> rückwärts) oder Inverse Normal mit Fläche 1 − α, σ = 1, μ = 0</td><td>7.2, 7.3</td></tr>
+<tr><td>$u=\sqrt n$</td><td>Hilfsvariable, damit eine quadratische Gleichung entsteht</td><td>7.2</td></tr>
+<tr><td>$m,\ p_1$</td><td>Anzahl der Tüten bzw. Wahrscheinlichkeit, die <b>eine</b> Tüte schaffen muss</td><td>7.3</td></tr>
+<tr><td>$\sigma,\ L_0$</td><td>Standardabweichung bzw. höchstens erlaubte Länge des Konfidenzintervalls</td><td>7.2</td></tr>
+<tr><td>$\Phi(\ldots)$</td><td>Tabellenwert der Standardnormalverteilung aus <a class="tb" href="#tA1">Tabelle A.1</a> (5.1)</td><td>7.2, 7.3</td></tr>
+<tr><td>$\ln$</td><td>natürlicher Logarithmus (Taste ln)</td><td>7.1</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> 6.1 und 6.3 für Normal-Approximation und Stetigkeitskorrektur; 5.1 für Φ und z.</p>
+
+
+<h3><b>7.1</b>MiMiMi: mindestens – mindestens – mindestens</h3>
+<p>„Wie oft <b>mindestens</b>, damit mit <b>mindestens</b> x % <b>mindestens</b> ein Treffer?“ Mit q = 1 − p (Wahrscheinlichkeit für keinen Treffer pro Versuch):</p>
+<p class="from"><b>Kommt von:</b> Gegenereignis (1.3) und Bernoulli-Formel (3.4) mit k = 0 Treffern:</p>
+<div class="f">$$P(\text{mind. 1 Treffer})=1-P(X=0)=1-\binom{n}{0}p^0q^{\,n}=1-q^n$$</div>
+<p class="from"><b>Umgeformt:</b> Bedingung „≥ p₀“ aufstellen, ln auf beide Seiten (7.4), durch ln q teilen:</p>
+<div class="f">$$1-q^n\ge p_0\iff q^n\le 1-p_0\iff n\cdot\ln q\le\ln(1-p_0)\iff n\ge\frac{\ln(1-p_0)}{\ln q}$$</div>
+<div class="trap"><strong>Falle:</strong> Das Zeichen dreht sich beim Teilen durch $\ln q$, weil $\ln q\lt 0$ ist. Ergebnis immer <b>aufrunden</b>.</div>
+<p class="ex">Beispiel: Wie oft würfeln für ≥ 90 % mindestens eine Sechs? $n\ge\frac{\ln 0{,}1}{\ln(5/6)}\approx 12{,}6$, also n = 13.</p>
+<div class="two">
+<section><h4>„mindestens zwei“ (26_2 A1c)</h4><p><b style="color:var(--blue)">Kommt von:</b> $1-P(X=0)-P(X=1)$, beide mit der Bernoulli-Formel, $P(X=1)=\binom n1 p\,q^{n-1}=n\,p\,q^{n-1}$:</p>$$1-q^n-n\,p\,q^{n-1}\ge p_0$$<p class="ex">Nicht mit ln auflösbar: Casio-Tabelle für n durchlaufen lassen.</p></section>
+<section><h4>ohne Zurücklegen (25_2 A1b)</h4><p><b style="color:var(--blue)">Kommt von:</b> $1-P(X=0)$ mit der hypergeometrischen Formel (0.3) und k = 0, denn $\binom M0=1$:</p>$$1-\frac{\binom{N-M}{n}}{\binom{N}{n}}\ge p_0$$<p class="ex">Schrittweise probieren, bis die Bedingung erfüllt ist.</p></section>
+</div>
+<p>Casio-Tabelle: <kbd>MENU</kbd> Tabelle. Als f(x) den Term eintippen, in dem n vorkommt (die Seite der Ungleichung <b>vor</b> dem ≥ p₀), und dabei jedes n durch x ersetzen. Dann Start, Ende, Schritt 1. Erstes x ablesen, bei dem der Wert ≥ p₀ ist.</p>
+<p class="ex">Beispiel 25_2 A1b (36 Kugeln, davon 5 gesuchte, also 31 andere): $1-\frac{\binom{31}{n}}{\binom{36}{n}}\ge p_0$ wird zu f(x) = 1 − 31Cx ÷ 36Cx (nCr = <kbd>SHIFT</kbd> <kbd>÷</kbd>).</p>
+
+<h3><b>7.2</b>Überbuchung: höchstens wie viele?</h3>
+<p>X = Anzahl, die wirklich erscheinen, $X\sim B(n,p)$ mit p = Erscheinquote. k Plätze, Risiko α für „zu viele“.</p>
+<p class="from"><b>Kommt von:</b> $P(X\le k)$ mit Normalverteilung und Stetigkeitskorrektur (6.3), $\mu=n\,p$, $\sigma=\sqrt{n\,p\,(1-p)}$:</p>
+<div class="f">$$P(X\le k)\approx\Phi\Bigl(\frac{k+0{,}5-n\,p}{\sqrt{n\,p\,(1-p)}}\Bigr)$$</div>
+<p class="from"><b>Bedingung:</b> $P(X\gt k)\le\alpha\iff P(X\le k)\ge 1-\alpha$. Φ(…) ist genau dann ≥ 1 − α, wenn das Argument ≥ $z_{1-\alpha}$ ist:</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA2">Tabelle A.2</a>, p = 1 − α (einseitig, nur „zu viele“ ist schlimm). Risiko 2,5 % → $z_{0{,}975}=1{,}96$</p>
+<div class="f">$$\frac{k+0{,}5-n\,p}{\sqrt{n\,p\,(1-p)}}\ge z_{1-\alpha}$$</div>
+<p class="from"><b>Umgeformt:</b> mit dem Nenner multiplizieren, dann $u=\sqrt n$ einsetzen ($n=u^2$, $\sqrt{n\,p\,(1-p)}=u\sqrt{p(1-p)}$):</p>
+<div class="f">$$k+0{,}5-p\,u^2\ge z_{1-\alpha}\sqrt{p(1-p)}\;u\iff p\,u^2+z_{1-\alpha}\sqrt{p(1-p)}\;u-(k+0{,}5)\le 0$$</div>
+<p>Positive Nullstelle mit der pq- oder abc-Formel, dann $n\le u^2$ und <b>abrunden</b>.</p>
+<div class="two">
+<section><h4>Rückwärts (Probeklausur)</h4><p>n ist gegeben, Plätze k gesucht. <b style="color:var(--blue)">Kommt von</b> derselben Ungleichung, nur nach k aufgelöst:</p>$$k\ge n\,p+z_{1-\alpha}\sqrt{n\,p\,(1-p)}-0{,}5$$<p class="ex">aufrunden</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA2">Tabelle A.2</a>, p = 1 − α (einseitig). Risiko 5 % → $z_{0{,}95}=1{,}6449$</p></section>
+<section><h4>Stichprobenumfang</h4><p>KI-Länge L höchstens L₀ (26_1 A2b). <b style="color:var(--blue)">Kommt vom</b> KI bei bekanntem σ (8.2), $\bar x\pm z\frac{\sigma}{\sqrt n}$: Länge = obere − untere Grenze.</p>$$\begin{gathered}L=\frac{2\,z_{1-\alpha/2}\,\sigma}{\sqrt n}\le L_0\\[4pt]\iff\sqrt n\ge\frac{2\,z_{1-\alpha/2}\,\sigma}{L_0}\\[4pt]\iff n\ge\Bigl(\frac{2\,z_{1-\alpha/2}\,\sigma}{L_0}\Bigr)^2\end{gathered}$$<p class="ex">aufrunden</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA2">Tabelle A.2</a>, p = 1 − α/2 (zweiseitig). 95 % → $z_{0{,}975}=1{,}96$</p></section>
+</div>
+<p><mark><b>Rundungsregel:</b> „mindestens n“ → aufrunden. „höchstens n“ (Tickets, Reservierungen) → abrunden.</mark></p>
+
+<h3><b>7.3</b>n gesucht mit Normalverteilung</h3>
+<p>Typ 25_1 A3: „Wie viele Bonbons pro Tüte, damit mit ≥ 95 % <b>alle</b> 30 Tüten mehr rote als grüne enthalten?“ X = Anzahl roter Bonbons in einer Tüte, $X\sim B(n,p)$.</p>
+<ol class="steps">
+<li><b>Ereignis für eine Tüte</b> als Ungleichung: „mehr rote als grüne“ heißt $X\gt\frac n2$.</li>
+<li><b>Alle m Tüten:</b> $p_1^{\,m}\ge 0{,}95$, also muss eine Tüte $p_1\ge 0{,}95^{1/m}$ schaffen (6.4 Zweistufig).</li>
+<li><b>Normalverteilung</b> mit $\mu=n\,p$ und $\sigma=\sqrt{n\,p\,(1-p)}$ einsetzen.</li>
+<li><b>Nach √n auflösen:</b> n kürzt sich zu √n, dann quadrieren und aufrunden.</li>
+</ol>
+<p class="from"><b>Kommt von:</b> $P(X\gt a)=1-P(X\le a)\approx 1-\Phi\bigl(\frac{a-\mu}{\sigma}\bigr)$ (5.2, hier ohne Stetigkeitskorrektur), danach Symmetrie $1-\Phi(-w)=\Phi(w)$:</p>
+<div class="f">$$P\Bigl(X\gt\frac n2\Bigr)\approx 1-\Phi\Bigl(\frac{\frac n2-n\,p}{\sqrt{n\,p\,(1-p)}}\Bigr)=\Phi\Bigl(\frac{(p-\frac12)\sqrt n}{\sqrt{p(1-p)}}\Bigr)\ge p_1$$</div>
+<p class="from"><b>Umgeformt:</b> Im Bruch $\frac n2-n\,p=-(p-\frac12)\,n$ und $\frac{n}{\sqrt n}=\sqrt n$. Φ(…) ≥ p₁ heißt Argument ≥ $z_{p_1}$, dann nach √n auflösen und quadrieren:</p>
+<div class="f">$$\frac{(p-\frac12)\sqrt n}{\sqrt{p(1-p)}}\ge z_{p_1}\quad\Rightarrow\quad n\ge\Bigl(\frac{z_{p_1}\sqrt{p(1-p)}}{p-\frac12}\Bigr)^2$$</div>
+<p class="ex">Das Quantil $z_{p_1}$ mit Inverse Normal (Fläche $p_1$, σ = 1, μ = 0).</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA1">Tabelle A.1</a> rückwärts: im Inneren der Tabelle p₁ suchen, am Rand z ablesen. Liegt p₁ zwischen zwei Werten, interpolieren.</p>
+
+<h3><b>7.4</b>Werkzeug: ln und quadratische Gleichungen</h3>
+<div class="scroll"><table>
+<thead><tr><th>Regel</th><th>Formel</th></tr></thead>
+<tbody>
+<tr><td>Potenz</td><td>$\ln(a^n)=n\ln a$</td></tr>
+<tr><td>Produkt / Quotient</td><td>$\ln(ab)=\ln a+\ln b\qquad \ln\frac ab=\ln a-\ln b$</td></tr>
+<tr><td>Vorzeichen</td><td>$\ln x\lt 0$ für $0\lt x\lt 1$: beim Teilen dreht sich ≤ zu ≥</td></tr>
+<tr><td>pq-Formel</td><td>$x^2+px+q=0\Rightarrow x=-\dfrac p2\pm\sqrt{\Bigl(\dfrac p2\Bigr)^2-q}$</td></tr>
+<tr><td>abc-Formel</td><td>$ax^2+bx+c=0\Rightarrow x=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}$</td></tr>
+</tbody></table></div>
+<p class="ex">Casio: Gleichung mit <kbd>ALPHA</kbd> <kbd>CALC</kbd> (=) eintippen, dann <kbd>SHIFT</kbd> <kbd>CALC</kbd> (SOLVE) mit Startwert.</p>
+
+<!-- ===================== KAPITEL 8 ===================== -->
+<h2 class="kap" id="k8"><span>Kapitel 8</span> · Konfidenzintervalle</h2>
+<p class="lead">Signal: <span class="sig">Stichprobe … folgende Werte</span> <span class="sig">Konfidenzniveau</span> <span class="sig">Konfidenzintervall</span>. Kam in allen drei neuesten Klausuren dran.</p>
+<h4>Die Zeichen in Kapitel 8</h4>
+<div class="scroll"><table class="stack sym">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>$x_1,\ \ldots,\ x_n$</td><td>die einzelnen Messwerte der Stichprobe</td></tr>
+<tr><td>$n$</td><td>Stichprobenumfang: Anzahl der Messwerte</td></tr>
+<tr><td>$\bar x$</td><td>„x quer“: Mittelwert der Stichprobe</td></tr>
+<tr><td>$s,\ s^2$</td><td>Standardabweichung bzw. Varianz der Stichprobe (Casio: sx)</td></tr>
+<tr><td>$\mu$</td><td>der unbekannte wahre Erwartungswert, für den das Intervall gesucht ist</td></tr>
+<tr><td>$\sigma,\ \sigma^2$</td><td>wahre Standardabweichung bzw. Varianz (manchmal bekannt, sonst gesucht)</td></tr>
+<tr><td>$1-\alpha$</td><td>Konfidenzniveau, z. B. 95 % → α = 0,05</td></tr>
+<tr><td>$z_{1-\alpha/2}$</td><td>Quantil der Standardnormalverteilung (<a class="tb" href="#tA2">Tabelle A.2</a> oder Inverse Normal mit σ = 1, μ = 0)</td></tr>
+<tr><td>$t_{n-1;\,1-\alpha/2}$</td><td>t-Quantil mit n − 1 Freiheitsgraden (<a class="tb" href="#tA3">Tabelle A.3</a>)</td></tr>
+<tr><td>$\chi^2_{n-1;\,p}$</td><td>Chi-Quadrat-Quantil mit n − 1 Freiheitsgraden (<a class="tb" href="#tA4">Tabelle A.4</a>)</td></tr>
+<tr><td>$F_{p}(m,n)$</td><td>F-Quantil mit den Freiheitsgraden m und n (<a class="tb" href="#tA5">Tabelle A.5</a>)</td></tr>
+<tr><td>$n_1,\ n_2,\ \bar x_1,\ \bar x_2,\ s_1,\ s_2$</td><td>Umfang, Mittelwert und Standardabweichung der 1. bzw. 2. Stichprobe</td></tr>
+<tr><td>$s_p$</td><td>gepoolte (gemeinsame) Standardabweichung beider Stichproben</td></tr>
+<tr><td>$L,\ L_0$</td><td>Länge des Intervalls (obere minus untere Grenze) bzw. erlaubte Höchstlänge</td></tr>
+<tr><td>$\sum$</td><td>Summe über alle Messwerte</td></tr>
+</tbody></table></div>
+<p class="ex"><b>Brauchst du auch:</b> <a href="#anhang">Anhang</a> (Quantiltabellen, A.0 „Welche Tabelle wann?“); Casio-Statistik-Modus in Kapitel 9.</p>
+
+
+<h3><b>8.1</b>Die Idee: Fläche 1 − α in der Mitte</h3>
+<figure><svg class="dg" viewBox="0 0 760 220" role="img" aria-label="Konfidenzintervall Flächen"><path class="ar" d="M234.4,156.0 L238.0,154.1 L241.7,152.1 L245.3,149.9 L249.0,147.6 L252.6,145.2 L256.2,142.6 L259.9,139.9 L263.5,137.1 L267.2,134.1 L270.8,131.0 L274.4,127.8 L278.1,124.4 L281.7,121.0 L285.4,117.4 L289.0,113.8 L292.6,110.1 L296.3,106.3 L299.9,102.5 L303.6,98.6 L307.2,94.8 L310.8,90.9 L314.5,87.1 L318.1,83.4 L321.8,79.6 L325.4,76.0 L329.0,72.5 L332.7,69.2 L336.3,65.9 L340.0,62.9 L343.6,60.0 L347.2,57.4 L350.9,54.9 L354.5,52.8 L358.2,50.8 L361.8,49.2 L365.4,47.8 L369.1,46.7 L372.7,46.0 L376.4,45.5 L380.0,45.3 L383.6,45.5 L387.3,46.0 L390.9,46.7 L394.6,47.8 L398.2,49.2 L401.8,50.8 L405.5,52.8 L409.1,54.9 L412.8,57.4 L416.4,60.0 L420.0,62.9 L423.7,65.9 L427.3,69.2 L431.0,72.5 L434.6,76.0 L438.2,79.6 L441.9,83.4 L445.5,87.1 L449.2,90.9 L452.8,94.8 L456.4,98.6 L460.1,102.5 L463.7,106.3 L467.4,110.1 L471.0,113.8 L474.6,117.4 L478.3,121.0 L481.9,124.4 L485.6,127.8 L489.2,131.0 L492.8,134.1 L496.5,137.1 L500.1,139.9 L503.8,142.6 L507.4,145.2 L511.0,147.6 L514.7,149.9 L518.3,152.1 L522.0,154.1 L525.6,156.0 L525.6,175.0 L234.4,175.0 Z"/><path class="tl" d="M120.0,174.7 L121.4,174.7 L122.9,174.7 L124.3,174.7 L125.7,174.6 L127.1,174.6 L128.6,174.6 L130.0,174.5 L131.4,174.5 L132.9,174.5 L134.3,174.5 L135.7,174.4 L137.2,174.4 L138.6,174.3 L140.0,174.3 L141.4,174.3 L142.9,174.2 L144.3,174.2 L145.7,174.1 L147.2,174.0 L148.6,174.0 L150.0,173.9 L151.5,173.9 L152.9,173.8 L154.3,173.7 L155.8,173.6 L157.2,173.6 L158.6,173.5 L160.0,173.4 L161.5,173.3 L162.9,173.2 L164.3,173.1 L165.8,173.0 L167.2,172.9 L168.6,172.7 L170.1,172.6 L171.5,172.5 L172.9,172.3 L174.3,172.2 L175.8,172.0 L177.2,171.9 L178.6,171.7 L180.1,171.5 L181.5,171.4 L182.9,171.2 L184.3,171.0 L185.8,170.7 L187.2,170.5 L188.6,170.3 L190.1,170.1 L191.5,169.8 L192.9,169.6 L194.4,169.3 L195.8,169.0 L197.2,168.7 L198.6,168.4 L200.1,168.1 L201.5,167.8 L202.9,167.4 L204.4,167.1 L205.8,166.7 L207.2,166.3 L208.7,165.9 L210.1,165.5 L211.5,165.1 L213.0,164.7 L214.4,164.2 L215.8,163.7 L217.2,163.2 L218.7,162.7 L220.1,162.2 L221.5,161.7 L223.0,161.1 L224.4,160.5 L225.8,160.0 L227.2,159.3 L228.7,158.7 L230.1,158.1 L231.5,157.4 L233.0,156.7 L234.4,156.0 L234.4,175.0 L120.0,175.0 Z"/><path class="tl" d="M525.6,156.0 L527.0,156.7 L528.5,157.4 L529.9,158.1 L531.3,158.7 L532.8,159.3 L534.2,160.0 L535.6,160.5 L537.0,161.1 L538.5,161.7 L539.9,162.2 L541.3,162.7 L542.8,163.2 L544.2,163.7 L545.6,164.2 L547.0,164.7 L548.5,165.1 L549.9,165.5 L551.3,165.9 L552.8,166.3 L554.2,166.7 L555.6,167.1 L557.1,167.4 L558.5,167.8 L559.9,168.1 L561.4,168.4 L562.8,168.7 L564.2,169.0 L565.6,169.3 L567.1,169.6 L568.5,169.8 L569.9,170.1 L571.4,170.3 L572.8,170.5 L574.2,170.7 L575.6,171.0 L577.1,171.2 L578.5,171.4 L579.9,171.5 L581.4,171.7 L582.8,171.9 L584.2,172.0 L585.7,172.2 L587.1,172.3 L588.5,172.5 L590.0,172.6 L591.4,172.7 L592.8,172.9 L594.2,173.0 L595.7,173.1 L597.1,173.2 L598.5,173.3 L600.0,173.4 L601.4,173.5 L602.8,173.6 L604.2,173.6 L605.7,173.7 L607.1,173.8 L608.5,173.9 L610.0,173.9 L611.4,174.0 L612.8,174.0 L614.3,174.1 L615.7,174.2 L617.1,174.2 L618.5,174.3 L620.0,174.3 L621.4,174.3 L622.8,174.4 L624.3,174.4 L625.7,174.5 L627.1,174.5 L628.6,174.5 L630.0,174.5 L631.4,174.6 L632.9,174.6 L634.3,174.6 L635.7,174.7 L637.1,174.7 L638.6,174.7 L640.0,174.7 L640.0,175.0 L525.6,175.0 Z"/><path class="cv" d="M120.0,174.7 L124.3,174.7 L128.7,174.6 L133.0,174.5 L137.3,174.4 L141.7,174.2 L146.0,174.1 L150.3,173.9 L154.7,173.7 L159.0,173.4 L163.3,173.2 L167.7,172.8 L172.0,172.4 L176.3,172.0 L180.7,171.5 L185.0,170.9 L189.3,170.2 L193.7,169.4 L198.0,168.6 L202.3,167.6 L206.7,166.5 L211.0,165.3 L215.3,163.9 L219.7,162.4 L224.0,160.7 L228.3,158.9 L232.7,156.9 L237.0,154.7 L241.3,152.3 L245.7,149.7 L250.0,147.0 L254.3,144.0 L258.7,140.8 L263.0,137.5 L267.3,134.0 L271.7,130.2 L276.0,126.3 L280.3,122.3 L284.7,118.1 L289.0,113.8 L293.3,109.4 L297.7,104.8 L302.0,100.3 L306.3,95.7 L310.7,91.1 L315.0,86.6 L319.3,82.1 L323.7,77.7 L328.0,73.5 L332.3,69.5 L336.7,65.6 L341.0,62.0 L345.3,58.7 L349.7,55.7 L354.0,53.0 L358.3,50.7 L362.7,48.8 L367.0,47.3 L371.3,46.2 L375.7,45.6 L380.0,45.3 L384.3,45.6 L388.7,46.2 L393.0,47.3 L397.3,48.8 L401.7,50.7 L406.0,53.0 L410.3,55.7 L414.7,58.7 L419.0,62.0 L423.3,65.6 L427.7,69.5 L432.0,73.5 L436.3,77.7 L440.7,82.1 L445.0,86.6 L449.3,91.1 L453.7,95.7 L458.0,100.3 L462.3,104.8 L466.7,109.4 L471.0,113.8 L475.3,118.1 L479.7,122.3 L484.0,126.3 L488.3,130.2 L492.7,134.0 L497.0,137.5 L501.3,140.8 L505.7,144.0 L510.0,147.0 L514.3,149.7 L518.7,152.3 L523.0,154.7 L527.3,156.9 L531.7,158.9 L536.0,160.7 L540.3,162.4 L544.7,163.9 L549.0,165.3 L553.3,166.5 L557.7,167.6 L562.0,168.6 L566.3,169.4 L570.7,170.2 L575.0,170.9 L579.3,171.5 L583.7,172.0 L588.0,172.4 L592.3,172.8 L596.7,173.2 L601.0,173.4 L605.3,173.7 L609.7,173.9 L614.0,174.1 L618.3,174.2 L622.7,174.4 L627.0,174.5 L631.3,174.6 L635.7,174.7 L640.0,174.7"/><line class="ax" x1="120" x2="640" y1="175" y2="175"/><text class="n" x="380.0" y="140" style="font-size:16px">1 − α</text><text class="b" x="380.0" y="158">Konfidenzniveau</text><text class="n" x="186.85714285714283" y="150" style="fill:var(--red)">α/2</text><text class="n" x="573.1428571428571" y="150" style="fill:var(--red)">α/2</text><text class="b" x="234.4" y="194">(α/2)-Quantil</text><text class="b" x="525.6" y="194">(1 − α/2)-Quantil</text><text class="t" x="120" y="24">Zweiseitig: in der Mitte 1 − α, an jedem Rand α/2</text><text class="s" x="380" y="214">Kurve = Verteilung von Z (σ bekannt) bzw. T (σ unbekannt), nicht der Messwerte</text></svg></figure>
+<p><mark>Zweiseitig zum Niveau 1 − α braucht man immer das <b>(1 − α/2)-Quantil</b>.</mark> 95 % → 0,975-Quantil, 99 % → 0,995-Quantil, 97,5 % → 0,9875-Quantil. Ablesen: z in <a class="tb" href="#tA2">Tabelle A.2</a>, t in <a class="tb" href="#tA3">Tabelle A.3</a>, χ² in <a class="tb" href="#tA4">Tabelle A.4</a>.</p>
+<p>Stichprobe zuerst auswerten. Casio: <kbd>MENU</kbd> → <kbd>6</kbd> (Statistik) → <kbd>1</kbd> (1-Variable) → Werte eingeben → <kbd>OPTN</kbd> → <kbd>3</kbd> (1-Variable-Berechnung). Dort stehen $\bar x$ und <b>sx</b>. Oder von Hand:</p>
+<div class="f">$$\bar x=\frac1n\sum x_i\qquad s^2=\frac{1}{n-1}\sum\bigl(x_i-\bar x\bigr)^2$$</div>
+<div class="trap"><strong>Falle Casio:</strong> Für s den Wert <b>sx</b> nehmen (Teiler n − 1), nicht σx.</div>
+
+<h3><b>8.2</b>Vier Fälle</h3>
+<div class="two">
+<section><h4>μ, σ bekannt</h4><p class="when"><b>Wann?</b> Intervall für den <b>Erwartungswert μ</b> gesucht, und die Aufgabe <b>gibt σ vor</b> („die Standardabweichung beträgt bekanntlich …“).</p><p>26_1 A2a</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA2">Tabelle A.2</a>, p = 1 − α/2</p><p class="ex"><b>Umfang n gesucht</b> („Intervall höchstens L₀ lang“)? Formel in 7.2, Karte „Stichprobenumfang“.</p>$$\bar x\pm z_{1-\alpha/2}\cdot\frac{\sigma}{\sqrt n}$$</section>
+<section><h4>μ, σ unbekannt</h4><p class="when"><b>Wann?</b> Intervall für den <b>Erwartungswert μ</b> gesucht, aber σ ist <b>nicht</b> gegeben, nur Messwerte. s aus der Stichprobe berechnen.</p><p>25_3 A3a</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA3">Tabelle A.3</a>, Zeile m = n − 1, Spalte p = 1 − α/2</p>$$\bar x\pm t_{n-1;\,1-\alpha/2}\cdot\frac{s}{\sqrt n}$$</section>
+<section><h4>Varianz σ² (bzw. σ)</h4><p class="when"><b>Wann?</b> Intervall für die <b>Streuung</b> gesucht: für die Varianz σ² oder die Standardabweichung σ („Genauigkeit“, „Schwankung“ der Maschine).</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA4">Tabelle A.4</a>, Zeile m = n − 1, <b>zwei</b> Spalten: p = α/2 und p = 1 − α/2</p><p>Für σ die Wurzel ziehen (25_3 A3b)</p>$$\Biggl[\frac{(n-1)\,s^2}{\chi^2_{n-1;\,1-\alpha/2}}\ ;\ \frac{(n-1)\,s^2}{\chi^2_{n-1;\,\alpha/2}}\Biggr]$$</section>
+<section><h4>Differenz μ₁ − μ₂, gleiche Varianz</h4><p class="when"><b>Wann?</b> <b>Zwei Stichproben</b> sollen verglichen werden („unterscheiden sich … signifikant?“), gleiche Varianz darf angenommen werden.</p><p class="th"><b>Ablesen:</b> <a class="tb" href="#tA3">Tabelle A.3</a>, Zeile m = n₁ + n₂ − 2, Spalte p = 1 − α/2</p><p>Gepoolte Varianz (26_2 A2)</p>$$s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}$$$$\bar x_1-\bar x_2\pm t_{n_1+n_2-2;\,1-\alpha/2}\cdot s_p\sqrt{\frac1{n_1}+\frac1{n_2}}$$</section>
+</div>
+<div class="trap"><strong>Falle χ²:</strong> Die Verteilung ist nicht symmetrisch, man braucht <b>zwei</b> Quantile. Das große Quantil steht im Nenner der <b>unteren</b> Grenze.</div>
+<details style="margin:10px 0" open><summary><b>Falls dran: Varianzquotient σ₁²/σ₂² (F-Verteilung)</b></summary>
+<p class="when"><b>Wann?</b> Zwei Stichproben, und es geht um ihre <b>Streuungen</b>: „Streut Maschine 1 stärker als Maschine 2?“</p>
+<div class="f">$$\Biggl[\frac{s_1^2/s_2^2}{F_{1-\alpha/2}(n_1-1,\,n_2-1)}\ ;\ \frac{s_1^2}{s_2^2}\cdot F_{1-\alpha/2}(n_2-1,\,n_1-1)\Biggr]$$</div>
+<p class="th"><b>Ablesen:</b> <a class="tb" href="#tA5">Tabelle A.5</a> (b für p = 0,975 bei 95 %), Zeile m₁ = n₁ − 1, Spalte m₂ = n₂ − 1</p><p class="ex">Fehlende Werte: $F_{\alpha}(m,n)=\dfrac{1}{F_{1-\alpha}(n,m)}$</p></details>
+
+<h3><b>8.3</b>Interpretation</h3>
+<div class="say"><b>Zum Abschreiben</b>Das Intervall [a; b] überdeckt den unbekannten Erwartungswert μ mit einer Sicherheit von 95 %: Bei vielen Stichproben würden etwa 95 % der so berechneten Intervalle μ enthalten.</div>
+<div class="say"><b>Bei einer Differenz μ₁ − μ₂</b>Liegt 0 <b>nicht</b> im Intervall, unterscheiden sich die Erwartungswerte signifikant. Sind beide Grenzen negativ, ist μ₂ größer als μ₁, sind beide positiv, ist μ₁ größer. Liegt 0 im Intervall, lässt sich kein Unterschied nachweisen.</div>
+
+<!-- ===================== KAPITEL 9 ===================== -->
+<h2 class="kap" id="k9"><span>Kapitel 9</span> · Casio fx-991DE X</h2>
+<p class="lead">Die wichtigsten Funktionen für die Klausur. Tastenwege vorher einmal am eigenen Rechner durchprobieren.</p>
+<h4>Die Zeichen in Kapitel 9</h4>
+<div class="scroll"><table class="stack sym">
+<thead><tr><th>Zeichen</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>x</td><td>beim Casio: die Anzahl k, für die P(X = k) bzw. P(X ≤ k) gesucht ist</td></tr>
+<tr><td>N</td><td>beim Casio: die Anzahl Versuche n der Binomialverteilung</td></tr>
+<tr><td>p</td><td>Trefferwahrscheinlichkeit pro Versuch</td></tr>
+<tr><td>λ</td><td>Poisson-Parameter (mittlere Anzahl)</td></tr>
+<tr><td>σ, μ</td><td>Standardabweichung und Erwartungswert der Normalverteilung</td></tr>
+<tr><td>VD / KD</td><td>Verteilungsdichte P(X = x) / kumulierte Verteilung P(X ≤ x)</td></tr>
+</tbody></table></div>
+
+<div class="scroll"><table class="stack q">
+<thead><tr><th>Funktion</th><th>So geht's</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td>Binomial-KD</td><td><kbd>MENU</kbd> Verteilungsfunktionen → Binomial-KD → Variable: x, N, p</td><td>$P(X\le x)$ exakt (26_2 A3a)</td></tr>
+<tr><td>Binomial-VD</td><td>wie oben, Binomial-VD</td><td>$P(X=x)$</td></tr>
+<tr><td>Poisson-KD / -VD</td><td>Verteilungsfunktionen → Poisson-KD bzw. -VD: x, λ</td><td>$P(X\le x)$ bzw. $P(X=x)$</td></tr>
+<tr><td>Normal-KD</td><td>Verteilungsfunktionen → Normal-KD: Untere, Obere, σ, μ</td><td>$P(a\le X\le b)$; −∞ als −1 × 10⁹⁹</td></tr>
+<tr><td>Inverse Normal</td><td>Verteilungsfunktionen → Inverse Normal: Fläche, σ, μ</td><td>Quantil; Fläche = links davon</td></tr>
+<tr><td>Statistik</td><td><kbd>MENU</kbd> → <kbd>6</kbd> (Statistik) → <kbd>1</kbd> (1-Variable) → Werte eingeben → <kbd>OPTN</kbd> → <kbd>3</kbd> (1-Variable-Berechnung)</td><td>$\bar x$ und <b>sx</b> für Konfidenzintervalle</td></tr>
+<tr><td>Tabelle</td><td><kbd>MENU</kbd> Tabelle → f(x) eingeben, Start, Ende, Schritt</td><td>MiMiMi, „n gesucht“ durchprobieren</td></tr>
+<tr><td>SOLVE</td><td>Gleichung mit <kbd>ALPHA</kbd> <kbd>CALC</kbd> (=), dann <kbd>SHIFT</kbd> <kbd>CALC</kbd></td><td>Quantil aus F(x) = p, Poisson-Gleichungen</td></tr>
+<tr><td>nCr / nPr / x!</td><td><kbd>SHIFT</kbd> <kbd>÷</kbd> · <kbd>SHIFT</kbd> <kbd>×</kbd> · <kbd>SHIFT</kbd> <kbd>x⁻¹</kbd></td><td>Kombinatorik</td></tr>
+<tr><td>Σ (Summe)</td><td><kbd>SHIFT</kbd> + Taste mit Σ darüber (log□□). Eingabe Σ(f(x)) mit Start- und Endwert; die Laufvariable muss x heißen</td><td>E(X), E(X²), Summen von Wahrscheinlichkeiten</td></tr>
+<tr><td>∫ (Integral)</td><td>Integral-Taste, Funktion in x, untere und obere Grenze</td><td>Kontrolle von E, Var und Wahrscheinlichkeiten bei Dichten</td></tr>
+<tr><td>E(X) über Statistik</td><td><kbd>SHIFT</kbd> <kbd>MENU</kbd> (Setup) → Statistik → Häufigkeit <b>Ein</b>; dann Statistik-Modus: x-Werte und als Häufigkeit die Anzahl der Fälle (z. B. von 36) eingeben</td><td>$\bar x=E(X)$, σx = σ der Verteilung</td></tr>
+</tbody></table></div>
+<div class="trap"><strong>Kann der Rechner nicht:</strong> t-, χ²- und F-Quantile sowie eine inverse Binomialverteilung. Diese Quantile aus <a class="tb" href="#tA3">Tabelle A.3</a> (t), <a class="tb" href="#tA4">Tabelle A.4</a> (χ²) und <a class="tb" href="#tA5">Tabelle A.5</a> (F) ablesen.</div>
+
+<!-- ===================== ANHANG ===================== -->
+<style>
+.qt{font-variant-numeric:tabular-nums;font-size:13px;width:100%}
+.qt th,.qt td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.qt thead th{color:var(--blue);font-weight:700;border-bottom:2px solid var(--blue)}
+.qt tbody th{color:var(--blue);font-weight:700;text-align:right}
+.qt tbody tr:nth-child(even){background:var(--bbg)}
+.qt.small{font-size:11.5px}.qt.small th,.qt.small td{padding:2px 4px}
+.tabtip{font-size:14.5px}
+.apx{break-before:page}
+@media print{.qt{font-size:8pt;line-height:1.12}.qt.small{font-size:7.1pt;line-height:1.05}.qt th,.qt td{padding:0.5px 3px}.apx{break-before:page}.tabtip{font-size:9pt}}
+</style>
+<h2 class="kap" id="anhang"><span>Anhang</span> · Tabellen</h2>
+<p class="lead">Alle Tabellen haben dasselbe Format wie die Klausurtabellen. Unter jeder Tabelle steht, wie man Werte bekommt, die nicht direkt drinstehen.</p>
+
+<h3 id="tA0"><b>A.0</b>Welche Tabelle brauche ich wann?</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Situation</th><th>Tabelle</th><th>Freiheitsgrade</th><th>Kapitel</th></tr></thead>
+<tbody>
+<tr><td>Wahrscheinlichkeit bei Normalverteilung oder Normal-Approximation: z ausrechnen, Fläche gesucht</td><td><b>A.1 Φ(z)</b> vorwärts</td><td>keine</td><td>5, 6</td></tr>
+<tr><td>Grenze gesucht: Toleranzgrenzen, Überbuchung, „wie viele mindestens“, Konfidenzintervall mit bekanntem σ</td><td><b>A.2 z<sub>p</sub></b> (= Φ rückwärts)</td><td>keine</td><td>5.3, 7, 8.2</td></tr>
+<tr><td>Konfidenzintervall für μ, σ unbekannt</td><td><b>A.3 t</b></td><td>m = n − 1</td><td>8.2</td></tr>
+<tr><td>Konfidenzintervall für μ₁ − μ₂ (zwei Stichproben, gleiche Varianz)</td><td><b>A.3 t</b></td><td>m = n₁ + n₂ − 2</td><td>8.2</td></tr>
+<tr><td>Konfidenzintervall für die Varianz σ² bzw. Standardabweichung σ</td><td><b>A.4 χ²</b> (zwei Werte)</td><td>m = n − 1</td><td>8.2</td></tr>
+<tr><td>Konfidenzintervall für den Varianzquotienten σ₁²/σ₂²</td><td><b>A.5 F</b></td><td>m₁ = n₁ − 1, m₂ = n₂ − 1</td><td>8.2</td></tr>
+</tbody></table></div>
+<p><mark><b>Welches p ablesen?</b> Zweiseitig zum Niveau 1 − α immer das (1 − α/2)-Quantil, einseitig („höchstens“, „Risiko höchstens 5 %“) das (1 − α)-Quantil. Bei χ² zusätzlich das α/2-Quantil.</mark></p>
+
+<p><b>Konfidenzniveau → Quantil</b> (zum schnellen Ablesen):</p>
+<div class="scroll"><table class="qt"><thead><tr><th>Niveau 1 − α</th><th>α</th><th>1 − α/2</th><th>z<sub>1−α/2</sub> (zweiseitig)</th><th>z<sub>1−α</sub> (einseitig)</th></tr></thead><tbody><tr><th>90 %</th><td>0,1</td><td>0,95</td><td>1,645</td><td>1,282</td></tr><tr><th>95 %</th><td>0,05</td><td>0,975</td><td>1,960</td><td>1,645</td></tr><tr><th>97,5 %</th><td>0,025</td><td>0,9875</td><td>2,241</td><td>1,960</td></tr><tr><th>98 %</th><td>0,02</td><td>0,99</td><td>2,326</td><td>2,054</td></tr><tr><th>99 %</th><td>0,01</td><td>0,995</td><td>2,576</td><td>2,326</td></tr><tr><th>99,9 %</th><td>0,001</td><td>0,9995</td><td>3,291</td><td>3,090</td></tr></tbody></table></div>
+<h3 id="tA1" class="apx"><b>A.1</b>Standardnormalverteilung Φ(z)</h3>
+<p class="tabtip">$\Phi(z)=P(Z\le z)$ für $Z\sim N(0,1)$ = Fläche links von z. Zeile = z bis zur ersten Nachkommastelle, Spalte = zweite Nachkommastelle. Beispiel: $\Phi(2{,}36)=0{,}990863$ (Zeile 2,3, Spalte 0,06).</p>
+<div class="scroll"><table class="qt small"><thead><tr><th>z</th><th>0.00</th><th>0.01</th><th>0.02</th><th>0.03</th><th>0.04</th><th>0.05</th><th>0.06</th><th>0.07</th><th>0.08</th><th>0.09</th></tr></thead><tbody><tr><th>0.0</th><td>0.500000</td><td>0.503989</td><td>0.507978</td><td>0.511966</td><td>0.515953</td><td>0.519939</td><td>0.523922</td><td>0.527903</td><td>0.531881</td><td>0.535856</td></tr><tr><th>0.1</th><td>0.539828</td><td>0.543795</td><td>0.547758</td><td>0.551717</td><td>0.555670</td><td>0.559618</td><td>0.563559</td><td>0.567495</td><td>0.571424</td><td>0.575345</td></tr><tr><th>0.2</th><td>0.579260</td><td>0.583166</td><td>0.587064</td><td>0.590954</td><td>0.594835</td><td>0.598706</td><td>0.602568</td><td>0.606420</td><td>0.610261</td><td>0.614092</td></tr><tr><th>0.3</th><td>0.617911</td><td>0.621720</td><td>0.625516</td><td>0.629300</td><td>0.633072</td><td>0.636831</td><td>0.640576</td><td>0.644309</td><td>0.648027</td><td>0.651732</td></tr><tr><th>0.4</th><td>0.655422</td><td>0.659097</td><td>0.662757</td><td>0.666402</td><td>0.670031</td><td>0.673645</td><td>0.677242</td><td>0.680822</td><td>0.684386</td><td>0.687933</td></tr><tr><th>0.5</th><td>0.691462</td><td>0.694974</td><td>0.698468</td><td>0.701944</td><td>0.705401</td><td>0.708840</td><td>0.712260</td><td>0.715661</td><td>0.719043</td><td>0.722405</td></tr><tr><th>0.6</th><td>0.725747</td><td>0.729069</td><td>0.732371</td><td>0.735653</td><td>0.738914</td><td>0.742154</td><td>0.745373</td><td>0.748571</td><td>0.751748</td><td>0.754903</td></tr><tr><th>0.7</th><td>0.758036</td><td>0.761148</td><td>0.764238</td><td>0.767305</td><td>0.770350</td><td>0.773373</td><td>0.776373</td><td>0.779350</td><td>0.782305</td><td>0.785236</td></tr><tr><th>0.8</th><td>0.788145</td><td>0.791030</td><td>0.793892</td><td>0.796731</td><td>0.799546</td><td>0.802337</td><td>0.805105</td><td>0.807850</td><td>0.810570</td><td>0.813267</td></tr><tr><th>0.9</th><td>0.815940</td><td>0.818589</td><td>0.821214</td><td>0.823814</td><td>0.826391</td><td>0.828944</td><td>0.831472</td><td>0.833977</td><td>0.836457</td><td>0.838913</td></tr><tr><th>1.0</th><td>0.841345</td><td>0.843752</td><td>0.846136</td><td>0.848495</td><td>0.850830</td><td>0.853141</td><td>0.855428</td><td>0.857690</td><td>0.859929</td><td>0.862143</td></tr><tr><th>1.1</th><td>0.864334</td><td>0.866500</td><td>0.868643</td><td>0.870762</td><td>0.872857</td><td>0.874928</td><td>0.876976</td><td>0.879000</td><td>0.881000</td><td>0.882977</td></tr><tr><th>1.2</th><td>0.884930</td><td>0.886861</td><td>0.888768</td><td>0.890651</td><td>0.892512</td><td>0.894350</td><td>0.896165</td><td>0.897958</td><td>0.899727</td><td>0.901475</td></tr><tr><th>1.3</th><td>0.903200</td><td>0.904902</td><td>0.906582</td><td>0.908241</td><td>0.909877</td><td>0.911492</td><td>0.913085</td><td>0.914657</td><td>0.916207</td><td>0.917736</td></tr><tr><th>1.4</th><td>0.919243</td><td>0.920730</td><td>0.922196</td><td>0.923641</td><td>0.925066</td><td>0.926471</td><td>0.927855</td><td>0.929219</td><td>0.930563</td><td>0.931888</td></tr><tr><th>1.5</th><td>0.933193</td><td>0.934478</td><td>0.935745</td><td>0.936992</td><td>0.938220</td><td>0.939429</td><td>0.940620</td><td>0.941792</td><td>0.942947</td><td>0.944083</td></tr><tr><th>1.6</th><td>0.945201</td><td>0.946301</td><td>0.947384</td><td>0.948449</td><td>0.949497</td><td>0.950529</td><td>0.951543</td><td>0.952540</td><td>0.953521</td><td>0.954486</td></tr><tr><th>1.7</th><td>0.955435</td><td>0.956367</td><td>0.957284</td><td>0.958185</td><td>0.959070</td><td>0.959941</td><td>0.960796</td><td>0.961636</td><td>0.962462</td><td>0.963273</td></tr><tr><th>1.8</th><td>0.964070</td><td>0.964852</td><td>0.965620</td><td>0.966375</td><td>0.967116</td><td>0.967843</td><td>0.968557</td><td>0.969258</td><td>0.969946</td><td>0.970621</td></tr><tr><th>1.9</th><td>0.971283</td><td>0.971933</td><td>0.972571</td><td>0.973197</td><td>0.973810</td><td>0.974412</td><td>0.975002</td><td>0.975581</td><td>0.976148</td><td>0.976705</td></tr><tr><th>2.0</th><td>0.977250</td><td>0.977784</td><td>0.978308</td><td>0.978822</td><td>0.979325</td><td>0.979818</td><td>0.980301</td><td>0.980774</td><td>0.981237</td><td>0.981691</td></tr><tr><th>2.1</th><td>0.982136</td><td>0.982571</td><td>0.982997</td><td>0.983414</td><td>0.983823</td><td>0.984222</td><td>0.984614</td><td>0.984997</td><td>0.985371</td><td>0.985738</td></tr><tr><th>2.2</th><td>0.986097</td><td>0.986447</td><td>0.986791</td><td>0.987126</td><td>0.987455</td><td>0.987776</td><td>0.988089</td><td>0.988396</td><td>0.988696</td><td>0.988989</td></tr><tr><th>2.3</th><td>0.989276</td><td>0.989556</td><td>0.989830</td><td>0.990097</td><td>0.990358</td><td>0.990613</td><td>0.990863</td><td>0.991106</td><td>0.991344</td><td>0.991576</td></tr><tr><th>2.4</th><td>0.991802</td><td>0.992024</td><td>0.992240</td><td>0.992451</td><td>0.992656</td><td>0.992857</td><td>0.993053</td><td>0.993244</td><td>0.993431</td><td>0.993613</td></tr><tr><th>2.5</th><td>0.993790</td><td>0.993963</td><td>0.994132</td><td>0.994297</td><td>0.994457</td><td>0.994614</td><td>0.994766</td><td>0.994915</td><td>0.995060</td><td>0.995201</td></tr><tr><th>2.6</th><td>0.995339</td><td>0.995473</td><td>0.995604</td><td>0.995731</td><td>0.995855</td><td>0.995975</td><td>0.996093</td><td>0.996207</td><td>0.996319</td><td>0.996427</td></tr><tr><th>2.7</th><td>0.996533</td><td>0.996636</td><td>0.996736</td><td>0.996833</td><td>0.996928</td><td>0.997020</td><td>0.997110</td><td>0.997197</td><td>0.997282</td><td>0.997365</td></tr><tr><th>2.8</th><td>0.997445</td><td>0.997523</td><td>0.997599</td><td>0.997673</td><td>0.997744</td><td>0.997814</td><td>0.997882</td><td>0.997948</td><td>0.998012</td><td>0.998074</td></tr><tr><th>2.9</th><td>0.998134</td><td>0.998193</td><td>0.998250</td><td>0.998305</td><td>0.998359</td><td>0.998411</td><td>0.998462</td><td>0.998511</td><td>0.998559</td><td>0.998605</td></tr><tr><th>3.0</th><td>0.998650</td><td>0.998694</td><td>0.998736</td><td>0.998777</td><td>0.998817</td><td>0.998856</td><td>0.998893</td><td>0.998930</td><td>0.998965</td><td>0.998999</td></tr><tr><th>3.1</th><td>0.999032</td><td>0.999065</td><td>0.999096</td><td>0.999126</td><td>0.999155</td><td>0.999184</td><td>0.999211</td><td>0.999238</td><td>0.999264</td><td>0.999289</td></tr><tr><th>3.2</th><td>0.999313</td><td>0.999336</td><td>0.999359</td><td>0.999381</td><td>0.999402</td><td>0.999423</td><td>0.999443</td><td>0.999462</td><td>0.999481</td><td>0.999499</td></tr><tr><th>3.3</th><td>0.999517</td><td>0.999534</td><td>0.999550</td><td>0.999566</td><td>0.999581</td><td>0.999596</td><td>0.999610</td><td>0.999624</td><td>0.999638</td><td>0.999651</td></tr><tr><th>3.4</th><td>0.999663</td><td>0.999675</td><td>0.999687</td><td>0.999698</td><td>0.999709</td><td>0.999720</td><td>0.999730</td><td>0.999740</td><td>0.999749</td><td>0.999758</td></tr><tr><th>3.5</th><td>0.999767</td><td>0.999776</td><td>0.999784</td><td>0.999792</td><td>0.999800</td><td>0.999807</td><td>0.999815</td><td>0.999822</td><td>0.999828</td><td>0.999835</td></tr><tr><th>3.6</th><td>0.999841</td><td>0.999847</td><td>0.999853</td><td>0.999858</td><td>0.999864</td><td>0.999869</td><td>0.999874</td><td>0.999879</td><td>0.999883</td><td>0.999888</td></tr><tr><th>3.7</th><td>0.999892</td><td>0.999896</td><td>0.999900</td><td>0.999904</td><td>0.999908</td><td>0.999912</td><td>0.999915</td><td>0.999918</td><td>0.999922</td><td>0.999925</td></tr><tr><th>3.8</th><td>0.999928</td><td>0.999931</td><td>0.999933</td><td>0.999936</td><td>0.999938</td><td>0.999941</td><td>0.999943</td><td>0.999946</td><td>0.999948</td><td>0.999950</td></tr><tr><th>3.9</th><td>0.999952</td><td>0.999954</td><td>0.999956</td><td>0.999958</td><td>0.999959</td><td>0.999961</td><td>0.999963</td><td>0.999964</td><td>0.999966</td><td>0.999967</td></tr><tr><th>4.0</th><td>0.999968</td><td>0.999970</td><td>0.999971</td><td>0.999972</td><td>0.999973</td><td>0.999974</td><td>0.999975</td><td>0.999976</td><td>0.999977</td><td>0.999978</td></tr><tr><th>4.1</th><td>0.999979</td><td>0.999980</td><td>0.999981</td><td>0.999982</td><td>0.999983</td><td>0.999983</td><td>0.999984</td><td>0.999985</td><td>0.999985</td><td>0.999986</td></tr><tr><th>4.2</th><td>0.999987</td><td>0.999987</td><td>0.999988</td><td>0.999988</td><td>0.999989</td><td>0.999989</td><td>0.999990</td><td>0.999990</td><td>0.999991</td><td>0.999991</td></tr><tr><th>4.3</th><td>0.999991</td><td>0.999992</td><td>0.999992</td><td>0.999993</td><td>0.999993</td><td>0.999993</td><td>0.999993</td><td>0.999994</td><td>0.999994</td><td>0.999994</td></tr><tr><th>4.4</th><td>0.999995</td><td>0.999995</td><td>0.999995</td><td>0.999995</td><td>0.999996</td><td>0.999996</td><td>0.999996</td><td>0.999996</td><td>0.999996</td><td>0.999996</td></tr><tr><th>4.5</th><td>0.999997</td><td>0.999997</td><td>0.999997</td><td>0.999997</td><td>0.999997</td><td>0.999997</td><td>0.999997</td><td>0.999998</td><td>0.999998</td><td>0.999998</td></tr></tbody></table></div>
+<div class="bsp tabtip"><b>Werte, die nicht direkt drinstehen</b>
+<ul class="steps" style="margin:4px 0">
+<li><b>Negatives z:</b> $\Phi(-z)=1-\Phi(z)$. Beispiel: $\Phi(-1{,}37)=1-0{,}914657=0{,}085343$.</li>
+<li><b>Größer als:</b> $P(Z\gt z)=1-\Phi(z)$. <b>Intervall:</b> $\Phi(b)-\Phi(a)$. <b>Symmetrisch:</b> $P(-c\le Z\le c)=2\Phi(c)-1$.</li>
+<li><b>Beliebige Normalverteilung:</b> erst standardisieren, $z=\frac{x-\mu}{\sigma}$ (5.2).</li>
+<li><b>Drei Nachkommastellen:</b> linear interpolieren, z. B. $\Phi(1{,}234)\approx\Phi(1{,}23)+0{,}4\cdot\bigl(\Phi(1{,}24)-\Phi(1{,}23)\bigr)\approx 0{,}8914$. Meist reicht Runden auf zwei Stellen.</li>
+<li><b>Rückwärts (Quantil):</b> im Inneren der Tabelle den Wert p suchen, am Rand z ablesen. Beispiel: $\Phi(z)=0{,}985$ → $z\approx 2{,}17$. Häufige Werte stehen fertig in A.2.</li>
+<li><b>p kleiner 0,5:</b> Die Tabelle hat nur Werte ab 0,5. Mit $z_p=-z_{1-p}$ umrechnen. Beispiel: $z_{0{,}3629}=-z_{0{,}6371}\approx-0{,}35$.</li>
+<li><b>z ≥ 4,6:</b> $\Phi(z)\approx 1$, $\Phi(-z)\approx 0$.</li>
+</ul></div>
+<h3 id="tA2"><b>A.2</b>Quantile z<sub>p</sub> der Standardnormalverteilung</h3>
+<p class="tabtip">$z_p$ ist der Wert mit $\Phi(z_p)=p$. Die häufigsten Quantile, damit man nicht rückwärts suchen muss.</p>
+<div class="scroll"><table class="qt"><thead><tr><th>p</th><th>0.5</th><th>0.6</th><th>0.7</th><th>0.75</th><th>0.8</th><th>0.85</th><th>0.9</th><th>0.95</th></tr></thead><tbody><tr><th>z<sub>p</sub></th><td>0.0000</td><td>0.2533</td><td>0.5244</td><td>0.6745</td><td>0.8416</td><td>1.0364</td><td>1.2816</td><td>1.6449</td></tr></tbody></table></div>
+<div class="scroll"><table class="qt"><thead><tr><th>p</th><th>0.975</th><th>0.98</th><th>0.985</th><th>0.9875</th><th>0.99</th><th>0.995</th><th>0.999</th><th>0.9995</th></tr></thead><tbody><tr><th>z<sub>p</sub></th><td>1.9600</td><td>2.0537</td><td>2.1701</td><td>2.2414</td><td>2.3263</td><td>2.5758</td><td>3.0902</td><td>3.2905</td></tr></tbody></table></div>
+<p class="tabtip">Für $p\lt 0{,}5$: $z_p=-z_{1-p}$, z. B. $z_{0{,}05}=-1{,}6449$.</p>
+<h3 id="tA3" class="apx"><b>A.3</b>Quantile der t-Verteilung t<sub>m; p</sub></h3>
+<p class="tabtip">m = Freiheitsgrade: beim Konfidenzintervall für μ $m=n-1$, bei zwei Stichproben $m=n_1+n_2-2$. Beispiel: $t_{12;\,0{,}9}=1{,}356$.</p>
+<div class="scroll"><table class="qt"><thead><tr><th>m \ p</th><th>0.9</th><th>0.95</th><th>0.975</th><th>0.99</th><th>0.995</th><th>0.999</th></tr></thead><tbody><tr><th>1</th><td>3.078</td><td>6.314</td><td>12.71</td><td>31.82</td><td>63.66</td><td>318.3</td></tr><tr><th>2</th><td>1.886</td><td>2.920</td><td>4.303</td><td>6.965</td><td>9.925</td><td>22.33</td></tr><tr><th>3</th><td>1.638</td><td>2.353</td><td>3.182</td><td>4.541</td><td>5.841</td><td>10.21</td></tr><tr><th>4</th><td>1.533</td><td>2.132</td><td>2.776</td><td>3.747</td><td>4.604</td><td>7.173</td></tr><tr><th>5</th><td>1.476</td><td>2.015</td><td>2.571</td><td>3.365</td><td>4.032</td><td>5.893</td></tr><tr><th>6</th><td>1.440</td><td>1.943</td><td>2.447</td><td>3.143</td><td>3.707</td><td>5.208</td></tr><tr><th>7</th><td>1.415</td><td>1.895</td><td>2.365</td><td>2.998</td><td>3.499</td><td>4.785</td></tr><tr><th>8</th><td>1.397</td><td>1.860</td><td>2.306</td><td>2.896</td><td>3.355</td><td>4.501</td></tr><tr><th>9</th><td>1.383</td><td>1.833</td><td>2.262</td><td>2.821</td><td>3.250</td><td>4.297</td></tr><tr><th>10</th><td>1.372</td><td>1.812</td><td>2.228</td><td>2.764</td><td>3.169</td><td>4.144</td></tr><tr><th>11</th><td>1.363</td><td>1.796</td><td>2.201</td><td>2.718</td><td>3.106</td><td>4.025</td></tr><tr><th>12</th><td>1.356</td><td>1.782</td><td>2.179</td><td>2.681</td><td>3.055</td><td>3.930</td></tr><tr><th>13</th><td>1.350</td><td>1.771</td><td>2.160</td><td>2.650</td><td>3.012</td><td>3.852</td></tr><tr><th>14</th><td>1.345</td><td>1.761</td><td>2.145</td><td>2.624</td><td>2.977</td><td>3.787</td></tr><tr><th>15</th><td>1.341</td><td>1.753</td><td>2.131</td><td>2.602</td><td>2.947</td><td>3.733</td></tr><tr><th>16</th><td>1.337</td><td>1.746</td><td>2.120</td><td>2.583</td><td>2.921</td><td>3.686</td></tr><tr><th>17</th><td>1.333</td><td>1.740</td><td>2.110</td><td>2.567</td><td>2.898</td><td>3.646</td></tr><tr><th>18</th><td>1.330</td><td>1.734</td><td>2.101</td><td>2.552</td><td>2.878</td><td>3.610</td></tr><tr><th>19</th><td>1.328</td><td>1.729</td><td>2.093</td><td>2.539</td><td>2.861</td><td>3.579</td></tr><tr><th>20</th><td>1.325</td><td>1.725</td><td>2.086</td><td>2.528</td><td>2.845</td><td>3.552</td></tr><tr><th>21</th><td>1.323</td><td>1.721</td><td>2.080</td><td>2.518</td><td>2.831</td><td>3.527</td></tr><tr><th>22</th><td>1.321</td><td>1.717</td><td>2.074</td><td>2.508</td><td>2.819</td><td>3.505</td></tr><tr><th>23</th><td>1.319</td><td>1.714</td><td>2.069</td><td>2.500</td><td>2.807</td><td>3.485</td></tr><tr><th>24</th><td>1.318</td><td>1.711</td><td>2.064</td><td>2.492</td><td>2.797</td><td>3.467</td></tr><tr><th>25</th><td>1.316</td><td>1.708</td><td>2.060</td><td>2.485</td><td>2.787</td><td>3.450</td></tr><tr><th>26</th><td>1.315</td><td>1.706</td><td>2.056</td><td>2.479</td><td>2.779</td><td>3.435</td></tr><tr><th>27</th><td>1.314</td><td>1.703</td><td>2.052</td><td>2.473</td><td>2.771</td><td>3.421</td></tr><tr><th>28</th><td>1.313</td><td>1.701</td><td>2.048</td><td>2.467</td><td>2.763</td><td>3.408</td></tr><tr><th>29</th><td>1.311</td><td>1.699</td><td>2.045</td><td>2.462</td><td>2.756</td><td>3.396</td></tr><tr><th>30</th><td>1.310</td><td>1.697</td><td>2.042</td><td>2.457</td><td>2.750</td><td>3.385</td></tr><tr><th>31</th><td>1.309</td><td>1.696</td><td>2.040</td><td>2.453</td><td>2.744</td><td>3.375</td></tr><tr><th>32</th><td>1.309</td><td>1.694</td><td>2.037</td><td>2.449</td><td>2.738</td><td>3.365</td></tr><tr><th>33</th><td>1.308</td><td>1.692</td><td>2.035</td><td>2.445</td><td>2.733</td><td>3.356</td></tr><tr><th>34</th><td>1.307</td><td>1.691</td><td>2.032</td><td>2.441</td><td>2.728</td><td>3.348</td></tr><tr><th>35</th><td>1.306</td><td>1.690</td><td>2.030</td><td>2.438</td><td>2.724</td><td>3.340</td></tr><tr><th>36</th><td>1.306</td><td>1.688</td><td>2.028</td><td>2.434</td><td>2.719</td><td>3.333</td></tr><tr><th>37</th><td>1.305</td><td>1.687</td><td>2.026</td><td>2.431</td><td>2.715</td><td>3.326</td></tr><tr><th>38</th><td>1.304</td><td>1.686</td><td>2.024</td><td>2.429</td><td>2.712</td><td>3.319</td></tr><tr><th>39</th><td>1.304</td><td>1.685</td><td>2.023</td><td>2.426</td><td>2.708</td><td>3.313</td></tr></tbody></table></div>
+<div class="bsp tabtip"><b>Werte, die nicht direkt drinstehen</b>
+<ul class="steps" style="margin:4px 0">
+<li><b>Kleine p (negative Quantile):</b> t ist symmetrisch, $t_{m;\,1-p}=-t_{m;\,p}$. Beispiel: $t_{8;\,0{,}05}=-t_{8;\,0{,}95}=-1{,}860$.</li>
+<li><b>m &gt; 39:</b> $t_{m;\,p}\approx z_p\Bigl(1+\frac{1+z_p^2}{4m}\Bigr)$ mit $z_p$ aus A.2. Beispiel: $t_{50;\,0{,}975}\approx 1{,}96\cdot\bigl(1+\frac{1+3{,}8416}{200}\bigr)\approx 2{,}007$ (exakt 2,009).</li>
+<li><b>Sehr großes m (über 100):</b> $t_{m;\,p}\approx z_p$.</li>
+</ul></div>
+<h3 id="tA4" class="apx"><b>A.4</b>Quantile der χ²-Verteilung χ²<sub>m; p</sub></h3>
+<p class="tabtip">Für das Konfidenzintervall für σ² bzw. σ mit $m=n-1$ Freiheitsgraden. Beispiel: $\chi^2_{12;\,0{,}9}=18{,}55$.</p>
+<div class="scroll"><table class="qt small"><thead><tr><th>m \ p</th><th>0.005</th><th>0.01</th><th>0.025</th><th>0.05</th><th>0.1</th><th>0.9</th><th>0.95</th><th>0.975</th><th>0.99</th><th>0.995</th></tr></thead><tbody><tr><th>1</th><td>0.000</td><td>0.000</td><td>0.001</td><td>0.004</td><td>0.016</td><td>2.706</td><td>3.841</td><td>5.024</td><td>6.635</td><td>7.879</td></tr><tr><th>2</th><td>0.010</td><td>0.020</td><td>0.051</td><td>0.103</td><td>0.211</td><td>4.605</td><td>5.991</td><td>7.378</td><td>9.210</td><td>10.60</td></tr><tr><th>3</th><td>0.072</td><td>0.115</td><td>0.216</td><td>0.352</td><td>0.584</td><td>6.251</td><td>7.815</td><td>9.348</td><td>11.34</td><td>12.84</td></tr><tr><th>4</th><td>0.207</td><td>0.297</td><td>0.484</td><td>0.711</td><td>1.064</td><td>7.779</td><td>9.488</td><td>11.14</td><td>13.28</td><td>14.86</td></tr><tr><th>5</th><td>0.412</td><td>0.554</td><td>0.831</td><td>1.145</td><td>1.610</td><td>9.236</td><td>11.07</td><td>12.83</td><td>15.09</td><td>16.75</td></tr><tr><th>6</th><td>0.676</td><td>0.872</td><td>1.237</td><td>1.635</td><td>2.204</td><td>10.64</td><td>12.59</td><td>14.45</td><td>16.81</td><td>18.55</td></tr><tr><th>7</th><td>0.989</td><td>1.239</td><td>1.690</td><td>2.167</td><td>2.833</td><td>12.02</td><td>14.07</td><td>16.01</td><td>18.48</td><td>20.28</td></tr><tr><th>8</th><td>1.344</td><td>1.646</td><td>2.180</td><td>2.733</td><td>3.490</td><td>13.36</td><td>15.51</td><td>17.53</td><td>20.09</td><td>21.95</td></tr><tr><th>9</th><td>1.735</td><td>2.088</td><td>2.700</td><td>3.325</td><td>4.168</td><td>14.68</td><td>16.92</td><td>19.02</td><td>21.67</td><td>23.59</td></tr><tr><th>10</th><td>2.156</td><td>2.558</td><td>3.247</td><td>3.940</td><td>4.865</td><td>15.99</td><td>18.31</td><td>20.48</td><td>23.21</td><td>25.19</td></tr><tr><th>11</th><td>2.603</td><td>3.053</td><td>3.816</td><td>4.575</td><td>5.578</td><td>17.28</td><td>19.68</td><td>21.92</td><td>24.72</td><td>26.76</td></tr><tr><th>12</th><td>3.074</td><td>3.571</td><td>4.404</td><td>5.226</td><td>6.304</td><td>18.55</td><td>21.03</td><td>23.34</td><td>26.22</td><td>28.30</td></tr><tr><th>13</th><td>3.565</td><td>4.107</td><td>5.009</td><td>5.892</td><td>7.042</td><td>19.81</td><td>22.36</td><td>24.74</td><td>27.69</td><td>29.82</td></tr><tr><th>14</th><td>4.075</td><td>4.660</td><td>5.629</td><td>6.571</td><td>7.790</td><td>21.06</td><td>23.68</td><td>26.12</td><td>29.14</td><td>31.32</td></tr><tr><th>15</th><td>4.601</td><td>5.229</td><td>6.262</td><td>7.261</td><td>8.547</td><td>22.31</td><td>25.00</td><td>27.49</td><td>30.58</td><td>32.80</td></tr><tr><th>16</th><td>5.142</td><td>5.812</td><td>6.908</td><td>7.962</td><td>9.312</td><td>23.54</td><td>26.30</td><td>28.85</td><td>32.00</td><td>34.27</td></tr><tr><th>17</th><td>5.697</td><td>6.408</td><td>7.564</td><td>8.672</td><td>10.09</td><td>24.77</td><td>27.59</td><td>30.19</td><td>33.41</td><td>35.72</td></tr><tr><th>18</th><td>6.265</td><td>7.015</td><td>8.231</td><td>9.390</td><td>10.86</td><td>25.99</td><td>28.87</td><td>31.53</td><td>34.81</td><td>37.16</td></tr><tr><th>19</th><td>6.844</td><td>7.633</td><td>8.907</td><td>10.12</td><td>11.65</td><td>27.20</td><td>30.14</td><td>32.85</td><td>36.19</td><td>38.58</td></tr><tr><th>20</th><td>7.434</td><td>8.260</td><td>9.591</td><td>10.85</td><td>12.44</td><td>28.41</td><td>31.41</td><td>34.17</td><td>37.57</td><td>40.00</td></tr><tr><th>21</th><td>8.034</td><td>8.897</td><td>10.28</td><td>11.59</td><td>13.24</td><td>29.62</td><td>32.67</td><td>35.48</td><td>38.93</td><td>41.40</td></tr><tr><th>22</th><td>8.643</td><td>9.542</td><td>10.98</td><td>12.34</td><td>14.04</td><td>30.81</td><td>33.92</td><td>36.78</td><td>40.29</td><td>42.80</td></tr><tr><th>23</th><td>9.260</td><td>10.20</td><td>11.69</td><td>13.09</td><td>14.85</td><td>32.01</td><td>35.17</td><td>38.08</td><td>41.64</td><td>44.18</td></tr><tr><th>24</th><td>9.886</td><td>10.86</td><td>12.40</td><td>13.85</td><td>15.66</td><td>33.20</td><td>36.42</td><td>39.36</td><td>42.98</td><td>45.56</td></tr><tr><th>25</th><td>10.52</td><td>11.52</td><td>13.12</td><td>14.61</td><td>16.47</td><td>34.38</td><td>37.65</td><td>40.65</td><td>44.31</td><td>46.93</td></tr><tr><th>26</th><td>11.16</td><td>12.20</td><td>13.84</td><td>15.38</td><td>17.29</td><td>35.56</td><td>38.89</td><td>41.92</td><td>45.64</td><td>48.29</td></tr><tr><th>27</th><td>11.81</td><td>12.88</td><td>14.57</td><td>16.15</td><td>18.11</td><td>36.74</td><td>40.11</td><td>43.19</td><td>46.96</td><td>49.64</td></tr><tr><th>28</th><td>12.46</td><td>13.56</td><td>15.31</td><td>16.93</td><td>18.94</td><td>37.92</td><td>41.34</td><td>44.46</td><td>48.28</td><td>50.99</td></tr><tr><th>29</th><td>13.12</td><td>14.26</td><td>16.05</td><td>17.71</td><td>19.77</td><td>39.09</td><td>42.56</td><td>45.72</td><td>49.59</td><td>52.34</td></tr><tr><th>30</th><td>13.79</td><td>14.95</td><td>16.79</td><td>18.49</td><td>20.60</td><td>40.26</td><td>43.77</td><td>46.98</td><td>50.89</td><td>53.67</td></tr><tr><th>31</th><td>14.46</td><td>15.66</td><td>17.54</td><td>19.28</td><td>21.43</td><td>41.42</td><td>44.99</td><td>48.23</td><td>52.19</td><td>55.00</td></tr><tr><th>32</th><td>15.13</td><td>16.36</td><td>18.29</td><td>20.07</td><td>22.27</td><td>42.58</td><td>46.19</td><td>49.48</td><td>53.49</td><td>56.33</td></tr><tr><th>33</th><td>15.82</td><td>17.07</td><td>19.05</td><td>20.87</td><td>23.11</td><td>43.75</td><td>47.40</td><td>50.73</td><td>54.78</td><td>57.65</td></tr><tr><th>34</th><td>16.50</td><td>17.79</td><td>19.81</td><td>21.66</td><td>23.95</td><td>44.90</td><td>48.60</td><td>51.97</td><td>56.06</td><td>58.96</td></tr><tr><th>35</th><td>17.19</td><td>18.51</td><td>20.57</td><td>22.47</td><td>24.80</td><td>46.06</td><td>49.80</td><td>53.20</td><td>57.34</td><td>60.27</td></tr><tr><th>36</th><td>17.89</td><td>19.23</td><td>21.34</td><td>23.27</td><td>25.64</td><td>47.21</td><td>51.00</td><td>54.44</td><td>58.62</td><td>61.58</td></tr><tr><th>37</th><td>18.59</td><td>19.96</td><td>22.11</td><td>24.07</td><td>26.49</td><td>48.36</td><td>52.19</td><td>55.67</td><td>59.89</td><td>62.88</td></tr><tr><th>38</th><td>19.29</td><td>20.69</td><td>22.88</td><td>24.88</td><td>27.34</td><td>49.51</td><td>53.38</td><td>56.90</td><td>61.16</td><td>64.18</td></tr><tr><th>39</th><td>20.00</td><td>21.43</td><td>23.65</td><td>25.70</td><td>28.20</td><td>50.66</td><td>54.57</td><td>58.12</td><td>62.43</td><td>65.48</td></tr></tbody></table></div>
+<div class="bsp tabtip"><b>Werte, die nicht direkt drinstehen</b>
+<ul class="steps" style="margin:4px 0">
+<li><b>Keine Symmetrie:</b> χ² ist schief und nur positiv. Es gibt kein „−χ²“. Beide Quantile (z. B. 0,025 und 0,975) direkt ablesen, deshalb hat die Tabelle auch Spalten für kleine p.</li>
+<li><b>Beispiel 95 %, n = 9:</b> m = 8, $\chi^2_{8;\,0{,}025}=2{,}180$ und $\chi^2_{8;\,0{,}975}=17{,}53$.</li>
+<li><b>m &gt; 39:</b> $\chi^2_{m;\,p}\approx m\Bigl(1-\frac{2}{9m}+z_p\sqrt{\frac{2}{9m}}\Bigr)^3$, für kleine p ist $z_p$ negativ.</li>
+<li><b>Kontrolle:</b> Das Quantil zu p &lt; 0,5 liegt unter m, das zu p &gt; 0,5 darüber.</li>
+</ul></div>
+<h3 id="tA5" class="apx"><b>A.5a</b>Quantile der F-Verteilung F<sub>m₁; m₂; p</sub> für p = 0,95</h3>
+<p class="tabtip">Zeile = m₁ (Freiheitsgrade im Zähler), Spalte = m₂ (Freiheitsgrade im Nenner). Beispiel: $F_{2;\,12;\,0{,}95}=3{,}89$.</p>
+<div class="scroll"><table class="qt small"><thead><tr><th>m₁ \ m₂</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>12</th><th>14</th><th>16</th><th>18</th><th>20</th><th>22</th><th>24</th><th>26</th><th>28</th><th>30</th></tr></thead><tbody><tr><th>1</th><td>161</td><td>18.5</td><td>10.1</td><td>7.71</td><td>6.61</td><td>5.99</td><td>5.59</td><td>5.32</td><td>5.12</td><td>4.96</td><td>4.75</td><td>4.60</td><td>4.49</td><td>4.41</td><td>4.35</td><td>4.30</td><td>4.26</td><td>4.23</td><td>4.20</td><td>4.17</td></tr><tr><th>2</th><td>199</td><td>19.0</td><td>9.55</td><td>6.94</td><td>5.79</td><td>5.14</td><td>4.74</td><td>4.46</td><td>4.26</td><td>4.10</td><td>3.89</td><td>3.74</td><td>3.63</td><td>3.55</td><td>3.49</td><td>3.44</td><td>3.40</td><td>3.37</td><td>3.34</td><td>3.32</td></tr><tr><th>3</th><td>216</td><td>19.2</td><td>9.28</td><td>6.59</td><td>5.41</td><td>4.76</td><td>4.35</td><td>4.07</td><td>3.86</td><td>3.71</td><td>3.49</td><td>3.34</td><td>3.24</td><td>3.16</td><td>3.10</td><td>3.05</td><td>3.01</td><td>2.98</td><td>2.95</td><td>2.92</td></tr><tr><th>4</th><td>225</td><td>19.2</td><td>9.12</td><td>6.39</td><td>5.19</td><td>4.53</td><td>4.12</td><td>3.84</td><td>3.63</td><td>3.48</td><td>3.26</td><td>3.11</td><td>3.01</td><td>2.93</td><td>2.87</td><td>2.82</td><td>2.78</td><td>2.74</td><td>2.71</td><td>2.69</td></tr><tr><th>5</th><td>230</td><td>19.3</td><td>9.01</td><td>6.26</td><td>5.05</td><td>4.39</td><td>3.97</td><td>3.69</td><td>3.48</td><td>3.33</td><td>3.11</td><td>2.96</td><td>2.85</td><td>2.77</td><td>2.71</td><td>2.66</td><td>2.62</td><td>2.59</td><td>2.56</td><td>2.53</td></tr><tr><th>6</th><td>234</td><td>19.3</td><td>8.94</td><td>6.16</td><td>4.95</td><td>4.28</td><td>3.87</td><td>3.58</td><td>3.37</td><td>3.22</td><td>3.00</td><td>2.85</td><td>2.74</td><td>2.66</td><td>2.60</td><td>2.55</td><td>2.51</td><td>2.47</td><td>2.45</td><td>2.42</td></tr><tr><th>7</th><td>237</td><td>19.4</td><td>8.89</td><td>6.09</td><td>4.88</td><td>4.21</td><td>3.79</td><td>3.50</td><td>3.29</td><td>3.14</td><td>2.91</td><td>2.76</td><td>2.66</td><td>2.58</td><td>2.51</td><td>2.46</td><td>2.42</td><td>2.39</td><td>2.36</td><td>2.33</td></tr><tr><th>8</th><td>239</td><td>19.4</td><td>8.85</td><td>6.04</td><td>4.82</td><td>4.15</td><td>3.73</td><td>3.44</td><td>3.23</td><td>3.07</td><td>2.85</td><td>2.70</td><td>2.59</td><td>2.51</td><td>2.45</td><td>2.40</td><td>2.36</td><td>2.32</td><td>2.29</td><td>2.27</td></tr><tr><th>9</th><td>241</td><td>19.4</td><td>8.81</td><td>6.00</td><td>4.77</td><td>4.10</td><td>3.68</td><td>3.39</td><td>3.18</td><td>3.02</td><td>2.80</td><td>2.65</td><td>2.54</td><td>2.46</td><td>2.39</td><td>2.34</td><td>2.30</td><td>2.27</td><td>2.24</td><td>2.21</td></tr><tr><th>10</th><td>242</td><td>19.4</td><td>8.79</td><td>5.96</td><td>4.74</td><td>4.06</td><td>3.64</td><td>3.35</td><td>3.14</td><td>2.98</td><td>2.75</td><td>2.60</td><td>2.49</td><td>2.41</td><td>2.35</td><td>2.30</td><td>2.25</td><td>2.22</td><td>2.19</td><td>2.16</td></tr><tr><th>12</th><td>244</td><td>19.4</td><td>8.74</td><td>5.91</td><td>4.68</td><td>4.00</td><td>3.57</td><td>3.28</td><td>3.07</td><td>2.91</td><td>2.69</td><td>2.53</td><td>2.42</td><td>2.34</td><td>2.28</td><td>2.23</td><td>2.18</td><td>2.15</td><td>2.12</td><td>2.09</td></tr><tr><th>14</th><td>245</td><td>19.4</td><td>8.71</td><td>5.87</td><td>4.64</td><td>3.96</td><td>3.53</td><td>3.24</td><td>3.03</td><td>2.86</td><td>2.64</td><td>2.48</td><td>2.37</td><td>2.29</td><td>2.22</td><td>2.17</td><td>2.13</td><td>2.09</td><td>2.06</td><td>2.04</td></tr><tr><th>16</th><td>246</td><td>19.4</td><td>8.69</td><td>5.84</td><td>4.60</td><td>3.92</td><td>3.49</td><td>3.20</td><td>2.99</td><td>2.83</td><td>2.60</td><td>2.44</td><td>2.33</td><td>2.25</td><td>2.18</td><td>2.13</td><td>2.09</td><td>2.05</td><td>2.02</td><td>1.99</td></tr><tr><th>18</th><td>247</td><td>19.4</td><td>8.67</td><td>5.82</td><td>4.58</td><td>3.90</td><td>3.47</td><td>3.17</td><td>2.96</td><td>2.80</td><td>2.57</td><td>2.41</td><td>2.30</td><td>2.22</td><td>2.15</td><td>2.10</td><td>2.05</td><td>2.02</td><td>1.99</td><td>1.96</td></tr><tr><th>20</th><td>248</td><td>19.4</td><td>8.66</td><td>5.80</td><td>4.56</td><td>3.87</td><td>3.44</td><td>3.15</td><td>2.94</td><td>2.77</td><td>2.54</td><td>2.39</td><td>2.28</td><td>2.19</td><td>2.12</td><td>2.07</td><td>2.03</td><td>1.99</td><td>1.96</td><td>1.93</td></tr><tr><th>22</th><td>249</td><td>19.5</td><td>8.65</td><td>5.79</td><td>4.54</td><td>3.86</td><td>3.43</td><td>3.13</td><td>2.92</td><td>2.75</td><td>2.52</td><td>2.37</td><td>2.25</td><td>2.17</td><td>2.10</td><td>2.05</td><td>2.00</td><td>1.97</td><td>1.93</td><td>1.91</td></tr><tr><th>24</th><td>249</td><td>19.5</td><td>8.64</td><td>5.77</td><td>4.53</td><td>3.84</td><td>3.41</td><td>3.12</td><td>2.90</td><td>2.74</td><td>2.51</td><td>2.35</td><td>2.24</td><td>2.15</td><td>2.08</td><td>2.03</td><td>1.98</td><td>1.95</td><td>1.91</td><td>1.89</td></tr><tr><th>26</th><td>249</td><td>19.5</td><td>8.63</td><td>5.76</td><td>4.52</td><td>3.83</td><td>3.40</td><td>3.10</td><td>2.89</td><td>2.72</td><td>2.49</td><td>2.33</td><td>2.22</td><td>2.13</td><td>2.07</td><td>2.01</td><td>1.97</td><td>1.93</td><td>1.90</td><td>1.87</td></tr><tr><th>28</th><td>250</td><td>19.5</td><td>8.62</td><td>5.75</td><td>4.50</td><td>3.82</td><td>3.39</td><td>3.09</td><td>2.87</td><td>2.71</td><td>2.48</td><td>2.32</td><td>2.21</td><td>2.12</td><td>2.05</td><td>2.00</td><td>1.95</td><td>1.91</td><td>1.88</td><td>1.85</td></tr><tr><th>30</th><td>250</td><td>19.5</td><td>8.62</td><td>5.75</td><td>4.50</td><td>3.81</td><td>3.38</td><td>3.08</td><td>2.86</td><td>2.70</td><td>2.47</td><td>2.31</td><td>2.19</td><td>2.11</td><td>2.04</td><td>1.98</td><td>1.94</td><td>1.90</td><td>1.87</td><td>1.84</td></tr></tbody></table></div>
+<h3 id="tA5b" class="apx"><b>A.5b</b>Quantile der F-Verteilung F<sub>m₁; m₂; p</sub> für p = 0,975</h3>
+<p class="tabtip">Zeile = m₁ (Freiheitsgrade im Zähler), Spalte = m₂ (Freiheitsgrade im Nenner). Beispiel: $F_{2;\,12;\,0{,}975}=5{,}10$.</p>
+<div class="scroll"><table class="qt small"><thead><tr><th>m₁ \ m₂</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>12</th><th>14</th><th>16</th><th>18</th><th>20</th><th>22</th><th>24</th><th>26</th><th>28</th><th>30</th></tr></thead><tbody><tr><th>1</th><td>648</td><td>38.5</td><td>17.4</td><td>12.2</td><td>10.0</td><td>8.81</td><td>8.07</td><td>7.57</td><td>7.21</td><td>6.94</td><td>6.55</td><td>6.30</td><td>6.12</td><td>5.98</td><td>5.87</td><td>5.79</td><td>5.72</td><td>5.66</td><td>5.61</td><td>5.57</td></tr><tr><th>2</th><td>799</td><td>39.0</td><td>16.0</td><td>10.6</td><td>8.43</td><td>7.26</td><td>6.54</td><td>6.06</td><td>5.71</td><td>5.46</td><td>5.10</td><td>4.86</td><td>4.69</td><td>4.56</td><td>4.46</td><td>4.38</td><td>4.32</td><td>4.27</td><td>4.22</td><td>4.18</td></tr><tr><th>3</th><td>864</td><td>39.2</td><td>15.4</td><td>9.98</td><td>7.76</td><td>6.60</td><td>5.89</td><td>5.42</td><td>5.08</td><td>4.83</td><td>4.47</td><td>4.24</td><td>4.08</td><td>3.95</td><td>3.86</td><td>3.78</td><td>3.72</td><td>3.67</td><td>3.63</td><td>3.59</td></tr><tr><th>4</th><td>900</td><td>39.2</td><td>15.1</td><td>9.60</td><td>7.39</td><td>6.23</td><td>5.52</td><td>5.05</td><td>4.72</td><td>4.47</td><td>4.12</td><td>3.89</td><td>3.73</td><td>3.61</td><td>3.51</td><td>3.44</td><td>3.38</td><td>3.33</td><td>3.29</td><td>3.25</td></tr><tr><th>5</th><td>922</td><td>39.3</td><td>14.9</td><td>9.36</td><td>7.15</td><td>5.99</td><td>5.29</td><td>4.82</td><td>4.48</td><td>4.24</td><td>3.89</td><td>3.66</td><td>3.50</td><td>3.38</td><td>3.29</td><td>3.22</td><td>3.15</td><td>3.10</td><td>3.06</td><td>3.03</td></tr><tr><th>6</th><td>937</td><td>39.3</td><td>14.7</td><td>9.20</td><td>6.98</td><td>5.82</td><td>5.12</td><td>4.65</td><td>4.32</td><td>4.07</td><td>3.73</td><td>3.50</td><td>3.34</td><td>3.22</td><td>3.13</td><td>3.05</td><td>2.99</td><td>2.94</td><td>2.90</td><td>2.87</td></tr><tr><th>7</th><td>948</td><td>39.4</td><td>14.6</td><td>9.07</td><td>6.85</td><td>5.70</td><td>4.99</td><td>4.53</td><td>4.20</td><td>3.95</td><td>3.61</td><td>3.38</td><td>3.22</td><td>3.10</td><td>3.01</td><td>2.93</td><td>2.87</td><td>2.82</td><td>2.78</td><td>2.75</td></tr><tr><th>8</th><td>957</td><td>39.4</td><td>14.5</td><td>8.98</td><td>6.76</td><td>5.60</td><td>4.90</td><td>4.43</td><td>4.10</td><td>3.85</td><td>3.51</td><td>3.29</td><td>3.12</td><td>3.01</td><td>2.91</td><td>2.84</td><td>2.78</td><td>2.73</td><td>2.69</td><td>2.65</td></tr><tr><th>9</th><td>963</td><td>39.4</td><td>14.5</td><td>8.90</td><td>6.68</td><td>5.52</td><td>4.82</td><td>4.36</td><td>4.03</td><td>3.78</td><td>3.44</td><td>3.21</td><td>3.05</td><td>2.93</td><td>2.84</td><td>2.76</td><td>2.70</td><td>2.65</td><td>2.61</td><td>2.57</td></tr><tr><th>10</th><td>969</td><td>39.4</td><td>14.4</td><td>8.84</td><td>6.62</td><td>5.46</td><td>4.76</td><td>4.30</td><td>3.96</td><td>3.72</td><td>3.37</td><td>3.15</td><td>2.99</td><td>2.87</td><td>2.77</td><td>2.70</td><td>2.64</td><td>2.59</td><td>2.55</td><td>2.51</td></tr><tr><th>12</th><td>977</td><td>39.4</td><td>14.3</td><td>8.75</td><td>6.52</td><td>5.37</td><td>4.67</td><td>4.20</td><td>3.87</td><td>3.62</td><td>3.28</td><td>3.05</td><td>2.89</td><td>2.77</td><td>2.68</td><td>2.60</td><td>2.54</td><td>2.49</td><td>2.45</td><td>2.41</td></tr><tr><th>14</th><td>983</td><td>39.4</td><td>14.3</td><td>8.68</td><td>6.46</td><td>5.30</td><td>4.60</td><td>4.13</td><td>3.80</td><td>3.55</td><td>3.21</td><td>2.98</td><td>2.82</td><td>2.70</td><td>2.60</td><td>2.53</td><td>2.47</td><td>2.42</td><td>2.37</td><td>2.34</td></tr><tr><th>16</th><td>987</td><td>39.4</td><td>14.2</td><td>8.63</td><td>6.40</td><td>5.24</td><td>4.54</td><td>4.08</td><td>3.74</td><td>3.50</td><td>3.15</td><td>2.92</td><td>2.76</td><td>2.64</td><td>2.55</td><td>2.47</td><td>2.41</td><td>2.36</td><td>2.32</td><td>2.28</td></tr><tr><th>18</th><td>990</td><td>39.4</td><td>14.2</td><td>8.59</td><td>6.36</td><td>5.20</td><td>4.50</td><td>4.03</td><td>3.70</td><td>3.45</td><td>3.11</td><td>2.88</td><td>2.72</td><td>2.60</td><td>2.50</td><td>2.43</td><td>2.36</td><td>2.31</td><td>2.27</td><td>2.23</td></tr><tr><th>20</th><td>993</td><td>39.4</td><td>14.2</td><td>8.56</td><td>6.33</td><td>5.17</td><td>4.47</td><td>4.00</td><td>3.67</td><td>3.42</td><td>3.07</td><td>2.84</td><td>2.68</td><td>2.56</td><td>2.46</td><td>2.39</td><td>2.33</td><td>2.28</td><td>2.23</td><td>2.20</td></tr><tr><th>22</th><td>995</td><td>39.5</td><td>14.1</td><td>8.53</td><td>6.30</td><td>5.14</td><td>4.44</td><td>3.97</td><td>3.64</td><td>3.39</td><td>3.04</td><td>2.81</td><td>2.65</td><td>2.53</td><td>2.43</td><td>2.36</td><td>2.30</td><td>2.24</td><td>2.20</td><td>2.16</td></tr><tr><th>24</th><td>997</td><td>39.5</td><td>14.1</td><td>8.51</td><td>6.28</td><td>5.12</td><td>4.41</td><td>3.95</td><td>3.61</td><td>3.37</td><td>3.02</td><td>2.79</td><td>2.63</td><td>2.50</td><td>2.41</td><td>2.33</td><td>2.27</td><td>2.22</td><td>2.17</td><td>2.14</td></tr><tr><th>26</th><td>999</td><td>39.5</td><td>14.1</td><td>8.49</td><td>6.26</td><td>5.10</td><td>4.39</td><td>3.93</td><td>3.59</td><td>3.34</td><td>3.00</td><td>2.77</td><td>2.60</td><td>2.48</td><td>2.39</td><td>2.31</td><td>2.25</td><td>2.19</td><td>2.15</td><td>2.11</td></tr><tr><th>28</th><td>1000</td><td>39.5</td><td>14.1</td><td>8.48</td><td>6.24</td><td>5.08</td><td>4.38</td><td>3.91</td><td>3.58</td><td>3.33</td><td>2.98</td><td>2.75</td><td>2.58</td><td>2.46</td><td>2.37</td><td>2.29</td><td>2.23</td><td>2.17</td><td>2.13</td><td>2.09</td></tr><tr><th>30</th><td>1001</td><td>39.5</td><td>14.1</td><td>8.46</td><td>6.23</td><td>5.07</td><td>4.36</td><td>3.89</td><td>3.56</td><td>3.31</td><td>2.96</td><td>2.73</td><td>2.57</td><td>2.44</td><td>2.35</td><td>2.27</td><td>2.21</td><td>2.16</td><td>2.11</td><td>2.07</td></tr></tbody></table></div>
+<div class="bsp tabtip"><b>Werte, die nicht direkt drinstehen</b>
+<ul class="steps" style="margin:4px 0">
+<li><b>Kleine p (0,05 oder 0,025):</b> $F_{m_1;\,m_2;\,1-p}=\dfrac{1}{F_{m_2;\,m_1;\,p}}$. <b>m₁ und m₂ werden vertauscht!</b> Beispiel: $F_{5;\,10;\,0{,}05}=\frac{1}{F_{10;\,5;\,0{,}95}}=\frac{1}{4{,}74}\approx 0{,}211$.</li>
+<li><b>Ungerade m über 10 (11, 13, …):</b> zwischen den Nachbarn linear interpolieren. Beispiel: $F_{4;\,11;\,0{,}95}\approx\frac{3{,}48+3{,}26}{2}=3{,}37$.</li>
+</ul></div>
+<footer class="ex" style="margin:40px 0 32px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>Stochastik &middot; Klausur-Guide &middot; Stand 19.12.2026</span><span>Von Studis f&uuml;r Studis &middot; ohne Gew&auml;hr</span></footer>
+</div>
+
+<style>@media print{tr,figure,.f,.trap,.dist section,.exs section,li,p{break-inside:avoid}thead{display:table-header-group}.dist,.exs{display:block!important}.dist section,.exs section{margin:0 0 10px;display:grid;column-gap:18px;align-items:start}.dist section{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.dist h4,.dist .tag,.exs h4{grid-column:1/-1}.dist .f{grid-column:1}.dist dl{grid-column:2;grid-row:3/5;margin:0}.exs section{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.exs p{grid-column:1}.exs .katex-display{grid-column:2;grid-row:2;margin:0}.trapbox{break-inside:auto}h3,h4{break-after:avoid}.kap{break-before:page;margin-top:0}#k0{break-before:auto}.two{display:block!important}.two section{margin:0 0 10px}details summary{list-style:none}}</style>
+<script>
+/* Auto-Fit: zu breite abgesetzte Formeln proportional verkleinern statt abschneiden
+   (am Bildschirm an die Spaltenbreite, im Druck an die A4-Breite). */
+(function () {
+  var PRINT_W = 640;
+  function fitMath(forPrint) {
+    var nodes = document.querySelectorAll('.katex-display > .katex');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i];
+      k.style.fontSize = '';
+      var natural = k.scrollWidth;
+      if (!natural) continue;
+      var box = k.parentElement.parentElement;
+      var avail = forPrint ? Math.min(PRINT_W, box.clientWidth * PRINT_W / Math.max(document.querySelector('.wrap').clientWidth, 1)) : k.parentElement.clientWidth;
+      if (avail > 0 && natural > avail) {
+        var scale = Math.max(0.5, (avail / natural) * 0.96);
+        k.style.fontSize = (scale * 1.21).toFixed(3) + 'em';
+      }
+    }
+  }
+  window.__fitMath = fitMath;
+  var t;
+  addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { fitMath(false); }, 120); });
+  addEventListener('beforeprint', function () { fitMath(true); });
+  addEventListener('afterprint', function () { fitMath(false); });
+  window.__afterMath = function () { fitMath(false); };
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  const go = () => { try { renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); } catch (e) {} if (window.__afterMath) window.__afterMath(); };
+  if (window.renderMathInElement) go(); else addEventListener('load', go);
+}
+</script>
+</body>
+</html>
